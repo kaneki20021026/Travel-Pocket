@@ -1,6 +1,6 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 20 節（2026-11-29 全站線框風格）；第 19 節保留酒店玻璃陰影修正，第 18、17、16、15 節保留此前功能。
+> 最新交接請見文末第 21 節（2026-11-29 連結 Icon 欄位修正）；第 20 節為全站線框風格，第 19 節保留酒店玻璃陰影修正。
 
 > 更新日期：2026-11-29  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
@@ -641,3 +641,11 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 展開及彈出內容原有單側分隔線跟隨框線顏色，維持最多 1px；同時間合併行程只保留外框與行間分隔。保留既有主題選取狀態、語意圖示及線框模式時間軸點／連線設計。
 - 玻璃模式規則及第 19 節酒店外層陰影修正保留；HTML、JavaScript、儲存資料與 API 行為不變。最新 index.html blob：`0274902b1684a1fd0b1edf01785381a033b43ce1`。
 - 已以程式確認修改只涉及 CSS、括號平衡、HTML 與兩個 script 區塊完全不變，並重新讀取 main 確認 SHA。尚未完成整站瀏覽器、iPhone Safari/PWA 實機測試及 GitHub Pages 部署驗證，不宣稱所有畫面均已驗收。
+
+---
+
+## 21. 2026-11-29 新增／編輯連結 Icon 欄位修正
+
+- [43b05ef](https://github.com/kaneki20021026/Travel-Pocket/commit/43b05ef26bce971a0a11efeb0050b46da1a64770)：將 `.tp-link-clear-icon` 從共用線框選擇器移除，恢復原有無框文字按鈕；保留鍵盤焦點提示。
+- 原因：`#linkIconStatus.sr-only` 缺少實際隱藏樣式，狀態文字佔用 flex 空間，令「貼上圖片網址」欄位縮短。新增限定連結編輯 modal 的視覺隱藏樣式，保留 aria-live 供輔助技術使用；無圖片時狀態改為空字串。Icon 預覽與網址輸入框組合填滿同一列，右端與其他輸入欄位對齊，保留左側 48px 預覽及原有功能。
+- 最新 index.html blob：`54f84c3ed3514e92f1049f66e477fdc472ebd295`。三處精確替換，JS 僅改無圖片時的狀態文字；清除、預覽、儲存等流程未變。已重新讀取 main 核對 SHA；未進行 iPhone 實機或 Pages 部署驗證。
