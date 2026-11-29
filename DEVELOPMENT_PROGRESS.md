@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 17 節（2026-11-24 航班動態排程、時鐘 Toast 與設定頁幼邊框）；第 16 節保留 Home Screen Icon 及安全區，第 15 節保留主題及匯率設定。
+> 最新交接請見文末第 19 節（2026-11-29 酒店設定玻璃模式陰影）；第 18 節保留特別資訊及主題 Toast，第 17、16、15 節保留此前功能。
 
-> 更新日期：2026-11-24  
+> 更新日期：2026-11-29  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -621,3 +621,12 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 已知限制：未使用真實 API／所有地區警報做全面回歸測試，未宣稱 GitHub Pages 已完成所有裝置的實機驗收。特別資訊 demo URL 僅供 UI／連結測試。
 
 > 繼續 Cheap.com，先讀 GitHub main 最新 index.html、DEVELOPMENT_PROGRESS.md（第 18、17、16、15 節）及必要時 STYLE.md。保留特別資訊單行方案 A、Icon 在資訊文字前且位於右箭嘴左側、對應資訊連結、主題 Toast 顏色，以及既有航班排程、時鐘 Toast、設定頁幼邊框、香蕉貓 Home Screen Icon、安全區、主題及匯率功能。每次按要求最小範圍修改；/html 僅提供對話內互動預覽，未明確授權不要更新 GitHub。
+
+---
+
+## 19. 2026-11-29 酒店設定玻璃模式長方形陰影修正
+
+- 使用者提供 iPhone 截圖：設定與備份展開酒店設定時，酒店名稱、地址及 Google Maps 連結的外層各有長方形陰影。
+- 原因：Style B 共用玻璃幼邊框規則誤把無圓角的 `.tp-settings-ios .tp-settings-field` 排版容器納入 `--cheap-inner-edge-shadow`；輸入框本身另有既有樣式。
+- [1e554a6](https://github.com/kaneki20021026/Travel-Pocket/commit/1e554a6e2a452d3ed096be1e65d85d8b2dd656f0)：只從上述共用選擇器清單移除 `.tp-settings-ios .tp-settings-field`，不修改輸入框、按鈕、表單間距、圓角、其他玻璃卡片、線框模式、HTML 或 JavaScript。
+- 最新 index.html blob SHA：`6efaeb144754a0ce0581721e93954fe5a3ab2ad6`。已重新讀取 main 核對 SHA，確認只移除一項 CSS 選擇器、三個容器均屬酒店表單、兩個 script 區塊完全不變。未進行 iPhone Safari/PWA 實機測試或確認 Pages 部署；待使用者重新載入後驗收。
