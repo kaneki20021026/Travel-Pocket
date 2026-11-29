@@ -1347,7 +1347,9 @@ html.tp-home-screen #tpPwaStatusGuard{
 #overlay .tp-link-edit-modal #linkForm :is(input:not([type="hidden"]):not([type="file"]),textarea){min-height:40px}
 #overlay .tp-link-edit-modal #linkForm textarea{min-height:54px}
 #overlay .tp-link-edit-modal .tp-link-icon-heading{margin:7px 0 4px}
-#overlay .tp-link-edit-modal .tp-link-icon-row{display:flex;align-items:stretch;gap:8px}
+#overlay .tp-link-edit-modal .tp-link-icon-row{display:flex;align-items:stretch;gap:8px;width:100%;min-width:0}
+/* Keep the accessible image status outside flex layout; the URL field fills the remaining row. */
+#overlay .tp-link-edit-modal #linkIconStatus{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0!important;pointer-events:none}
 #overlay .tp-link-edit-modal .tp-link-icon-row #linkIconUrl{min-height:40px}
 #overlay .tp-link-edit-modal .tp-link-preview-image{box-sizing:border-box;width:48px;height:auto;min-height:0;flex:0 0 48px;align-self:stretch;display:grid;place-items:center;border:1px solid rgba(var(--theme-edge-rgb,184,207,221),1);border-radius:11px;background:rgba(var(--theme-surface-rgb,255,255,255),0.788);overflow:hidden}
 #overlay .tp-link-edit-modal .tp-link-preview-image img{width:28px;height:28px;object-fit:contain}
@@ -2192,7 +2194,7 @@ html[data-material="outline"]{
   .tp26m-button.tp26m-delete-date,
   .tp-other-primary,.tp-other-secondary:not(.tp-other-danger),
   .tp-near-cats button.active,.tp-single-map-action,.pill.active,.tp-other-headtag,
-  .tp-link-upload-btn,.tp-link-clear-icon,.tp-theme-edge-options button,
+  .tp-link-upload-btn,.tp-theme-edge-options button,
   .tp-theme-mini-screen,.fxv6-field,.fxv6-key,
   .tp-other-check,.tp-other-blank-square
  ){
@@ -3690,7 +3692,7 @@ function tpUpdateLinkIconPreview(form){
  const fallback=validUrl(/^https?:\/\//i.test(site)?site:'https://'+site);
  const favicon=fallback?siteFavicon(fallback):'';
  const source=uploaded||custom||favicon;
- status.textContent=uploaded?'已上傳自訂圖片':raw&&!custom?'請輸入完整圖片網址':custom?'':favicon?'自動使用網站圖示':'尚未設定圖片';
+ status.textContent=uploaded?'已上傳自訂圖片':raw&&!custom?'請輸入完整圖片網址':custom?'':favicon?'自動使用網站圖示':'';
  box.replaceChildren();
  if(!source){box.innerHTML=globe;return;}
  const img=document.createElement('img');img.alt='Icon 即時預覽';
