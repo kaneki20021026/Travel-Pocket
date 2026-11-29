@@ -2151,6 +2151,8 @@ html[data-material="outline"]{
  --cheap-shadow:none;--cheap-inner-shadow:none;
  --material-outline:var(--material-width) solid var(--material-line);--material-offset:calc(0px - var(--material-width));
  --material-face:#fff;--material-shadow:none;--material-filter:none;--material-border:transparent;
+ --material-divider-width:min(1px,var(--material-width,1px));
+ --cheap-field-border:var(--material-line,#000);--cheap-input-border:var(--material-line,#000);
 }
 @layer cheap-material{
  html[data-material="outline"] :where(
@@ -2165,6 +2167,8 @@ html[data-material="outline"]{
  .tp-other-fold-icon, .tp-other-ticket-icon, .tp-settings-ico, .tp-other-quick,
  .tp-other-task, .tp-other-blank, .tp-other-toolbar, .tp-other-ticket-row,
  .tp-other-ticket-detail, .tp-other-ticket-form, .tp-near-cats button:not(.active),
+ .receipt-list-item,.saved-link-item,.tp-receipt-info-icon,.tp-receipt-compact-count,.tp-other-quick-icon,
+ .tp-other-confirm,.tp-link-preview-image,.tp-flight-calendar,
  .btn:not(.primary,.danger,.tp-close-x,[data-action="reset"]), .fxv6-key:not(.equals,.selected,.op,.utility,.switch)
  ){
   outline:var(--material-outline,revert-layer)!important;
@@ -2175,8 +2179,76 @@ html[data-material="outline"]{
   backdrop-filter:var(--material-filter,revert-layer)!important;
   border-color:var(--material-border,revert-layer)!important;
  }
+ /* Complete outline coverage: inset paint preserves the existing field/card geometry.
+    Keep selected and destructive action fills, native sliders and unframed icons. */
+ html[data-material="outline"] :where(
+  :is(#screen,#overlay,#headerMenu) :is(
+   .form,.tp-settings-form,.tp26m-form,.tp-settings-hotel-form,
+   .tp-other-ticket-form,.tp-other-formrow
+  ) :is(input:not([type=hidden],[type=range],[type=checkbox],[type=radio]),select,textarea):not(.tp-flight-date-shell input),
+  #tpFlightSettingsForm .tp-flight-date-shell,
+  #tpFlightSettingsForm .tp-flight-next-update,
+  .btn.primary,.btn.danger,.tp26m-button.tp26m-primary,
+  .tp26m-button.tp26m-delete-date,
+  .tp-other-primary,.tp-other-secondary:not(.tp-other-danger),
+  .tp-near-cats button.active,.tp-single-map-action,.pill.active,.tp-other-headtag,
+  .tp-link-upload-btn,.tp-link-clear-icon,.tp-theme-edge-options button,
+  .tp-theme-mini-screen,.fxv6-field,.fxv6-key,
+  .tp-other-check,.tp-other-blank-square
+ ){
+  outline:var(--material-outline,revert-layer)!important;
+  outline-offset:var(--material-offset,revert-layer)!important;
+  border-color:transparent!important;
+ }
+ /* Suppress obsolete glass shadows on field frames. */
+ html[data-material="outline"] :where(
+  :is(#screen,#overlay,#headerMenu) :is(
+   .form,.tp-settings-form,.tp26m-form,.tp-settings-hotel-form,
+   .tp-other-ticket-form,.tp-other-formrow
+  ) :is(input:not([type=hidden],[type=range],[type=checkbox],[type=radio]),select,textarea):not(.tp-flight-date-shell input),
+  #tpFlightSettingsForm .tp-flight-date-shell,#tpFlightSettingsForm .tp-flight-next-update,
+  .fxv6-field,.fxv6-key
+ ){
+  box-shadow:var(--material-shadow,revert-layer)!important;
+ }
+ /* A merged itinerary has one frame; its rows only need their existing separators. */
+ html[data-material="outline"] :where(.tp-group-stops :is(.trip-stop,.today-stop)){
+  outline:none!important;background:transparent!important;
+ }
+ html[data-material="outline"] :where(.tp-group-stops :is(.trip-stop,.today-stop)):focus-visible{
+  outline:2px solid var(--cheap-ink)!important;outline-offset:-2px!important;
+ }
+ /* Fine one-sided separators retain their geometry (at most 1px). */
+ html[data-material="outline"] :where(
+  #overlay .modal>hr,.tp-settings-accordion+.tp-settings-accordion,.tp-settings-ios .tp-flight-leg,
+  .weather-forecast,.tp-group-stops>:is(.trip-stop,.today-stop)+:is(.trip-stop,.today-stop),
+  .tp-group-extra>:is(.trip-stop,.today-stop),.tp-group-stops>.tp-expand-arrow,
+  .tp26m-group-place>.tp-expand-arrow,.tp26m-group-entry+.tp26m-group-entry,
+  .tp26m-group-place>.tp26m-group-extra,.fxv6-pad
+ ){
+  border-top-color:var(--material-line,#000)!important;
+  border-top-width:var(--material-divider-width)!important;
+ }
+ html[data-material="outline"] :where(.weather-forecast-day,.tp-other-open>.tp-other-fold){
+  border-bottom-color:var(--material-line,#000)!important;
+  border-bottom-width:var(--material-divider-width)!important;
+ }
+ html[data-material="outline"] :where(.compact-weather .weather-info,.tp-other-tools){
+  border-left-color:var(--material-line,#000)!important;
+  border-left-width:var(--material-divider-width)!important;
+ }
+ html[data-material="outline"] .tp-theme-line{
+  background:var(--material-line,#000)!important;height:var(--material-divider-width);
+  flex-basis:var(--material-divider-width);
+ }
+ html[data-material="outline"] :where(.tp-other-link-row+.tp-other-link-row){
+  border-top-color:transparent!important;
+ }
+ /* Keep keyboard focus visible; the inset shadow retains the selected field frame. */
  html[data-material="outline"] :focus-visible{
-  --material-outline:revert-layer;--material-offset:revert-layer;
+  --material-outline:2px solid var(--cheap-ink,#000);
+  --material-offset:2px;
+  --material-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000);
  }
  html[data-material="outline"] :is(.glass,.tp-other-card,.tp26m-glass)::before{content:none!important}
 }
@@ -2316,11 +2388,11 @@ html[data-material="outline"][data-cheap-theme="black"] #screen .trip-timeline .
 html[data-material="outline"][data-cheap-theme="black"] #screen .trip-timeline :is(
  .trip-timeline-time,.trip-stop,.today-stop,.tp-group-stops
 ){--material-offset:calc(0px - var(--material-width) - 2px)}
-/* Non-black outline themes: black timeline card frames and theme-matched dots. */
+/* Non-black outline themes: shared frame color and theme-matched dots. */
 html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline :is(
  .trip-timeline-time,.trip-stop,.today-stop,.tp-group-stops
 ){
- --material-outline:var(--material-width) solid #000;
+ --material-outline:var(--material-width) solid var(--material-line,#000);
  --material-offset:calc(0px - var(--material-width) - 2px);
 }
 html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline .trip-timeline-dot,
@@ -2351,20 +2423,11 @@ html[data-material="glass"] #screen #fxv6 .fxv6-key.switch{
 html[data-material="glass"] #screen #fxv6 .fxv6-key.switch svg{
  stroke:currentColor!important;
 }
-/* Outline converter: black borders on both currency fields and every keypad key. */
-html[data-material="outline"] #screen #fxv6 .fxv6-field,
-html[data-material="outline"] #screen #fxv6 .fxv6-field.active{
- border-width:var(--material-width,1px)!important;
- border-color:#000!important;
- box-shadow:none!important;
-}
-html[data-material="outline"] #screen #fxv6 .fxv6-key{
- border:1px solid #000!important;
-}
+/* Converter fields and keypad use the shared outline frame in cheap-material. */
 /* Black outline: keep checklist checkbox interiors white in both states. */
 html[data-material="outline"][data-cheap-theme="black"] #screen .tp-other-root .tp-other-check,
 html[data-material="outline"][data-cheap-theme="black"] #screen .tp-other-root .tp-other-check:checked{
- background:#fff!important;border-color:#000!important;
+ background:#fff!important;
 }
 html[data-material="outline"][data-cheap-theme="black"] #screen .tp-other-root .tp-other-check:checked::after{
  border-color:#000!important;
