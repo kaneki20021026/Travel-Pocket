@@ -1,6 +1,6 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 19 節（2026-11-29 酒店設定玻璃模式陰影）；第 18 節保留特別資訊及主題 Toast，第 17、16、15 節保留此前功能。
+> 最新交接請見文末第 20 節（2026-11-29 全站線框風格）；第 19 節保留酒店玻璃陰影修正，第 18、17、16、15 節保留此前功能。
 
 > 更新日期：2026-11-29  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
@@ -630,3 +630,14 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 原因：Style B 共用玻璃幼邊框規則誤把無圓角的 `.tp-settings-ios .tp-settings-field` 排版容器納入 `--cheap-inner-edge-shadow`；輸入框本身另有既有樣式。
 - [1e554a6](https://github.com/kaneki20021026/Travel-Pocket/commit/1e554a6e2a452d3ed096be1e65d85d8b2dd656f0)：只從上述共用選擇器清單移除 `.tp-settings-ios .tp-settings-field`，不修改輸入框、按鈕、表單間距、圓角、其他玻璃卡片、線框模式、HTML 或 JavaScript。
 - 最新 index.html blob SHA：`6efaeb144754a0ce0581721e93954fe5a3ab2ad6`。已重新讀取 main 核對 SHA，確認只移除一項 CSS 選擇器、三個容器均屬酒店表單、兩個 script 區塊完全不變。未進行 iPhone Safari/PWA 實機測試或確認 Pages 部署；待使用者重新載入後驗收。
+
+---
+
+## 20. 2026-11-29 全站線框風格邊框覆蓋
+
+- 使用者指出設定與備份展開表單、電子票券與預約資料及其他彈出／展開頁面仍有淺色邊框；已確認正式修改。
+- [5043fd1](https://github.com/kaneki20021026/Travel-Pocket/commit/5043fd100ae086f31458e949408be666ccc7a560)：擴充 `cheap-material` CSS layer，使用現有 `--material-line`、`--material-width` 與內嵌 outline，避免因滑桿調整改變原有卡片及表單尺寸；預設黑色，保留灰／主題／白選項及 0–5px 滑桿。
+- 涵蓋設定與備份（酒店、航班、日期彈出日曆、導航、備份）、電子票券的新增／編輯表單與詳情、清單、常用連結、行程管理、收據、附近分類及匯率計算機。補齊相關卡片、表單控制、已選取／主要操作按鈕與圖示框；原本無框的箭嘴、滑桿及隱藏欄位不加框。日期外殼和匯率外殼不重複畫內部輸入框。
+- 展開及彈出內容原有單側分隔線跟隨框線顏色，維持最多 1px；同時間合併行程只保留外框與行間分隔。保留既有主題選取狀態、語意圖示及線框模式時間軸點／連線設計。
+- 玻璃模式規則及第 19 節酒店外層陰影修正保留；HTML、JavaScript、儲存資料與 API 行為不變。最新 index.html blob：`0274902b1684a1fd0b1edf01785381a033b43ce1`。
+- 已以程式確認修改只涉及 CSS、括號平衡、HTML 與兩個 script 區塊完全不變，並重新讀取 main 確認 SHA。尚未完成整站瀏覽器、iPhone Safari/PWA 實機測試及 GitHub Pages 部署驗證，不宣稱所有畫面均已驗收。
