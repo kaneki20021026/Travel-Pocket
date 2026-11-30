@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 21 節（2026-11-29 連結 Icon 欄位修正）；第 20 節為全站線框風格，第 19 節保留酒店玻璃陰影修正。
+> 最新交接請見文末第 22 節（2026-11-30 電子票券圖片方案 A）；第 21 節為連結 Icon 欄位修正，第 20 節為全站線框風格。
 
-> 更新日期：2026-11-29  
+> 更新日期：2026-11-30  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -649,3 +649,12 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - [43b05ef](https://github.com/kaneki20021026/Travel-Pocket/commit/43b05ef26bce971a0a11efeb0050b46da1a64770)：將 `.tp-link-clear-icon` 從共用線框選擇器移除，恢復原有無框文字按鈕；保留鍵盤焦點提示。
 - 原因：`#linkIconStatus.sr-only` 缺少實際隱藏樣式，狀態文字佔用 flex 空間，令「貼上圖片網址」欄位縮短。新增限定連結編輯 modal 的視覺隱藏樣式，保留 aria-live 供輔助技術使用；無圖片時狀態改為空字串。Icon 預覽與網址輸入框組合填滿同一列，右端與其他輸入欄位對齊，保留左側 48px 預覽及原有功能。
 - 最新 index.html blob：`54f84c3ed3514e92f1049f66e477fdc472ebd295`。三處精確替換，JS 僅改無圖片時的狀態文字；清除、預覽、儲存等流程未變。已重新讀取 main 核對 SHA；未進行 iPhone 實機或 Pages 部署驗證。
+
+---
+
+## 22. 2026-11-30 電子票券圖片選擇框：方案 A
+
+- 使用者在 /html 預覽比較三款方案後，明確選擇 A 並要求更新 GitHub。
+- [f75b5b4](https://github.com/kaneki20021026/Travel-Pocket/commit/f75b5b41f1a03965b448267b10db1c5b388b7382)：原生 file input 隱藏，改為整列可點擊的 64px 最小高度、11px 圓角選擇框，左側 38px 圖片 Icon／縮圖、中間文字、右側箭嘴。玻璃使用主題表單幼邊框，線框沿用 cheap-material 的顏色及粗幼設定。
+- 選取後顯示縮圖及檔名，點擊可更換；無框紅色移除圖片文字只改表單草稿，既有圖片須儲存後才移除。保留原生手機圖片選擇器、原有 20MB 上限、1200px JPEG 壓縮及原有圖片儲存格式，未加入示範圖片功能。處理中防止儲存；請求編號防止取消或移除後較舊圖片讀取結果覆蓋草稿。
+- 最新 index.html blob：`a1c05cc75a2e3ff623fa614ed7438d236566e26f`。兩個 JavaScript 區塊語法檢查通過；已重新讀取 main，七項純邏輯檢查通過（初始、既有縮圖、移除、重設、檔名轉義、處理中、取消令舊請求失效）。未進行 iPhone 真實圖片選擇或 Pages 部署驗證。
