@@ -1835,6 +1835,26 @@ html.tp-home-screen #tpPwaStatusGuard{
 #screen .tp-other-root :is(.tp-other-ticket-form,.tp-other-formrow) :is(input:not([type=file]),select){height:44px;min-height:44px;padding:0 11px}
 #screen .tp-other-root .tp-other-ticket-form textarea{min-height:78px;padding:11px}
 #screen .tp-other-root .tp-other-ticket-form input[type=file]{min-height:44px;padding:9px;overflow:hidden}
+/* Ticket image picker — approved compact option A. */
+#screen .tp-other-root .tp-other-ticket-form #tpOtherTicketImage{display:none!important}
+#screen .tp-other-root .tp-other-ticket-upload{
+ display:flex;align-items:center;gap:11px;width:100%;min-width:0;min-height:64px;padding:11px;
+ text-align:left;border:1px solid var(--cheap-field-border);border-radius:11px;
+ color:var(--cheap-ink);background:rgba(var(--theme-surface-rgb,255,255,255),1);cursor:pointer;
+}
+#screen .tp-other-root .tp-other-ticket-upload-tile{
+ display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;
+ overflow:hidden;background:rgba(var(--theme-tint-rgb,231,241,250),1);color:var(--cheap-ink);
+}
+#screen .tp-other-root .tp-other-ticket-upload-tile .icon{width:22px;height:22px}
+#screen .tp-other-root .tp-other-ticket-upload-tile img{display:block;width:100%;height:100%;object-fit:cover}
+#screen .tp-other-root .tp-other-ticket-upload-copy{flex:1;min-width:0}
+#screen .tp-other-root .tp-other-ticket-upload-copy b{display:block;font-size:13px;line-height:18px;font-weight:650}
+#screen .tp-other-root .tp-other-ticket-upload-copy small{display:block;margin-top:4px;font-size:10.5px;line-height:15px;color:var(--cheap-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen .tp-other-root .tp-other-ticket-upload>.icon{width:17px;height:17px;flex:0 0 17px;color:var(--cheap-muted)}
+#screen .tp-other-root .tp-other-ticket-upload-actions{display:flex;justify-content:flex-end;margin-top:5px}
+#screen .tp-other-root .tp-other-ticket-upload-remove{padding:5px 0;border:0;background:transparent;box-shadow:none;color:var(--cheap-danger);font-size:11px;line-height:18px;cursor:pointer}
+html[data-material="outline"] #screen .tp-other-root .tp-other-ticket-upload-tile{background:#fff}
 #screen .tp-other-root .tp-other-ticket-form label{font-size:var(--cheap-text-small);font-weight:650;color:var(--cheap-muted);line-height:18px}
 #screen .tp-other-root .tp-other-formrow{flex-wrap:wrap}
 #screen .tp-other-root .tp-other-formrow input{flex:1 1 120px}
@@ -2170,7 +2190,7 @@ html[data-material="outline"]{
  .tp-other-task, .tp-other-blank, .tp-other-toolbar, .tp-other-ticket-row,
  .tp-other-ticket-detail, .tp-other-ticket-form, .tp-near-cats button:not(.active),
  .receipt-list-item,.saved-link-item,.tp-receipt-info-icon,.tp-receipt-compact-count,.tp-other-quick-icon,
- .tp-other-confirm,.tp-link-preview-image,.tp-flight-calendar,
+ .tp-other-confirm,.tp-link-preview-image,.tp-flight-calendar,.tp-other-ticket-upload,
  .btn:not(.primary,.danger,.tp-close-x,[data-action="reset"]), .fxv6-key:not(.equals,.selected,.op,.utility,.switch)
  ){
   outline:var(--material-outline,revert-layer)!important;
@@ -3359,6 +3379,7 @@ let tpOtherOpen=null,tpOtherSelectedCategory='行李',tpOtherEditingCategories=f
 let tpOtherAddingCategory=false,tpOtherDeletingCategory=null,tpOtherCategoryScroll=0;
 let tpOtherSelectedTicket=null,tpOtherTicketFormOpen=false,tpOtherEditingTicket=null;
 let tpOtherImageData='',tpOtherImageProcessing=false,tpOtherGesture=null,tpOtherSnapTimer=null,tpOtherBlockedClickUntil=0;
+let tpOtherImageFilename='',tpOtherImageRemoved=false,tpOtherImageRequest=0;
 function tpOtherChecklist(){
  if(!data.travelChecklist||!Array.isArray(data.travelChecklist.categories)||!Array.isArray(data.travelChecklist.tasks)){
   data.travelChecklist=tpOtherInitialChecklist();persist();
@@ -3405,6 +3426,27 @@ function tpOtherChecklistBody(){
  (tpOtherEditingCategories?'':items+
  '<div class="tp-other-blank" id="tpOtherBlankRow"><span class="tp-other-blank-square" aria-hidden="true"></span><input type="text" id="tpOtherNewTask" enterkeyhint="done" maxlength="90" autocomplete="off" placeholder="輸入新事項…" aria-label="輸入新事項"></div>');
 }
+function tpOtherTicketImagePicker(){
+ const old=tpOtherTickets().find(x=>x.id===tpOtherEditingTicket);
+ const src=tpOtherAllowedImage(tpOtherImageData)||(!tpOtherImageRemoved?tpOtherAllowedImage(old?.image):'');
+ const title=tpOtherImageProcessing?'圖片處理中…':src?'已選擇圖片':'選擇圖片';
+ const subtitle=tpOtherImageProcessing?'正在讀取圖片':src?(tpOtherImageFilename||'已有圖片，可選擇更換'):'票券截圖、QR Code 或確認書';
+ return '<button type="button" class="tp-other-ticket-upload" data-tp-other-action="pick-ticket-image" aria-label="'+(src?'更換票券圖片':'選擇票券圖片')+'">'+
+ '<span class="tp-other-ticket-upload-tile">'+(src?'<img src="'+escapeHtml(src)+'" alt="票券圖片預覽">':icon('image'))+'</span>'+
+ '<span class="tp-other-ticket-upload-copy" aria-live="polite"><b>'+title+'</b><small>'+escapeHtml(subtitle)+'</small></span>'+icon('chevron')+'</button>'+
+ (src||tpOtherImageProcessing?'<div class="tp-other-ticket-upload-actions"><button type="button" class="tp-other-ticket-upload-remove" data-tp-other-action="remove-ticket-image">移除圖片</button></div>':'');
+}
+function tpOtherSyncTicketImagePicker(){
+ const picker=$('tpOtherTicketImagePicker');
+ if(!picker)return;
+ const focused=picker.contains(document.activeElement);
+ picker.innerHTML=tpOtherTicketImagePicker();
+ if(focused)picker.querySelector('.tp-other-ticket-upload')?.focus({preventScroll:true});
+}
+function tpOtherResetImageDraft(removed=false){
+ tpOtherImageRequest++;
+ tpOtherImageData='';tpOtherImageFilename='';tpOtherImageRemoved=removed;tpOtherImageProcessing=false;
+}
 function tpOtherTicketForm(){
  const t=tpOtherTickets().find(x=>x.id===tpOtherEditingTicket);
  const formTitle=t?'編輯票券':'新增電子票券／預約';
@@ -3413,9 +3455,8 @@ function tpOtherTicketForm(){
  '<label>名稱</label><input name="name" required maxlength="90" placeholder="例如：酒店確認書" value="'+escapeHtml(t?.name||'')+'">'+
  '<label>類型</label><select name="type">'+options+'</select>'+
  '<label>備註（選填）</label><textarea name="note" maxlength="500">'+escapeHtml(t?.note||'')+'</textarea>'+
- '<label>票券／QR Code 圖片（選填）</label><input id="tpOtherTicketImage" type="file" accept="image/*">'+
- '<small id="tpOtherImageHint" style="font-size:10px;color:var(--cheap-muted)">'+(t?.image?'已有圖片，可選擇更換':'可選擇手機票券截圖')+'</small>'+
- (t?.image?'<label style="display:flex;align-items:center;gap:8px"><input style="width:16px;height:16px" type="checkbox" name="removeImage">移除現有圖片</label>':'')+
+ '<label for="tpOtherTicketImage">票券／QR Code 圖片（選填）</label><input id="tpOtherTicketImage" type="file" accept="image/*" hidden>'+
+ '<div id="tpOtherTicketImagePicker">'+tpOtherTicketImagePicker()+'</div>'+
  '<div class="tp-other-actions"><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-ticket">取消</button><button class="tp-other-primary" type="submit">儲存</button></div></form>';
 }
 function tpOtherTicketBody(){
@@ -3497,9 +3538,11 @@ function tpOtherSaveNewTask(input,refocus){
  if(refocus)$('tpOtherNewTask')?.focus();
 }
 function tpOtherReadPhoto(file){
- if(!file||!file.type.startsWith('image/')){toast('請選擇圖片');return;}
+ if(!file)return;
+ if(!file.type.startsWith('image/')){toast('請選擇圖片');return;}
  if(file.size>20*1024*1024){toast('圖片需要小於 20 MB');return;}
- tpOtherImageProcessing=true;
+ const request=++tpOtherImageRequest;
+ tpOtherImageProcessing=true;tpOtherSyncTicketImagePicker();
  const done=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('圖片讀取失敗'));reader.readAsDataURL(blob);});
  Promise.resolve().then(async()=>{
   let blob=file;
@@ -3512,11 +3555,11 @@ function tpOtherReadPhoto(file){
   }catch{/* Preserve compatible image files when canvas is unavailable. */}
   const value=String(await done(blob));
   if(!tpOtherAllowedImage(value)||value.length>2000000)throw Error('圖片儲存容量不足，請換較小的圖片');
-  tpOtherImageData=value;
-  const hint=$('tpOtherImageHint');if(hint)hint.textContent='已選擇圖片';
- }).catch(err=>toast(err.message||'圖片讀取失敗')).finally(()=>{tpOtherImageProcessing=false;});
+  if(request!==tpOtherImageRequest)return;
+  tpOtherImageData=value;tpOtherImageFilename=file.name||'票券圖片';tpOtherImageRemoved=false;
+ }).catch(err=>{if(request===tpOtherImageRequest)toast(err.message||'圖片讀取失敗');}).finally(()=>{if(request===tpOtherImageRequest){tpOtherImageProcessing=false;tpOtherSyncTicketImagePicker();}});
 }
-function tpOtherSelectedImageRemove(form){return !!form.querySelector('[name="removeImage"]:checked');}
+function tpOtherSelectedImageRemove(){return tpOtherImageRemoved;}
 function tpOtherHandleClick(ev){
  const btn=ev.target.closest('[data-tp-other-action]');if(!btn||!btn.closest('.tp-other-root'))return;
  ev.preventDefault();ev.stopImmediatePropagation();
@@ -3540,10 +3583,15 @@ function tpOtherHandleClick(ev){
   tpOtherDeletingCategory=null;tpOtherCategoryScroll=0;persist();break;
  }
  case 'delete-task':cl.tasks=cl.tasks.filter(t=>t.id!==id);persist();break;
- case 'new-ticket':tpOtherTicketFormOpen=true;tpOtherEditingTicket=null;tpOtherSelectedTicket=null;tpOtherImageData='';break;
- case 'cancel-ticket':tpOtherTicketFormOpen=false;tpOtherEditingTicket=null;tpOtherImageData='';break;
- case 'select-ticket':tpOtherSelectedTicket=tpOtherSelectedTicket===id?null:id;tpOtherTicketFormOpen=false;break;
- case 'edit-ticket':tpOtherTicketFormOpen=true;tpOtherEditingTicket=tpOtherSelectedTicket;tpOtherImageData='';break;
+ case 'pick-ticket-image':$('tpOtherTicketImage')?.click();return;
+ case 'remove-ticket-image':{
+  tpOtherResetImageDraft(true);const input=$('tpOtherTicketImage');if(input)input.value='';
+  tpOtherSyncTicketImagePicker();return;
+ }
+ case 'new-ticket':tpOtherTicketFormOpen=true;tpOtherEditingTicket=null;tpOtherSelectedTicket=null;tpOtherResetImageDraft();break;
+ case 'cancel-ticket':tpOtherTicketFormOpen=false;tpOtherEditingTicket=null;tpOtherResetImageDraft();break;
+ case 'select-ticket':tpOtherSelectedTicket=tpOtherSelectedTicket===id?null:id;tpOtherTicketFormOpen=false;tpOtherResetImageDraft();break;
+ case 'edit-ticket':tpOtherTicketFormOpen=true;tpOtherEditingTicket=tpOtherSelectedTicket;tpOtherResetImageDraft();break;
  case 'delete-ticket':data.travelTickets=tpOtherTickets().filter(t=>t.id!==tpOtherSelectedTicket);tpOtherSelectedTicket=null;persist();break;
  default:return;
  }
@@ -3572,7 +3620,7 @@ document.addEventListener('change',ev=>{
   if(t){t.done=task.checked;persist();tpOtherRefresh();}
   return;
  }
- if(ev.target.id==='tpOtherTicketImage')tpOtherReadPhoto(ev.target.files?.[0]);
+ if(ev.target.id==='tpOtherTicketImage'){const file=ev.target.files?.[0];ev.target.value='';tpOtherReadPhoto(file);}
 });
 document.addEventListener('submit',ev=>{
  if(ev.target.id==='tpOtherCategoryForm'){
@@ -3597,7 +3645,7 @@ document.addEventListener('submit',ev=>{
    if(list.length>=100){toast('已達票券上限');return;}
    const item={id:tpOtherId(),...update,image:tpOtherImageData};list.unshift(item);tpOtherSelectedTicket=item.id;
   }
-  tpOtherTicketFormOpen=false;tpOtherEditingTicket=null;tpOtherImageData='';
+  tpOtherTicketFormOpen=false;tpOtherEditingTicket=null;tpOtherResetImageDraft();
   persist();tpOtherRefresh();toast('票券已儲存');
  }
 },true);
