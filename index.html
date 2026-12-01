@@ -2503,14 +2503,6 @@ html[data-material="outline"][data-cheap-theme="black"] #screen #specialInfoLink
 #screen #specialInfoLink .special-info-right-icons:empty{display:none}
 #screen #specialInfoLink .special-info-right-icons{color:var(--tp-special-icon-color)}
 #screen #specialInfoLink .special-info-right{flex:none!important}
-/* Offline map artwork: keep the map footprint and use the original site icon. */
-#screen [data-tp-map-slot]{width:100%;min-width:0}
-#screen .tp-map-offline{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:200px;overflow:hidden;border-radius:15px;background:rgba(var(--theme-surface-rgb,235,243,250),.72);color:var(--cheap-muted);font-size:var(--cheap-text-small);text-align:center}
-#screen .tp-map-offline img{display:block;width:144px;height:144px;object-fit:contain;border-radius:22px}
-#screen .tp-map-offline-nearby{height:clamp(260px,78vw,330px);min-height:260px}
-#screen .tp-map-offline-nearby img{width:180px;height:180px;border-radius:26px}
-html[data-material="outline"] #screen .tp-map-offline{background:#fff}
-#screen .tp-single-map-action[aria-disabled="true"]{opacity:.5;cursor:default}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -2657,7 +2649,7 @@ function tpMapEnsurePanels(){
  screen.dataset.tpPanelsReady='1';
 }
 function tpSyncMapPreloads(){
- if(navigator.onLine===false||!loc)return;
+ if(!loc)return;
  const p=tpMapSharedState,moved=!!(p&&haversine(p.lat,p.lng,loc.lat,loc.lng)>=TP_MAP_MOVE_METERS);
  const due=!!(p&&Date.now()-p.updatedAt>=TP_MAP_REFRESH_MS);
  const changed=!p||p.category!==category||moved||due;
@@ -2667,35 +2659,6 @@ function tpSyncMapPreloads(){
   if(frame?.isConnected&&url&&(changed||!frame.getAttribute('src'))&&frame.getAttribute('src')!==url)frame.setAttribute('src',url);
  }
  if(changed)tpMapSharedState={category,lat:loc.lat,lng:loc.lng,updatedAt:Date.now()};
-}
-function tpMapOfflineArtwork(id){
- return '<div class="tp-map-offline'+(id==='nearby'?' tp-map-offline-nearby':'')+'"><img src="./apple-touch-icon.png" alt="Cheap.com 網站圖示"><span>離線模式 · 地圖暫不可用</span></div>';
-}
-function tpMapContent(id){
- if(navigator.onLine===false)return tpMapOfflineArtwork(id);
- if(!loc)return '<div class="home-map-placeholder">'+(id==='home'?'定位後顯示附近地圖；可於右上角設定更新定位':'取得定位後顯示 Google 地圖預覽')+'</div>';
- const url=escapeHtml(experimentalGoogleEmbedUrl());
- if(id==='home')return '<iframe class="home-map-iframe" title="Google Maps 附近預覽" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="'+url+'"></iframe>';
- const n=categories.find(x=>x[0]===category)?.[1]||'便利店';
- return '<div class="nearby-map-shell google-map-shell tp-near-map"><iframe id="googleMapFrame" title="Google Maps '+escapeHtml(n)+'預覽" src="'+url+'" loading="eager" allow="geolocation; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
-}
-function tpMapSlot(id){
- return '<div data-tp-map-slot="'+id+'" data-tp-map-offline="'+(navigator.onLine===false)+'">'+tpMapContent(id)+'</div>';
-}
-function tpMapSyncConnectivity(){
- const offline=navigator.onLine===false,screen=$('screen');
- if(!screen)return;
- let changed=false;
- for(const id of ['home','nearby']){
-  const slot=screen.querySelector('[data-tp-map-slot="'+id+'"]');
-  if(!slot||slot.dataset.tpMapOffline===String(offline))continue;
-  slot.dataset.tpMapOffline=String(offline);slot.innerHTML=tpMapContent(id);
-  tpMapFrames[id]=slot.querySelector('iframe');changed=true;
- }
- for(const action of screen.querySelectorAll('.tp-single-map-action')){
-  if(offline)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
- }
- if(changed){tpMapSharedState=null;if(!offline)tpSyncMapPreloads();}
 }
 function tpMapRenderPanels(){
  tpMapEnsurePanels();
@@ -2713,7 +2676,7 @@ function tpMapRenderPanels(){
  }
  tpSyncMapPreloads();
 }
-function tpMapRefreshActiveIfDue(){if(!document.hidden){tpMapSyncConnectivity();if(loc)tpSyncMapPreloads();}}
+function tpMapRefreshActiveIfDue(){if(!document.hidden&&loc)tpSyncMapPreloads();}
 /* Keep all saved itinerary stops in chronological order; equal times retain their order. */
 function tpStopTimeMinutes(stop){
  const match=/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/.exec(String(stop?.time||'').trim());
@@ -3273,7 +3236,7 @@ function homePage(){
  <div class="home-quick quick">${[['trip','calendar','行程'],['nearby','map','附近'],['receipts','receipt','收據'],['links','layout-grid','其他']].map(([p,ic,n])=>`<button data-page="${p}">${icon(ic)}${n}</button>`).join('')}
  <button type="button" data-action="hotelNav">${icon('hotel')}酒店</button></div>
  <section class="glass home-map-card"><div class="home-map-header"><span class="heading">${icon('map')} 附近地圖</span><div class="home-category-controls"><button class="home-category-arrow prev" type="button" data-action="cycleHomeNearbyPrev" aria-label="上一個附近地圖分類">${icon('chevron')}</button><span class="home-category">${escapeHtml(categories.find(x=>x[0]===category)?.[1]||'便利店')}</span><button class="home-category-arrow" type="button" data-action="cycleHomeNearby" aria-label="下一個附近地圖分類">${icon('chevron')}</button></div></div>
- ${tpMapSlot('home')}
+ ${loc?`<iframe class="home-map-iframe" title="Google Maps 附近預覽" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="${escapeHtml(experimentalGoogleEmbedUrl())}"></iframe>`:'<div class="home-map-placeholder">定位後顯示附近地圖；可於右上角設定更新定位</div>'}
  </section>
  <a id="specialInfoLink" class="glass info-strip" href="${escapeHtml(specialInfo.url)}" target="_blank" rel="noopener noreferrer">${icon('alert')}<span class="special-info-copy"><span class="special-info-title">特別資訊</span><span class="special-info-result"><span id="specialInfoRightIcons" class="special-info-right-icons">${specialInfoRightIcons(specialInfo.text)}</span><small id="specialInfoDetail" title="${escapeHtml(specialInfo.text)}">${specialInfoMarkup(specialInfo.text)}</small></span></span><span class="special-info-right">${icon('chevron')}</span></a>
  <section class="glass home-trip-section"><div class="row between home-trip-heading"><span class="heading">${icon('calendar')} 今日行程</span><span class="home-trip-date">${escapeHtml(d.date)}</span><button class="home-trip-arrow" type="button" data-page="trip" aria-label="查看全部行程"><span>查看全部</span>${icon('chevron')}</button></div>
@@ -3297,8 +3260,8 @@ function nearbyPage(){
  return `<div class="tab-title">${icon('map')}<span>附近探索</span></div>
  <section class="glass">
    ${categoriesToolbar()}
-   ${tpMapSlot('nearby')}
-   <a class="tp-single-map-action" ${navigator.onLine===false?'aria-disabled="true"':''} href="${escapeHtml(nearbyGoogleUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps 搜尋附近${escapeHtml(n)}">${icon('pin')} 在 Google Maps 搜尋附近${escapeHtml(n)}</a>
+   ${loc?`<div class="nearby-map-shell google-map-shell tp-near-map"><iframe id="googleMapFrame" title="Google Maps ${escapeHtml(n)}預覽" src="${escapeHtml(experimentalGoogleEmbedUrl())}" loading="eager" allow="geolocation; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'<div class="home-map-placeholder">取得定位後顯示 Google 地圖預覽</div>'}
+   <a class="tp-single-map-action" href="${escapeHtml(nearbyGoogleUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps 搜尋附近${escapeHtml(n)}">${icon('pin')} 在 Google Maps 搜尋附近${escapeHtml(n)}</a>
  </section>`;
 }
 function receiptPage(){return `<div class="tab-title">${icon('receipt')}<span>收據夾</span></div><section class="fxv6" id="fxv6"><div class="fxv6-card"><div class="fxv6-head"><div class="fxv6-title"><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg>日圓匯率</div><span id="fxv6-rate" class="fxv6-rate">匯率載入中…</span><button id="fxv6-toggle" class="fxv6-toggle" type="button" aria-expanded="false" aria-label="展開計算機">${icon('chevron')}</button></div><div class="fxv6-grid"><div id="fxv6-jpybox" class="fxv6-field"><label for="fxv6-jpy">日圓 JPY</label><div class="fxv6-inputrow"><input id="fxv6-jpy" value="10,000" inputmode="decimal" autocomplete="off"><button id="fxv6-jpyclear" class="fxv6-clear" type="button" aria-label="清除日圓"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div><span id="fxv6-arrow" class="fxv6-arrow">→</span><div id="fxv6-hkdbox" class="fxv6-field"><label for="fxv6-hkd">港幣 HKD</label><div class="fxv6-inputrow"><input id="fxv6-hkd" value="—" inputmode="decimal" autocomplete="off" readonly><button id="fxv6-hkdclear" class="fxv6-clear" type="button" aria-label="清除港幣" hidden><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div></div><div id="fxv6-pad" class="fxv6-pad" hidden><div id="fxv6-expr" class="fxv6-expr">日圓計算機</div><div class="fxv6-keys"><button class="fxv6-key utility" data-fx-key="back" type="button">⌫</button><button class="fxv6-key utility" data-fx-key="AC" type="button">AC</button><button class="fxv6-key utility" data-fx-key="%" type="button">%</button><button class="fxv6-key op" data-fx-key="/" type="button">÷</button><button class="fxv6-key " data-fx-key="7" type="button">7</button><button class="fxv6-key " data-fx-key="8" type="button">8</button><button class="fxv6-key " data-fx-key="9" type="button">9</button><button class="fxv6-key op" data-fx-key="*" type="button">×</button><button class="fxv6-key " data-fx-key="4" type="button">4</button><button class="fxv6-key " data-fx-key="5" type="button">5</button><button class="fxv6-key " data-fx-key="6" type="button">6</button><button class="fxv6-key op" data-fx-key="-" type="button">−</button><button class="fxv6-key " data-fx-key="1" type="button">1</button><button class="fxv6-key " data-fx-key="2" type="button">2</button><button class="fxv6-key " data-fx-key="3" type="button">3</button><button class="fxv6-key op" data-fx-key="+" type="button">+</button><button class="fxv6-key switch" data-fx-key="switch" type="button" aria-label="切換貨幣"><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></button><button class="fxv6-key " data-fx-key="0" type="button">0</button><button class="fxv6-key " data-fx-key="." type="button">.</button><button class="fxv6-key equals" data-fx-key="=" type="button">=</button></div><div class="fxv6-note">雙向箭嘴切換日圓／港幣 · 計算結果自動換算</div></div><div class="fxv6-foot"><span id="fxv6-status">正在取得參考匯率…</span><span id="fxv6-direction">JPY → HKD</span></div></div></section><div class="glass receipt-upload-card tp-receipt-compact tp-receipt-layout-b"><div class="tp-receipt-compact-intro"><div class="tp-receipt-info"><div class="tp-receipt-info-icon">${icon('receipt')}</div><div class="tp-receipt-info-text"><div class="tp-receipt-compact-title">新增收據</div><div class="tp-receipt-subtitle">拍攝或上傳購物單據</div></div></div><div class="tp-receipt-compact-count"><strong id="tp-receipt-count">—</strong> 張已儲存</div></div><div class="actions receipt-upload-actions">${button(icon('camera')+'<span>直接拍照</span>','capture','primary')}${button(icon('image')+'<span>從相簿選擇</span>','gallery')}</div></div><div id="receiptList" class="glass"><div class="heading tp-receipt-list-heading">我的收據</div><div id="receiptListItems"><div class="empty">載入中…</div></div></div>`;}
@@ -4577,12 +4540,6 @@ function syncViewport(){const v=window.visualViewport;document.documentElement.s
 }
 window.visualViewport?.addEventListener('resize',syncViewport);
 window.visualViewport?.addEventListener('scroll',syncViewport);
-window.addEventListener('online',tpMapSyncConnectivity);
-window.addEventListener('offline',tpMapSyncConnectivity);
-document.addEventListener('click',event=>{
- const link=event.target.closest?.('.tp-single-map-action');
- if(link&&navigator.onLine===false){event.preventDefault();toast('離線模式，暫時無法開啟 Google Maps');}
-},true);
 window.addEventListener('pageshow',()=>{resumeLocation();refreshSpecialInfoIfDue();tpMapRefreshActiveIfDue();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){resumeLocation();refreshSpecialInfoIfDue();tpMapRefreshActiveIfDue();}});
 setInterval(refreshSpecialInfoIfDue,15*60*1000);
@@ -4794,9 +4751,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpFlightAu
 setInterval(tpFlightAutoTick,30000);
 tpFlightAutoTick();
 
-/* Prepare the app shell without touching localStorage or IndexedDB. */
-if('serviceWorker' in navigator&&window.isSecureContext){
- navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Cheap.com 離線快取未完成',error));
-}
 </script></body></html>
 
