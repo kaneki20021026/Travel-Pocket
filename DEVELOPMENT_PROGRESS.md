@@ -1,6 +1,6 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 23 節（2026-12-01 離線地圖與基礎快取）；第 22 節為電子票券圖片方案 A。
+> 最新交接請見文末第 24 節（2026-12-01 還原離線功能）；正式 APP 回到第 22 節版本。
 
 > 更新日期：2026-12-01  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
@@ -668,3 +668,11 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - [ab9cd1f](https://github.com/kaneki20021026/Travel-Pocket/commit/ab9cd1ff8f94362c7d3f30ce90fd4925471e5276)：首頁及附近探索共用離線圖片元件，保持地圖區高度，附「離線模式 · 地圖暫不可用」。根據 navigator.onLine、online/offline 事件與回到前景時檢查，只切換地圖區及附近 Google Maps 外部連結狀態，不重新 render 整個 APP。連線恢復後重建地圖 iframe 並恢復原本預載邏輯；未定位仍沿用原提示。
 - 首次須有網絡，Service Worker 安裝並快取成功後才可離線啟動；未新增 manifest 或天氣／特別資訊快取、未改航班更新排程。navigator.onLine 不能保證實際網際網絡可達，無法可靠偵測跨來源 iframe 載入失敗；瀏覽器亦可能清除快取。
 - index.html blob：`fd311a4c289af7abca2b6fbc9db0aac3a03c8f3b`，sw.js blob：`36a52da79bab4736876cf3a2102ac8b0c98643a3`。已重新讀取 main，JavaScript 語法及五項地圖 HTML、四項連線切換模擬測試通過。未進行真實 Service Worker 安裝、GitHub Pages 部署、iPhone 飛行模式冷啟動等實機測試。
+
+---
+
+## 24. 2026-12-01 還原離線功能之前的版本
+
+- 使用者要求還原上一版本；`index.html` 完整回復至 `a577d9e8c05b957a34adaf650c0dbcfa03dadd7c`（第 22 節方案 A），原始 blob `a1c05cc75a2e3ff623fa614ed7438d236566e26f`，撤回第 23 節的離線地圖、網絡狀態切換及 Service Worker 註冊。
+- 保留 `sw.js` URL 作為一次性退役程式，無 fetch 攔截及新快取功能；已安裝舊 worker 的裝置上線取得更新後，僅刪除此作用域的 `cheapcom-shell:` 快取並自動取消註冊。不觸及 localStorage、IndexedDB、cookie 或旅行資料。不能保證所有裝置立即取得更新；需重新連線及重新開啟。
+- index 還原 commit：`b98014da48cd55cafda8dc5f1768ccb59b91ca4b`；worker 退役 commit：`b50d6af72a372752600fd879e50dc0db9aede084`。JavaScript 語法及模擬退役流程檢查通過，未驗證 Pages 部署或 iPhone 實機。
