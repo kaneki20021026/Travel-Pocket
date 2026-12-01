@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 22 節（2026-11-30 電子票券圖片方案 A）；第 21 節為連結 Icon 欄位修正，第 20 節為全站線框風格。
+> 最新交接請見文末第 23 節（2026-12-01 離線地圖與基礎快取）；第 22 節為電子票券圖片方案 A。
 
-> 更新日期：2026-11-30  
+> 更新日期：2026-12-01  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -658,3 +658,13 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - [f75b5b4](https://github.com/kaneki20021026/Travel-Pocket/commit/f75b5b41f1a03965b448267b10db1c5b388b7382)：原生 file input 隱藏，改為整列可點擊的 64px 最小高度、11px 圓角選擇框，左側 38px 圖片 Icon／縮圖、中間文字、右側箭嘴。玻璃使用主題表單幼邊框，線框沿用 cheap-material 的顏色及粗幼設定。
 - 選取後顯示縮圖及檔名，點擊可更換；無框紅色移除圖片文字只改表單草稿，既有圖片須儲存後才移除。保留原生手機圖片選擇器、原有 20MB 上限、1200px JPEG 壓縮及原有圖片儲存格式，未加入示範圖片功能。處理中防止儲存；請求編號防止取消或移除後較舊圖片讀取結果覆蓋草稿。
 - 最新 index.html blob：`a1c05cc75a2e3ff623fa614ed7438d236566e26f`。兩個 JavaScript 區塊語法檢查通過；已重新讀取 main，七項純邏輯檢查通過（初始、既有縮圖、移除、重設、檔名轉義、處理中、取消令舊請求失效）。未進行 iPhone 真實圖片選擇或 Pages 部署驗證。
+
+---
+
+## 23. 2026-12-01 離線地圖替換及 APP 基礎離線快取
+
+- 使用者要求沒有網絡時 Google Maps 改為顯示網站 Icon 照片；沿用原有 `apple-touch-icon.png`（香蕉貓飛機圖片），不改圖片檔。
+- [887fb71](https://github.com/kaneki20021026/Travel-Pocket/commit/887fb71bf27f8a5282d73c90e3a99899d60b242f)：新增 `sw.js`，僅快取同作用域的 `index.html` 與網站 Icon。導航採網絡優先、失敗回退本機；不攔截外部地圖或 API，不遷移／清除 localStorage、IndexedDB。
+- [ab9cd1f](https://github.com/kaneki20021026/Travel-Pocket/commit/ab9cd1ff8f94362c7d3f30ce90fd4925471e5276)：首頁及附近探索共用離線圖片元件，保持地圖區高度，附「離線模式 · 地圖暫不可用」。根據 navigator.onLine、online/offline 事件與回到前景時檢查，只切換地圖區及附近 Google Maps 外部連結狀態，不重新 render 整個 APP。連線恢復後重建地圖 iframe 並恢復原本預載邏輯；未定位仍沿用原提示。
+- 首次須有網絡，Service Worker 安裝並快取成功後才可離線啟動；未新增 manifest 或天氣／特別資訊快取、未改航班更新排程。navigator.onLine 不能保證實際網際網絡可達，無法可靠偵測跨來源 iframe 載入失敗；瀏覽器亦可能清除快取。
+- index.html blob：`fd311a4c289af7abca2b6fbc9db0aac3a03c8f3b`，sw.js blob：`36a52da79bab4736876cf3a2102ac8b0c98643a3`。已重新讀取 main，JavaScript 語法及五項地圖 HTML、四項連線切換模擬測試通過。未進行真實 Service Worker 安裝、GitHub Pages 部署、iPhone 飛行模式冷啟動等實機測試。
