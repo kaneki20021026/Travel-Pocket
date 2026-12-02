@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 24 節（2026-12-01 還原離線功能）；正式 APP 回到第 22 節版本。
+> 最新交接請見文末第 25 節（2026-12-02 正式版本確認及離線地圖技術討論）；現行程式與 f75b5b4 完全一致，第 23 節已撤回。
 
-> 更新日期：2026-12-01  
+> 更新日期：2026-12-02  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -676,3 +676,47 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 使用者要求還原上一版本；`index.html` 完整回復至 `a577d9e8c05b957a34adaf650c0dbcfa03dadd7c`（第 22 節方案 A），原始 blob `a1c05cc75a2e3ff623fa614ed7438d236566e26f`，撤回第 23 節的離線地圖、網絡狀態切換及 Service Worker 註冊。
 - 保留 `sw.js` URL 作為一次性退役程式，無 fetch 攔截及新快取功能；已安裝舊 worker 的裝置上線取得更新後，僅刪除此作用域的 `cheapcom-shell:` 快取並自動取消註冊。不觸及 localStorage、IndexedDB、cookie 或旅行資料。不能保證所有裝置立即取得更新；需重新連線及重新開啟。
 - index 還原 commit：`b98014da48cd55cafda8dc5f1768ccb59b91ca4b`；worker 退役 commit：`b50d6af72a372752600fd879e50dc0db9aede084`。JavaScript 語法及模擬退役流程檢查通過，未驗證 Pages 部署或 iPhone 實機。
+
+---
+
+## 25. 2026-12-02 最新交接：正式版本確認及離線地圖技術討論
+
+### 25.1 目前正式版本（以此節為準）
+
+- 使用者再次指定 [f75b5b4](https://github.com/kaneki20021026/Travel-Pocket/commit/f75b5b41f1a03965b448267b10db1c5b388b7382)（2026-11-30 電子票券圖片選擇框方案 A）。已直接比對該 commit 與 main 的 index.html 全文及 blob SHA，完全一致：`a1c05cc75a2e3ff623fa614ed7438d236566e26f`。
+- 第 23 節僅為歷史修改紀錄，已由第 24 節撤回；目前沒有離線網站 Icon 替換、離線地圖切換或 APP Service Worker 註冊。首頁及附近探索維持原有 Google Maps iframe、常駐 DOM 預載及 30 分鐘／約 180 米按需刷新設計。
+- `sw.js`（blob `6b888b750b51a850fae0f5de978f91461b208786`）仍是退役程式，沒有 fetch 攔截或新快取功能；舊裝置取得更新後僅移除此 APP 作用域的舊 shell 快取並取消註冊。不要將它視為有效的離線 PWA 實作。不得為清除舊快取而清除整個網站資料。
+- 保留第 22 節方案 A（64px 最小高度、11px 圓角、38px Icon／縮圖、檔名、更換／移除、原圖片處理及儲存流程）、第 21 節無框清除自訂 Icon 及圖片網址列修正、第 20 節共用線框、第 19 節酒店玻璃陰影修正，以及此前主題、航班排程、Toast、特別資訊、iOS 安全區等設定。
+
+### 25.2 本機資料及離線使用現況
+
+使用者希望沒有網絡時亦可直接讀取本機資料，不需自行匯入 JSON。現有程式的資料來源：
+
+| 資料 | 儲存位置／現況 |
+| --- | --- |
+| 行程、酒店、旅行清單、票券及圖片、常用連結 | localStorage：`tp-data-v1` |
+| 主題及風格 | localStorage：`cheap-theme-v1` |
+| 收據照片（本機模式） | IndexedDB：`travel-pocket-receipts`，object store `photos` |
+| 航班動態 | localStorage：`tp-flight-cache-v1`，原有 7 日有效期 |
+| API Key | localStorage：`tp-aerodatabox-key`，不納入 JSON 備份 |
+| 日圓匯率 | localStorage：`travelPocketJpyHkdRateV1` |
+| 天氣及特別資訊 | 現有執行期間記憶體，未新增持久離線快取 |
+| Google Maps | 外部跨來源 iframe，沒有本機離線地圖資料包 |
+
+- localStorage 和 IndexedDB 可在頁面已成功載入的前提下離線讀取，但不等於 APP 可在無網絡時重新啟動。現版本沒有可靠的離線冷啟動機制；不要宣稱已完成離線 PWA。
+- Cookie 不適合作為主要旅行資料或圖片儲存。保留既有儲存鍵、資料格式、JSON 備份與原網址；未經授權不要進行資料遷移或清除。
+
+### 25.3 Google Maps 離線方案（僅討論，未實作）
+
+- Google Maps iframe 由外部服務提供地圖及互動內容，Cheap.com 不能直接讀取 iframe 內跨來源地圖資料，亦不能以 localStorage 或 Service Worker 保證完整 Google Maps 離線功能。
+- Google 地圖資料預取、快取及離線儲存須符合相應產品條款，不應自行批量下載或擷取受限圖磚。參考：[Google Maps Platform 條款](https://cloud.google.com/maps-platform/terms)、[Maps Embed API](https://developers.google.com/maps/documentation/embed/get-started)。
+- 候選方案：有網絡時保留現有 Google Maps；沒有網絡時改用 MapLibre 搭配具合法離線使用授權的 OpenStreetMap 資料包，預先下載旅行地區，儲存至適當的本機儲存空間（如 IndexedDB），顯示地圖及自行儲存的行程／酒店標記，裝置可取得定位時顯示 GPS 位置。這需要額外的地圖渲染、資料包、容量管理及離線啟動設計。
+- 不可將 OpenStreetMap 公共圖磚伺服器當作大量離線下載來源；參考 [OSM Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/)。另一替代方式是於 Google Maps 手機 APP 預先下載地區，與 Cheap.com iframe 的本機快取不同，且離線路線功能有限。
+- 雙地圖方案只是建議，使用者尚未批准實作；尚未選擇資料來源、下載範圍、容量及 UI。未加入 MapLibre、OSM 資料包、manifest、離線切換、天氣快取或新的 Service Worker。不要自行恢復第 23 節功能。
+
+### 25.4 驗證及下一次接續
+
+- 本次重新讀取 GitHub main 的 index.html、sw.js 與本文件，並與指定 commit f75b5b4 比對；只更新 DEVELOPMENT_PROGRESS.md。未修改 APP 程式、圖片、其他檔案或任何使用者資料。
+- 尚未驗證 GitHub Pages 部署、手機端舊 worker 退役及 iPhone 實機離線表現。後續如需離線方案，先確認設計與資料來源，再測試首次快取、飛行模式冷啟動、網絡恢復及儲存資料保留。
+
+> 繼續 Cheap.com：先讀 GitHub main 最新 index.html、DEVELOPMENT_PROGRESS.md 第 25、24、22、21、20、19 節，必要時讀 STYLE.md。現行基準是 f75b5b4，保留已確認的 UI 與資料。第 23 節已撤回；雙地圖僅討論，不要自行實作。/html 只提供對話內可操作預覽，明確要求正式修改後才提交 GitHub。
