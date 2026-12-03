@@ -2584,6 +2584,34 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-stage,.tp-c
 html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick){background:#fff!important}
 html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-asset-pick[aria-pressed=true]{outline:2px solid #2878c5!important;outline-offset:2px!important}
 @media(prefers-reduced-motion:reduce){#overlay #tpCountdownEditor :is(.tp-cd-dance img,.tp-cd-digit,.tp-cd-confetti i,.tp-cd-switch::before){animation:none!important;transition:none!important}}
+
+#overlay #tpCountdownEditor .tp-cd-section,#overlay #tpCountdownEditor .tp-cd-section:first-child{margin:0 0 11px;padding:12px;border:1px solid var(--cheap-field-border);border-radius:17px;background:var(--cheap-glass,var(--cheap-inner));min-width:0}
+html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-section{background:white!important;border-color:transparent!important;outline:var(--material-outline);outline-offset:var(--material-offset)}
+#overlay #tpCountdownEditor .tp-cd-heading{display:flex;align-items:center;gap:7px;font-weight:700;margin:0}
+#overlay #tpCountdownEditor .tp-cd-icon{width:18px;height:18px;flex-shrink:0;vertical-align:middle}
+#overlay #tpCountdownEditor .tp-cd-color{position:relative;width:26px;height:26px;flex:0 0 26px;border:1px solid var(--cheap-field-border);border-radius:50%;padding:2px;background:white}
+#overlay #tpCountdownEditor .tp-cd-color span{display:block;width:100%;height:100%;border-radius:50%;background:#173e62}
+#overlay #tpCountdownEditor .tp-cd-color input{position:absolute;inset:-7px;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;opacity:0;cursor:pointer}
+#overlay #tpCountdownEditor .tp-cd-library{display:flex;align-items:flex-start;gap:8px;overflow-x:auto;padding:3px;margin:9px 0}
+#overlay #tpCountdownEditor #tpCdLibrary{display:flex;gap:8px;flex:0 0 auto}
+#overlay #tpCountdownEditor .tp-cd-asset{flex:0 0 58px;width:58px}
+#overlay #tpCountdownEditor .tp-cd-asset-pick{height:58px;padding:3px}
+#overlay #tpCountdownEditor .tp-cd-asset-pick img{height:40px}
+#overlay #tpCountdownEditor .tp-cd-asset-pick small{margin-top:1px}
+#overlay #tpCountdownEditor .tp-cd-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:0 0 58px;width:58px;height:58px;min-height:58px;padding:0;font-size:10px}
+#overlay #tpCountdownEditor #tpCdFine{border:0;border-top:1px solid var(--cheap-field-border);border-radius:0;margin-top:12px}
+#overlay #tpCountdownEditor #tpCdFine summary{display:flex;align-items:center;gap:7px;list-style:none;padding:12px 0 4px;font-weight:650}
+#overlay #tpCountdownEditor #tpCdFine summary::-webkit-details-marker{display:none}
+#overlay #tpCountdownEditor #tpCdFine summary .tp-cd-icon:last-child{margin-left:auto}
+#overlay #tpCountdownEditor #tpCdFine[open] summary .tp-cd-icon:last-child{transform:rotate(180deg)}
+#overlay #tpCountdownEditor .tp-cd-fine{padding:0}
+#overlay #tpCountdownEditor .tp-cd-slider{grid-template-columns:56px minmax(0,1fr) 45px}
+#overlay #tpCountdownEditor .tp-cd-slider label{display:flex;align-items:center;gap:5px}
+#overlay #tpCountdownEditor .tp-cd-slider>span{background:var(--cheap-inner);border-radius:7px;padding:5px 0;text-align:center;font-variant-numeric:tabular-nums}
+#overlay #tpCountdownEditor .tp-cd-tools.tp-cd-five{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#overlay #tpCountdownEditor .tp-cd-five .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:52px!important;padding:7px 0;font-size:10px;white-space:nowrap}
+#overlay #tpCountdownEditor .tp-cd-five .tp-cd-icon{width:20px;height:20px}
+#overlay #tpCountdownEditor .tp-cd-animation-title{margin-bottom:12px}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -3937,20 +3965,23 @@ function tpCdTarget(state){
 }
 function tpCountdownSettingsPanel(){
  const stage=(editing)=>'<div class="tp-cd-stage '+(editing?'tp-cd-edit':'tp-cd-preview')+'" id="'+(editing?'tpCdStage':'tpCdPreview')+'"><div class="tp-cd-brand">Cheap.com ✈</div><div class="tp-cd-card"><div class="tp-cd-cardhead"><b class="tp-cd-title">旅行開始</b><span class="tp-cd-carddate"></span></div></div><div class="tp-cd-weather">'+icon('cloud-sun')+'<b style="font-size:7cqw">--°</b> 附近天氣</div><div class="tp-cd-objects"></div>'+(editing?'':'<div class="tp-cd-digits" hidden></div><div class="tp-cd-confetti" aria-hidden="true"></div>')+'</div>';
+ const cdIcons={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',type:'<path d="M4 5h16M12 5v15M8 20h8"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16M8 3v6M15 9v6M9 15v6"/>',size:'<path d="M14 3h7v7M21 3l-7 7M10 21H3v-7M3 21l7-7"/>',rotate:'<path d="M3 11a9 9 0 1 1 4 8M3 4v7h7"/>',front:'<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 15v6h12V9h-6"/>',back:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M9 15H3V3h12v6"/>',mirror:'<path d="M12 2v20M3 5v14l6-7zM21 5v14l-6-7z"/>',undo:'<path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12"/>',reset:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/>',sparkles:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM5 2v4M3 4h4"/>',plus:'<path d="M12 4v16M4 12h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>'};
+ const ci=n=>'<svg class="tp-cd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+cdIcons[n]+'</svg>';
+ const tool=(id,n,label,full)=>'<button type="button" class="btn" id="'+id+'" aria-label="'+full+'" title="'+full+'">'+ci(n)+'<span>'+label+'</span></button>';
  const sw=(id,label)=>'<button class="tp-cd-switch" type="button" id="'+id+'" role="switch" aria-label="'+label+'" aria-checked="false"></button>';
  const btn=(id,label,primary=false)=>'<button type="button" id="'+id+'" class="btn'+(primary?' primary':'')+'">'+label+'</button>';
  return '<div id="tpCountdownEditor"><p class="tp-cd-note" id="tpCdStatus" role="status" aria-live="polite">展開後讀取本機設定。</p><fieldset id="tpCdFields" disabled>'+
- '<section class="tp-cd-section"><div class="tp-cd-line"><div><b>日後首頁旅行倒數</b><div class="tp-cd-note">目前僅儲存設定及預覽，首頁尚未啟用</div></div>'+sw('tpCdEnabled','日後首頁旅行倒數')+'</div>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><div><b class="tp-cd-heading">'+ci('clock')+'倒數時間</b><div class="tp-cd-note">目前僅儲存設定及預覽，首頁尚未啟用</div></div>'+sw('tpCdEnabled','日後首頁旅行倒數')+'</div>'+
  '<div class="tp-cd-field"><label for="tpCdSource">倒數時間來源</label><select id="tpCdSource"><option value="flight">跟隨去程航班出發時間</option><option value="custom">自訂倒數時間</option></select></div>'+
  '<div id="tpCdDateWrap" class="tp-cd-field" hidden><div class="tp-cd-dategrid"><div><label for="tpCdDate">出發日期</label><div class="tp-cd-picker"><span id="tpCdDateLabel"></span><input type="date" id="tpCdDate" aria-label="出發日期"></div></div><div><label for="tpCdTime">出發時間</label><div class="tp-cd-picker"><span id="tpCdTimeLabel"></span><input type="time" id="tpCdTime" aria-label="出發時間"></div></div></div><small>香港時間（UTC+8）</small></div><p id="tpCdFlight" class="tp-cd-note"></p>'+
- '<div class="tp-cd-field"><label for="tpCdMessage">倒數完成文字</label><input id="tpCdMessage" maxlength="100" value="去旅行啦😭😭🎉🎉"></div><div class="tp-cd-line"><b>完成文字顏色</b><input id="tpCdColor" type="color" value="#173e62" aria-label="完成文字顏色"></div></section>'+
- '<section class="tp-cd-section"><div class="tp-cd-line"><b>慶祝圖片與 GIF</b><span id="tpCdCount" class="tp-cd-note">0 / 12</span></div><button type="button" id="tpCdUpload" class="tp-cd-upload">'+icon('image')+'<b>新增照片或 GIF</b><small>支援多選 · GIF / PNG / JPG / WebP</small></button><input type="file" id="tpCdFile" accept="image/gif,image/png,image/jpeg,image/webp" multiple hidden><div class="tp-cd-library" id="tpCdLibrary"></div><p class="tp-cd-note">上傳後自動加入排版。每張最多 10 MB，合計最多 50 MB，保留原始 GIF。</p></section>'+
- '<section class="tp-cd-section"><div class="tp-cd-line"><b>效果預覽</b>'+btn('tpCdEdit','編輯')+'</div>'+stage(false)+'<p class="tp-cd-note" id="tpCdHint">點擊編輯調整圖片及文字。</p><div id="tpCdFineWrap" hidden><details id="tpCdFine"><summary>微調設定 · <span id="tpCdSelected">慶祝文字</span></summary><div class="tp-cd-fine">'+
- '<div class="tp-cd-slider"><label for="tpCdSize">大小</label><input type="range" id="tpCdSize" min="12" max="48" step="1"><span id="tpCdSizeV"></span></div>'+
- '<div class="tp-cd-slider"><label for="tpCdAngle">旋轉</label><input type="range" id="tpCdAngle" min="-180" max="180" step="1"><span id="tpCdAngleV"></span></div>'+
- '<div class="tp-cd-tools">'+btn('tpCdFront','移到最前')+btn('tpCdBack','移到最後')+btn('tpCdMirror','左右翻轉')+'</div><div class="tp-cd-tools two">'+btn('tpCdUndo','復原')+btn('tpCdReset','重設位置')+'</div></div></details></div><div class="tp-cd-tools two" id="tpCdPlayTools">'+btn('tpCdTest','測試倒數 5 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div></section>'+
- '<section class="tp-cd-section"><div class="tp-cd-line"><b>彩炮動畫</b>'+sw('tpCdConfetti','彩炮動畫')+'</div><div class="tp-cd-line"><span>圖片額外跳動效果</span>'+sw('tpCdDance','圖片額外跳動效果')+'</div></section>'+
- '<section class="tp-cd-section"> <button type="button" id="tpCdSave" class="btn primary tp-cd-save">儲存倒數設定</button><p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">只儲存在此裝置，暫不包含於現有 JSON 備份。未儲存的編輯在關閉設定後不會保留。</p></section></fieldset></div>';
+ '</section><section class="tp-cd-section"><div class="tp-cd-line"><label class="tp-cd-heading" for="tpCdMessage">'+ci('type')+'完成文字</label><div class="tp-cd-color"><span id="tpCdSwatch"></span><input id="tpCdColor" type="color" value="#173e62" aria-label="完成文字顏色"></div></div><div class="tp-cd-field"><input id="tpCdMessage" maxlength="100" value="去旅行啦😭😭🎉🎉"></div></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b class="tp-cd-heading">'+ci('image')+'慶祝圖片與 GIF</b><span id="tpCdCount" class="tp-cd-note">0 / 12</span></div><input type="file" id="tpCdFile" accept="image/gif,image/png,image/jpeg,image/webp" multiple hidden><div class="tp-cd-library"><button type="button" id="tpCdUpload" class="tp-cd-upload" aria-label="新增照片或 GIF">'+ci('plus')+'<b>新增</b></button><div id="tpCdLibrary"></div></div><p class="tp-cd-note">上傳後自動加入排版。每張最多 10 MB，合計最多 50 MB，保留原始 GIF。</p></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b class="tp-cd-heading">'+ci('eye')+'效果預覽</b>'+btn('tpCdEdit','編輯')+'</div>'+stage(false)+'<p class="tp-cd-note" id="tpCdHint">點擊編輯調整圖片及文字。</p><div id="tpCdFineWrap" hidden><details id="tpCdFine"><summary>'+ci('sliders')+'微調設定'+ci('chevron')+'</summary><div class="tp-cd-fine"><p class="tp-cd-note">目前選取：<span id="tpCdSelected">慶祝文字</span></p>'+
+ '<div class="tp-cd-slider"><label for="tpCdSize">'+ci('size')+'大小</label><input type="range" id="tpCdSize" min="12" max="48" step="1"><span id="tpCdSizeV"></span></div>'+
+ '<div class="tp-cd-slider"><label for="tpCdAngle">'+ci('rotate')+'旋轉</label><input type="range" id="tpCdAngle" min="-180" max="180" step="1"><span id="tpCdAngleV"></span></div>'+
+ '<div class="tp-cd-tools tp-cd-five">'+tool('tpCdFront','front','置前','移到最前')+tool('tpCdBack','back','置後','移到最後')+tool('tpCdMirror','mirror','翻轉','左右翻轉')+tool('tpCdUndo','undo','復原','復原')+tool('tpCdReset','reset','重設','重設位置')+'</div></div></details></div><div class="tp-cd-tools two" id="tpCdPlayTools">'+btn('tpCdTest','測試倒數 5 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div></section>'+
+ '<section class="tp-cd-section"><b class="tp-cd-heading tp-cd-animation-title">'+ci('sparkles')+'動畫效果</b><div class="tp-cd-line"><b>彩炮動畫</b>'+sw('tpCdConfetti','彩炮動畫')+'</div><div class="tp-cd-line"><span>圖片額外跳動效果</span>'+sw('tpCdDance','圖片額外跳動效果')+'</div></section>'+
+ '<section class="tp-cd-footer"> <button type="button" id="tpCdSave" class="btn primary tp-cd-save">儲存倒數設定</button><p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">只儲存在此裝置，暫不包含於現有 JSON 備份。未儲存的編輯在關閉設定後不會保留。</p></section></fieldset></div>';
 }
 function tpCdUnmount(){if(tpCdDispose){tpCdDispose();tpCdDispose=null;}}
 function tpCdMount(){
@@ -4011,7 +4042,7 @@ function tpCdMount(){
   q('tpCdMirror').setAttribute('aria-pressed',String(o.mirror));q('tpCdUndo').disabled=!history.length;
   root.querySelectorAll('[data-cd-pick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cdPick===selected)));
  }
- function refresh(){drawLayer(stage,nodes,editing);sync();}
+ function refresh(){q('tpCdSwatch').style.background=state.color;drawLayer(stage,nodes,editing);sync();}
  function edit(on){stopPreview();editing=on;stage.classList.toggle('tp-cd-edit',on);stage.classList.toggle('tp-cd-preview',!on);q('tpCdEdit').textContent=on?'完成':'編輯';q('tpCdFineWrap').hidden=!on;q('tpCdPlayTools').hidden=on;q('tpCdHint').textContent=on?'拖動移位 · 四角縮放 · 上方圓點旋轉':'點擊編輯調整圖片及文字。';if(!on)q('tpCdFine').open=false;refresh();}
  q('tpCdEdit').onclick=()=>{if(!busy)edit(!editing);};
  function draw(){refresh();library();sync();cleanUrls();dateView();}
@@ -4080,7 +4111,7 @@ function tpCdMount(){
  tpCdDispose=()=>{disposed=true;stopPreview();accordion.removeEventListener('toggle',onToggle);for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();history=[];};
 }
 
-function countdownSettingsModal(){return `<h2>旅行倒數設定</h2><div class="tp-settings-ios"><section class="tp-settings-group"><div class="tp-settings-body">${tpCountdownSettingsPanel()}</div></section></div>`;}
+function countdownSettingsModal(){return `<h2>旅行倒數設定</h2><div class="tp-settings-ios tp-cd-standalone">${tpCountdownSettingsPanel()}</div>`;}
 function settingsPanel(){
  const prefs=navPrefs(),h=hotelInfo();
  return `<h2>設定與備份</h2><div class="tp-settings-ios">
