@@ -2572,7 +2572,7 @@ html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-picker{backgrou
 #overlay #tpCountdownEditor .tp-cd-slider input[type=range]{height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;accent-color:#377dbb}
 #overlay #tpCountdownEditor .tp-cd-save{width:100%;margin-top:12px;border-radius:11px!important;color:var(--tp-settings-primary-text,#fff)!important}
 #overlay #tpCountdownEditor .tp-cd-digits{position:absolute;left:8%;right:8%;top:35%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center}
-#overlay #tpCountdownEditor .tp-cd-digit{position:relative;display:block;border-radius:8px;background:#173e62;color:white;font-size:8cqw;line-height:16cqw;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
+#overlay #tpCountdownEditor .tp-cd-digit{position:relative;display:block;border-radius:8px;background:var(--tp-cd-clock-bg,#285477);color:var(--tp-cd-clock-fg,#fff);font-size:8cqw;line-height:16cqw;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
 #overlay #tpCountdownEditor .tp-cd-digit:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid #ffffff55}
 #overlay #tpCountdownEditor .tp-cd-digit.tp-cd-flip{animation:tpCdFlip .35s ease-out}
 #overlay #tpCountdownEditor .tp-cd-digits[hidden],#overlay #tpCountdownEditor .tp-cd-objects[hidden]{display:none!important}
@@ -2625,10 +2625,12 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
 #tpHomeCountdown[hidden]{display:none!important}
 #tpHomeCountdown{position:relative;isolation:isolate;container-type:inline-size;min-width:0;margin-bottom:10px}
 #tpHomeCountdown .tp-home-cd-card{margin:0;padding:12px}
-.tp-home-cd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.tp-home-cd-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#overlay #tpCountdownEditor .tp-cd-cardhead .heading{font-size:3.8cqw;gap:1.5cqw;align-items:center}
+#overlay #tpCountdownEditor .tp-cd-cardhead .heading .icon{width:5cqw;height:5cqw}
 .tp-home-cd-head small{font-size:11px;color:var(--cheap-muted)}
 .tp-home-cd-digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center;margin-top:10px}
-.tp-home-cd-digits b{display:block;position:relative;background:#173e62;color:white;border-radius:10px;font-size:clamp(22px,9cqw,40px);line-height:1.8;font-variant-numeric:tabular-nums;overflow:hidden}
+.tp-home-cd-digits b{display:block;position:relative;background:var(--tp-cd-clock-bg,#285477);color:var(--tp-cd-clock-fg,#fff);border-radius:10px;font-size:clamp(22px,9cqw,40px);line-height:1.8;font-variant-numeric:tabular-nums;overflow:hidden}
 .tp-home-cd-digits b:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff55}
 .tp-home-cd-digits small{display:block;margin-top:4px;font-size:11px}
 .tp-home-cd-digits .tp-cd-flip{animation:tpCdFlip .35s ease-out}
@@ -2766,6 +2768,8 @@ function tpMapMorph(oldNode,newNode){
   if(oldNode.nodeValue!==newNode.nodeValue)oldNode.nodeValue=newNode.nodeValue;return;
  }
  if(oldNode.nodeType!==1)return;
+ // Countdown owns its DOM and visibility; generic page morph must not reset it.
+ if(oldNode.id==='tpHomeCountdown'&&newNode.id==='tpHomeCountdown')return;
  // Preserve each iframe browsing context; switching tabs must not reload it.
  if(oldNode.tagName==='IFRAME'&&(oldNode.classList.contains('home-map-iframe')||oldNode.id==='googleMapFrame')){
   for(const a of [...newNode.attributes])if(a.name!=='src'&&oldNode.getAttribute(a.name)!==a.value)oldNode.setAttribute(a.name,a.value);
@@ -4009,10 +4013,10 @@ function tpHomeCdTick(){
  const target=tpCdTarget(s),now=Date.now(),mode=tpHomeCdPhase(target.time,now);
  if(mode==='hidden'){if(tpHomeCdMode)tpHomeCdClear();root.hidden=true;return;}
  root.hidden=false;
- if(mode!==tpHomeCdMode||target.time!==tpHomeCdTargetKey){
+ if(mode!==tpHomeCdMode||target.time!==tpHomeCdTargetKey||!root.querySelector('.tp-home-cd-card')){
   tpHomeCdClear();tpHomeCdMode=mode;tpHomeCdTargetKey=target.time;
   const card=document.createElement('section');card.className='glass tp-home-cd-card '+(mode==='celebrate'?'tp-home-cd-party':'');
-  const head=document.createElement('div');head.className='tp-home-cd-head';const title=document.createElement('b');title.textContent=mode==='celebrate'?'旅行開始':'旅行倒數';const date=document.createElement('small');date.textContent=target.date;head.append(title,date);card.append(head);root.append(card);
+  const head=document.createElement('div');head.className='tp-home-cd-head';const title=document.createElement('span');title.className='heading';title.innerHTML=tpCdClockIcon();title.append(document.createTextNode(mode==='celebrate'?'旅行開始':'旅行倒數'));const date=document.createElement('small');date.textContent=target.date;head.append(title,date);card.append(head);root.append(card);
   if(mode==='countdown'){
    const digits=document.createElement('div');digits.className='tp-home-cd-digits';
    for(const unit of ['天','小時','分鐘','秒']){const tile=document.createElement('div'),b=document.createElement('b'),label=document.createElement('small');label.textContent=unit;tile.append(b,label);digits.append(tile);}card.append(digits);
@@ -4027,8 +4031,9 @@ function tpHomeCdTick(){
  if(mode==='countdown'){const sec=Math.max(0,Math.ceil((target.time-now)/1000)),values=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];root.querySelectorAll('.tp-home-cd-digits b').forEach((b,i)=>{const v=String(values[i]).padStart(2,'0');if(b.textContent!==v){const animate=!!b.textContent;b.textContent=v;if(animate){b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}}});}
 }
 
+function tpCdClockIcon(){return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';}
 function tpCountdownSettingsPanel(){
- const stage=(editing)=>'<div class="tp-cd-stage '+(editing?'tp-cd-edit':'tp-cd-preview')+'" id="'+(editing?'tpCdStage':'tpCdPreview')+'"><div class="tp-cd-brand">Cheap.com ✈</div><div class="tp-cd-card"><div class="tp-cd-cardhead"><b class="tp-cd-title">旅行開始</b><span class="tp-cd-carddate"></span></div></div><div class="tp-cd-weather">'+icon('cloud-sun')+'<b style="font-size:7cqw">--°</b> 附近天氣</div><div class="tp-cd-objects"></div>'+(editing?'':'<div class="tp-cd-digits" hidden></div><div class="tp-cd-confetti" aria-hidden="true"></div>')+'</div>';
+ const stage=(editing)=>'<div class="tp-cd-stage '+(editing?'tp-cd-edit':'tp-cd-preview')+'" id="'+(editing?'tpCdStage':'tpCdPreview')+'"><div class="tp-cd-brand">Cheap.com ✈</div><div class="tp-cd-card"><div class="tp-cd-cardhead"><span class="heading">'+tpCdClockIcon()+'<b class="tp-cd-title">旅行開始</b></span><span class="tp-cd-carddate"></span></div></div><div class="tp-cd-weather">'+icon('cloud-sun')+'<b style="font-size:7cqw">--°</b> 附近天氣</div><div class="tp-cd-objects"></div>'+(editing?'':'<div class="tp-cd-digits" hidden></div><div class="tp-cd-confetti" aria-hidden="true"></div>')+'</div>';
  const cdIcons={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',type:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16M8 3v6M15 9v6M9 15v6"/>',size:'<path d="M14 3h7v7M21 3l-7 7M10 21H3v-7M3 21l7-7"/>',rotate:'<path d="M3 11a9 9 0 1 1 4 8M3 4v7h7"/>',front:'<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 15v6h12V9h-6"/>',back:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M9 15H3V3h12v6"/>',mirror:'<path d="M12 2v20M3 5v14l6-7zM21 5v14l-6-7z"/>',undo:'<path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12"/>',reset:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/>',sparkles:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM5 2v4M3 4h4"/>',plus:'<path d="M12 4v16M4 12h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>'};
  const ci=n=>'<svg class="tp-cd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+cdIcons[n]+'</svg>';
  const tool=(id,n,label,full)=>'<button type="button" class="btn" id="'+id+'" aria-label="'+full+'" title="'+full+'">'+ci(n)+'<span>'+label+'</span></button>';
@@ -5020,7 +5025,9 @@ function tpThemeApply(){
  const quickOriginal=[.79,.52,.72];
  const quickColors=[glassBase,glassBase,glassEnd].map((c,i)=>colorAt(c,quickOriginal[i]));
  const quickAlphas=quickOriginal.map((originalAlpha,i)=>i===0?alpha+.4524*fade:i===1?alpha-.5*fade:alpha+.119*fade);
- const props={'--material-line':edge,'--material-width':tpMaterial.thickness+'px',
+ const clockBg=t.id==='white'?tpThemeMix(t.base,t.accent,.12):tpThemeMix(tpThemeMix(t.dark,t.accent,.32),'#ffffff',.08);
+ const clockFg=t.id==='white'?'#293e50':'#ffffff';
+ const props={'--tp-cd-clock-bg':clockBg,'--tp-cd-clock-fg':clockFg,'--material-line':edge,'--material-width':tpMaterial.thickness+'px',
  '--material-glass':gradient(glassColors,glassAlphas),
  '--material-inner':gradient(innerColors,innerAlphas),
  '--material-trip-inner':gradient(tripInnerColors,innerAlphas),
@@ -5131,7 +5138,7 @@ function tpThemeUpdatePreview(){
 }
 
 tpThemeApply();
-{const revision=tpHomeCdRevision||0;tpCdStore(false).then(raw=>{if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdNormalize(raw));}).catch(()=>{});}
+{const revision=tpHomeCdRevision||0;tpCdStore(false).then(raw=>{if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdNormalize(raw));}).catch(e=>{console.warn('Countdown settings load failed',e);if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdDefault());});}
 setInterval(()=>{if(!document.hidden)tpHomeCdTick();},250);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpHomeCdTick();});
 window.addEventListener('pageshow',tpHomeCdTick);
