@@ -789,3 +789,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 27.8 圖片持久化修正
 提交 `759dcfb8a6003a305424b2e334a74f0b9163214e`。上傳先讀取 File.arrayBuffer 並建立獨立 Blob，立即提交 IndexedDB，寫入後回讀核對數量、ID、大小及首 byte 可讀性。保留原 GIF bytes。疑似 iOS 暫存 File 引用失效，未實機確認；舊損壞素材可能需重新上傳。JS 語法通過。
+
+### 27.9 倒數分離儲存
+提交 `7eb6942cd22cc488c6ca97e3e29be0c049b520b7`。設定 metadata 使用 localStorage cheap-countdown-settings-v2，素材 ArrayBuffer 使用獨立 IndexedDB cheap-countdown-assets-v2/assets。先寫素材再提交 metadata，舊版讀取 fallback，下一次成功儲存遷移。暫保留舊資料及未引用素材，未實作垃圾回收。JS 語法通過，未實機驗證。
