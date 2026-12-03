@@ -2621,6 +2621,27 @@ html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-section{backgro
 #overlay #tpCountdownEditor #tpCdSource{appearance:none!important;-webkit-appearance:none!important;padding-right:38px!important}
 html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdMessage){background:white!important;border:1px solid var(--material-line,#000)!important;outline:none!important;box-shadow:none!important}
 #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdMessage):focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+
+#tpHomeCountdown[hidden]{display:none!important}
+#tpHomeCountdown{position:relative;isolation:isolate;container-type:inline-size;min-width:0;margin-bottom:10px}
+#tpHomeCountdown .tp-home-cd-card{margin:0;padding:12px}
+.tp-home-cd-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.tp-home-cd-head small{font-size:11px;color:var(--cheap-muted)}
+.tp-home-cd-digits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;text-align:center;margin-top:10px}
+.tp-home-cd-digits b{display:block;position:relative;background:#173e62;color:white;border-radius:10px;font-size:clamp(22px,9cqw,40px);line-height:1.8;font-variant-numeric:tabular-nums;overflow:hidden}
+.tp-home-cd-digits b:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff55}
+.tp-home-cd-digits small{display:block;margin-top:4px;font-size:11px}
+.tp-home-cd-digits .tp-cd-flip{animation:tpCdFlip .35s ease-out}
+#tpHomeCountdown:has(.tp-home-cd-party){aspect-ratio:360/270;overflow:hidden}
+#tpHomeCountdown .tp-home-cd-party{position:absolute;left:4%;width:92%;top:22%;height:48%;box-sizing:border-box}
+.tp-home-cd-objects{position:absolute;inset:0;pointer-events:none}
+.tp-home-cd-object{position:absolute;display:grid;place-items:center;transform-origin:center}
+.tp-home-cd-object img{width:100%;height:100%;object-fit:contain;display:block}
+.tp-home-cd-text{font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.3;letter-spacing:-.03em;max-width:96%;width:max-content}
+.tp-home-cd-dance{animation:tpCdDance .65s ease-in-out infinite alternate}
+.tp-home-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:30000;overflow:hidden}
+.tp-home-cd-confetti i{position:absolute;top:81%;width:6px;height:4px;opacity:0;animation:tpCdConfetti 4.4s var(--delay) cubic-bezier(.15,.55,.45,1) both}
+@media(prefers-reduced-motion:reduce){#tpHomeCountdown *{animation:none!important}}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -2842,6 +2863,7 @@ function render(){
   if(page==='links'){const v=$('tpOtherCatViewport');if(v){v.scrollLeft=tpOtherCategoryScroll;tpOtherBindCategory(v);}}
   if(page==='receipts'){tpFxInit();loadReceipts();}
   if(page==='home')void tpFlightMaybeRefresh();
+  if(typeof tpHomeCdTick==='function')tpHomeCdTick();
 }
 function setupTripDateScroller(){
  const track=$('tripDateScroller');if(!track)return;
@@ -3344,7 +3366,7 @@ async function tpFlightMaybeRefresh(force=false,dir=tpFlightDirection){
 }
 function homePage(){
  const d=data.days[day]||data.days[0]||{date:'',name:'',stops:[]},items=Array.isArray(d.stops)?d.stops:[];
- return `<button class="glass weather compact-weather" data-action="weather">
+ return `<div id="tpHomeCountdown" hidden></div><button class="glass weather compact-weather" data-action="weather">
   <div class="weather-main"><div class="weather-art">${icon(weatherIcon(weather))}</div>
    <div class="weather-temp-stack"><div class="temp">${weather?Math.round(weather.current.temperature_2m)+'°':'--°'}</div><div class="weather-temp-range"><span class="weather-temp-high">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_max?.[0]))?Math.round(Number(weather.daily.temperature_2m_max[0]))+'°':'--°'}</span><span class="weather-temp-low">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_min?.[0]))?Math.round(Number(weather.daily.temperature_2m_min[0]))+'°':'--°'}</span></div></div>
    <div class="weather-info"><div class="weather-title">${icon('pin')} <span class="weather-location-label">${escapeHtml(placeName||(loc?'正在取得地名…':'尚未定位'))}</span></div>
@@ -3972,6 +3994,39 @@ function tpCdTarget(state){
  }else label+=' · 尚未有確切起飛時間，可選自訂時間';
  return {date:cfg.date.replace(/-/g,'.'),label,time};
 }
+
+/* Live homepage countdown: absolute target, no additional flight requests. */
+var tpHomeCdState=null,tpHomeCdRoot=null,tpHomeCdMode='',tpHomeCdTargetKey=null,tpHomeCdUrls=[],tpHomeCdCelebrated=null,tpHomeCdRevision=0;
+function tpHomeCdClear(){for(const u of tpHomeCdUrls||[])URL.revokeObjectURL(u);tpHomeCdUrls=[];if(tpHomeCdRoot)tpHomeCdRoot.replaceChildren();tpHomeCdMode='';}
+function tpHomeCdSet(state){tpHomeCdRevision=(tpHomeCdRevision||0)+1;tpHomeCdClear();tpHomeCdState=state;tpHomeCdTick();}
+function tpHomeCdPhase(time,now){return !Number.isFinite(time)?'hidden':now<time?'countdown':now<time+10000?'celebrate':'hidden';}
+function tpHomeCdTick(){
+ const root=document.getElementById('tpHomeCountdown');
+ if(root!==tpHomeCdRoot){tpHomeCdClear();tpHomeCdRoot=root;}
+ if(!root)return;
+ const s=tpHomeCdState;
+ if(page!=='home'||!s||!s.enabled){if(tpHomeCdMode)tpHomeCdClear();root.hidden=true;return;}
+ const target=tpCdTarget(s),now=Date.now(),mode=tpHomeCdPhase(target.time,now);
+ if(mode==='hidden'){if(tpHomeCdMode)tpHomeCdClear();root.hidden=true;return;}
+ root.hidden=false;
+ if(mode!==tpHomeCdMode||target.time!==tpHomeCdTargetKey){
+  tpHomeCdClear();tpHomeCdMode=mode;tpHomeCdTargetKey=target.time;
+  const card=document.createElement('section');card.className='glass tp-home-cd-card '+(mode==='celebrate'?'tp-home-cd-party':'');
+  const head=document.createElement('div');head.className='tp-home-cd-head';const title=document.createElement('b');title.textContent=mode==='celebrate'?'旅行開始':'旅行倒數';const date=document.createElement('small');date.textContent=target.date;head.append(title,date);card.append(head);root.append(card);
+  if(mode==='countdown'){
+   const digits=document.createElement('div');digits.className='tp-home-cd-digits';
+   for(const unit of ['天','小時','分鐘','秒']){const tile=document.createElement('div'),b=document.createElement('b'),label=document.createElement('small');label.textContent=unit;tile.append(b,label);digits.append(tile);}card.append(digits);
+  }else{
+   const layer=document.createElement('div');layer.className='tp-home-cd-objects';root.append(layer);
+   for(const o of s.objects){const el=document.createElement('div');el.className='tp-home-cd-object';el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.zIndex=String(o.z+10005);el.style.transform='translate(-50%,-50%) rotate('+o.angle+'deg) scaleX('+(o.mirror?-1:1)+')';
+    if(o.id==='text'){el.classList.add('tp-home-cd-text');el.textContent=s.message;el.style.color=s.color;el.style.fontSize=o.size/3.6+'cqw';}
+    else{const a=s.assets.find(a=>a.id===o.id);if(!a)continue;const u=URL.createObjectURL(a.blob);tpHomeCdUrls.push(u);const img=document.createElement('img');img.src=u;img.alt=a.name;el.style.width=o.size/3.6+'%';el.style.aspectRatio='1';if(s.dance)img.className='tp-home-cd-dance';el.append(img);}layer.append(el);}
+   if(s.confetti&&tpHomeCdCelebrated!==target.time&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tpHomeCdCelebrated=target.time;const conf=document.createElement('div');conf.className='tp-home-cd-confetti';for(let i=0;i<96;i++){const el=document.createElement('i'),side=i%2?-1:1;el.style.left=side===1?'0':'98%';el.style.background=['#ff729b','#ffd34d','#5fcf8c','#4b9dff','#af88ff','#ff975a'][i%6];el.style.setProperty('--dx',side*(25+Math.random()*125)+'px');el.style.setProperty('--dy',-(45+Math.random()*145)+'px');el.style.setProperty('--delay',Math.random()*.45+'s');conf.append(el);}root.append(conf);}
+  }
+ }
+ if(mode==='countdown'){const sec=Math.max(0,Math.ceil((target.time-now)/1000)),values=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];root.querySelectorAll('.tp-home-cd-digits b').forEach((b,i)=>{const v=String(values[i]).padStart(2,'0');if(b.textContent!==v){const animate=!!b.textContent;b.textContent=v;if(animate){b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}}});}
+}
+
 function tpCountdownSettingsPanel(){
  const stage=(editing)=>'<div class="tp-cd-stage '+(editing?'tp-cd-edit':'tp-cd-preview')+'" id="'+(editing?'tpCdStage':'tpCdPreview')+'"><div class="tp-cd-brand">Cheap.com ✈</div><div class="tp-cd-card"><div class="tp-cd-cardhead"><b class="tp-cd-title">旅行開始</b><span class="tp-cd-carddate"></span></div></div><div class="tp-cd-weather">'+icon('cloud-sun')+'<b style="font-size:7cqw">--°</b> 附近天氣</div><div class="tp-cd-objects"></div>'+(editing?'':'<div class="tp-cd-digits" hidden></div><div class="tp-cd-confetti" aria-hidden="true"></div>')+'</div>';
  const cdIcons={clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',type:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 8h10M7 12h10M7 16h6"/>',image:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',sliders:'<path d="M4 6h16M4 12h16M4 18h16M8 3v6M15 9v6M9 15v6"/>',size:'<path d="M14 3h7v7M21 3l-7 7M10 21H3v-7M3 21l7-7"/>',rotate:'<path d="M3 11a9 9 0 1 1 4 8M3 4v7h7"/>',front:'<rect x="3" y="3" width="12" height="12" rx="2"/><path d="M9 15v6h12V9h-6"/>',back:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M9 15H3V3h12v6"/>',mirror:'<path d="M12 2v20M3 5v14l6-7zM21 5v14l-6-7z"/>',undo:'<path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12"/>',reset:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/>',sparkles:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM5 2v4M3 4h4"/>',plus:'<path d="M12 4v16M4 12h16"/>',chevron:'<path d="m6 9 6 6 6-6"/>'};
@@ -3980,7 +4035,7 @@ function tpCountdownSettingsPanel(){
  const sw=(id,label)=>'<button class="tp-cd-switch" type="button" id="'+id+'" role="switch" aria-label="'+label+'" aria-checked="false"></button>';
  const btn=(id,label,primary=false)=>'<button type="button" id="'+id+'" class="btn'+(primary?' primary':'')+'">'+label+'</button>';
  return '<div id="tpCountdownEditor"><p class="tp-cd-note" id="tpCdStatus" role="status" aria-live="polite">展開後讀取本機設定。</p><fieldset id="tpCdFields" disabled>'+
- '<section class="tp-cd-section"><div class="tp-cd-line"><div><b class="tp-cd-heading">'+ci('clock')+'倒數時間</b><div class="tp-cd-note">目前僅儲存設定及預覽，首頁尚未啟用</div></div>'+sw('tpCdEnabled','日後首頁旅行倒數')+'</div>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><div><b class="tp-cd-heading">'+ci('clock')+'倒數時間</b><div class="tp-cd-note">開啟後於首頁顯示，倒數完成 10 秒後隱藏</div></div>'+sw('tpCdEnabled','日後首頁旅行倒數')+'</div>'+
  '<div class="tp-cd-field"><label for="tpCdSource">倒數時間來源</label><div class="tp-cd-source-wrap"><select id="tpCdSource"><option value="flight">跟隨去程航班出發時間</option><option value="custom">自訂倒數時間</option></select>'+ci('chevron')+'</div></div>'+
  '<div id="tpCdDateWrap" class="tp-cd-field" hidden><div class="tp-cd-dategrid"><div><label for="tpCdDate">出發日期</label><div class="tp-cd-picker"><span id="tpCdDateLabel"></span><input type="date" id="tpCdDate" aria-label="出發日期"></div></div><div><label for="tpCdTime">出發時間</label><div class="tp-cd-picker"><span id="tpCdTimeLabel"></span><input type="time" id="tpCdTime" aria-label="出發時間"></div></div></div><small>香港時間（UTC+8）</small></div><p id="tpCdFlight" class="tp-cd-note"></p>'+
  '</section><section class="tp-cd-section"><div class="tp-cd-line"><label class="tp-cd-heading" for="tpCdMessage">'+ci('type')+'顯示文字</label><div class="tp-cd-color"><span id="tpCdSwatch"></span><input id="tpCdColor" type="color" value="#173e62" aria-label="顯示文字顏色"></div></div><div class="tp-cd-field"><input type="text" id="tpCdMessage" maxlength="100" value="去旅行啦😭😭🎉🎉"></div></section>'+
@@ -4104,7 +4159,7 @@ function tpCdMount(){
   if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){status('請輸入有效的自訂倒數時間。');return;}
   if(!state.message.trim()){status('請輸入倒數完成文字。');return;}
   edit(false);busy=true;fields.disabled=true;status('正在儲存倒數設定…');
-  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁尚未啟用');q('tpCdStatus').textContent='已載入儲存的倒數設定。';toast('倒數設定已儲存');}}
+  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);tpHomeCdSet(snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁設定已更新');q('tpCdStatus').textContent='已載入儲存的倒數設定。';toast('倒數設定已儲存');}}
   catch(e){if(alive())status('儲存失敗，原有已儲存設定未被替換：'+(e.message||'儲存空間不足'));}
   finally{busy=false;if(alive()){fields.disabled=false;sync();}}
  };
@@ -5073,6 +5128,10 @@ function tpThemeUpdatePreview(){
 }
 
 tpThemeApply();
+{const revision=tpHomeCdRevision||0;tpCdStore(false).then(raw=>{if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdNormalize(raw));}).catch(()=>{});}
+setInterval(()=>{if(!document.hidden)tpHomeCdTick();},250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpHomeCdTick();});
+window.addEventListener('pageshow',tpHomeCdTick);
 window.addEventListener('pageshow',tpFlightAutoTick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpFlightAutoTick();});
 setInterval(tpFlightAutoTick,30000);
