@@ -2215,6 +2215,7 @@ html[data-material="outline"]{
   .tp-other-primary,.tp-other-secondary:not(.tp-other-danger),
   .tp-near-cats button.active,.tp-single-map-action,.pill.active,.tp-other-headtag,
   .tp-link-upload-btn,.tp-theme-edge-options button,
+  #tpCountdownEditor :is(input:not([type=file],[type=range]),select),
   .tp-theme-mini-screen,.fxv6-field,.fxv6-key,
   .tp-other-check,.tp-other-blank-square
  ){
@@ -2503,6 +2504,68 @@ html[data-material="outline"][data-cheap-theme="black"] #screen #specialInfoLink
 #screen #specialInfoLink .special-info-right-icons:empty{display:none}
 #screen #specialInfoLink .special-info-right-icons{color:var(--tp-special-icon-color)}
 #screen #specialInfoLink .special-info-right{flex:none!important}
+/* Countdown settings editor only. No countdown is mounted on the live homepage. */
+#overlay #tpCountdownEditor{min-width:0;color:var(--cheap-ink);font-size:var(--cheap-text-small)}
+#overlay #tpCountdownEditor [hidden]{display:none!important}
+#overlay #tpCountdownEditor fieldset{border:0;padding:0;margin:0;min-width:0}
+#overlay #tpCountdownEditor .tp-cd-section{margin-top:15px;padding-top:13px;border-top:1px solid var(--cheap-field-border)}
+#overlay #tpCountdownEditor .tp-cd-section:first-child{margin-top:0;padding-top:0;border-top:0}
+#overlay #tpCountdownEditor .tp-cd-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+#overlay #tpCountdownEditor .tp-cd-note{font-size:11px;color:var(--cheap-muted);line-height:1.55;overflow-wrap:anywhere;margin:7px 0}
+#overlay #tpCountdownEditor .tp-cd-field{margin:11px 0}
+#overlay #tpCountdownEditor .tp-cd-switch{width:43px;min-width:43px;height:26px;min-height:0;border-radius:20px!important;padding:3px;border:1px solid var(--cheap-field-border);background:#9ca6b1;box-shadow:none!important}
+#overlay #tpCountdownEditor .tp-cd-switch[aria-checked=true]{background:var(--theme-action,#285b8b)}
+#overlay #tpCountdownEditor .tp-cd-switch::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s ease}
+#overlay #tpCountdownEditor .tp-cd-switch[aria-checked=true]::before{transform:translateX(17px)}
+#overlay #tpCountdownEditor #tpCdColor{width:40px!important;min-width:40px!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:3px!important}
+#overlay #tpCountdownEditor .tp-cd-upload{width:100%;border:1px dashed var(--cheap-field-border);background:var(--cheap-inner);color:var(--cheap-ink);border-radius:11px;padding:16px 8px;text-align:center}
+#overlay #tpCountdownEditor .tp-cd-upload .icon{width:27px;height:27px;margin:0 auto 6px}
+#overlay #tpCountdownEditor .tp-cd-upload b,#overlay #tpCountdownEditor .tp-cd-upload small{display:block}
+#overlay #tpCountdownEditor .tp-cd-upload small{font-size:10px;color:var(--cheap-muted);margin-top:5px}
+#overlay #tpCountdownEditor .tp-cd-library{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+#overlay #tpCountdownEditor .tp-cd-asset{position:relative;min-width:0}
+#overlay #tpCountdownEditor .tp-cd-asset-pick{width:100%;min-width:0;background:var(--cheap-inner);border:1px solid var(--cheap-field-border);border-radius:11px;padding:5px;color:var(--cheap-ink)}
+#overlay #tpCountdownEditor .tp-cd-asset-pick img{display:block;width:100%;height:48px;object-fit:contain}
+#overlay #tpCountdownEditor .tp-cd-asset-pick small{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+#overlay #tpCountdownEditor .tp-cd-asset-pick[aria-pressed=true]{outline:2px solid #2878c5!important;outline-offset:2px!important}
+#overlay #tpCountdownEditor .tp-cd-remove{position:absolute;top:1px;right:1px;display:grid;place-items:center;width:24px;height:24px;min-height:0;padding:0;color:#a83f53;background:transparent!important;border:0!important;box-shadow:none!important;z-index:2}
+#overlay #tpCountdownEditor .tp-cd-remove .icon{width:15px;height:15px}
+#overlay #tpCountdownEditor .tp-cd-stage{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:360/270;width:100%;border:1px solid var(--cheap-field-border);border-radius:14px;background:var(--tp-page,#d7eaff);container-type:inline-size;touch-action:pan-y}
+#overlay #tpCountdownEditor .tp-cd-stage.tp-cd-edit{background-image:linear-gradient(#7194b218 1px,transparent 1px),linear-gradient(90deg,#7194b218 1px,transparent 1px);background-size:14px 14px}
+#overlay #tpCountdownEditor .tp-cd-brand{position:absolute;top:4%;left:4%;font-size:5.3cqw;font-weight:800;letter-spacing:-.6px}
+#overlay #tpCountdownEditor .tp-cd-card{position:absolute;top:19%;left:4%;width:92%;height:52%;border:1px solid var(--cheap-edge,#fff);border-radius:6cqw;padding:3.5%;background:var(--cheap-glass);box-shadow:var(--cheap-shadow);font-size:3.2cqw}
+#overlay #tpCountdownEditor .tp-cd-cardhead{display:flex;justify-content:space-between;gap:5px}
+#overlay #tpCountdownEditor .tp-cd-carddate{font-size:2.9cqw;color:var(--cheap-muted)}
+#overlay #tpCountdownEditor .tp-cd-weather{position:absolute;top:76%;left:4%;width:92%;height:19%;border:1px solid var(--cheap-edge,#fff);border-radius:5cqw;background:var(--cheap-glass);display:flex;align-items:center;gap:3%;padding:3%;font-size:3.6cqw}
+#overlay #tpCountdownEditor .tp-cd-weather .icon{width:9cqw;height:9cqw}
+#overlay #tpCountdownEditor .tp-cd-object{position:absolute;display:grid;place-items:center;transform-origin:center;user-select:none;-webkit-user-select:none;touch-action:none}
+#overlay #tpCountdownEditor .tp-cd-object img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+#overlay #tpCountdownEditor .tp-cd-object.tp-cd-text{font-weight:850;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;line-height:1.3;letter-spacing:-.03em;max-width:96%;width:max-content}
+#overlay #tpCountdownEditor .tp-cd-edit .tp-cd-object{cursor:grab}
+#overlay #tpCountdownEditor .tp-cd-object.tp-cd-selected{outline:1.5px dashed #2878c5;outline-offset:3px}
+#overlay #tpCountdownEditor .tp-cd-preview .tp-cd-object{pointer-events:none}
+#overlay #tpCountdownEditor .tp-cd-preview .tp-cd-dance img{animation:tpCdDance .65s ease-in-out infinite alternate}
+@keyframes tpCdDance{from{transform:translateY(2%) rotate(-5deg)}to{transform:translateY(-8%) rotate(5deg)}}
+#overlay #tpCountdownEditor .tp-cd-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+#overlay #tpCountdownEditor .tp-cd-tools.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+#overlay #tpCountdownEditor .tp-cd-tools .btn{width:100%;min-width:0;padding:6px 3px;min-height:38px!important;border-radius:11px!important;font-size:11px}
+#overlay #tpCountdownEditor .tp-cd-slider{display:grid;grid-template-columns:42px minmax(0,1fr) 43px;align-items:center;gap:6px;margin:10px 0}
+#overlay #tpCountdownEditor .tp-cd-slider label{margin:0!important}
+#overlay #tpCountdownEditor .tp-cd-slider input[type=range]{height:28px!important;min-height:28px!important;max-height:28px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;accent-color:#377dbb}
+#overlay #tpCountdownEditor .tp-cd-save{width:100%;margin-top:12px;border-radius:11px!important;color:var(--tp-settings-primary-text,#fff)!important}
+#overlay #tpCountdownEditor .tp-cd-digits{position:absolute;left:8%;right:8%;top:35%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center}
+#overlay #tpCountdownEditor .tp-cd-digit{position:relative;display:block;border-radius:8px;background:#173e62;color:white;font-size:8cqw;line-height:16cqw;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
+#overlay #tpCountdownEditor .tp-cd-digit:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid #ffffff55}
+#overlay #tpCountdownEditor .tp-cd-digit.tp-cd-flip{animation:tpCdFlip .35s ease-out}
+#overlay #tpCountdownEditor .tp-cd-digits small{font-size:2.8cqw}
+@keyframes tpCdFlip{from{transform:perspective(200px) rotateX(-65deg)}to{transform:none}}
+#overlay #tpCountdownEditor .tp-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:100;overflow:hidden}
+#overlay #tpCountdownEditor .tp-cd-confetti i{position:absolute;top:81%;width:6px;height:4px;opacity:0;animation:tpCdConfetti 4.4s var(--delay) cubic-bezier(.15,.55,.45,1) both}
+@keyframes tpCdConfetti{0%{opacity:1;transform:translate(0,0) rotate(0)}28%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(220deg)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) * 1.7),70px) rotate(650deg)}}
+html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-stage,.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick,.tp-cd-switch){border-color:transparent!important;outline:var(--material-outline)!important;outline-offset:var(--material-offset)!important;box-shadow:none!important}
+html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick){background:#fff!important}
+html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-asset-pick[aria-pressed=true]{outline:2px solid #2878c5!important;outline-offset:2px!important}
+@media(prefers-reduced-motion:reduce){#overlay #tpCountdownEditor :is(.tp-cd-dance img,.tp-cd-digit,.tp-cd-confetti i,.tp-cd-switch::before){animation:none!important;transition:none!important}}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -3796,6 +3859,208 @@ document.addEventListener('click',event=>{
  if(current.open)return;
  current.closest('.tp-settings-group')?.querySelectorAll('.tp-settings-accordion[open]').forEach(other=>{if(other!==current)other.open=false;});
 });
+/* Settings-only countdown composer. Save blobs and layout atomically in its own database. */
+const TP_CD_LIMIT=12,TP_CD_FILE_MAX=10*1024*1024,TP_CD_TOTAL_MAX=50*1024*1024;
+const TP_CD_TYPES=['image/gif','image/png','image/jpeg','image/webp'];
+let tpCdDispose=null;
+function tpCdDefault(){
+ return {version:1,enabled:false,source:'flight',date:'2027-01-09T10:25',message:'去旅行啦😭😭🎉🎉',color:'#173e62',confetti:true,dance:true,assets:[],objects:[{id:'text',x:50,y:47,size:34,angle:0,z:100,mirror:false}]};
+}
+function tpCdClamp(n,min,max,fallback){return Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):fallback;}
+function tpCdNormalize(raw){
+ const base=tpCdDefault(),r=raw&&typeof raw==='object'?raw:{},seen=new Set();
+ let bytes=0;
+ base.assets=(Array.isArray(r.assets)?r.assets:[]).filter(a=>{
+  if(!a||typeof a.id!=='string'||a.id==='text'||seen.has(a.id)||!(a.blob instanceof Blob)||!TP_CD_TYPES.includes(a.blob.type)||a.blob.size<=0||a.blob.size>TP_CD_FILE_MAX||seen.size>=TP_CD_LIMIT||bytes+a.blob.size>TP_CD_TOTAL_MAX)return false;
+  seen.add(a.id);bytes+=a.blob.size;return true;
+ }).map(a=>({id:a.id,name:String(a.name||'圖片').slice(0,180),blob:a.blob}));
+ const old=Array.isArray(r.objects)?r.objects:[];
+ base.objects=['text',...base.assets.map(a=>a.id)].map((id,i)=>{
+  const o=old.find(v=>v&&v.id===id)||{},t=id==='text';
+  return {id,x:tpCdClamp(o.x,0,100,t?50:20+((i-1)%3)*30),y:tpCdClamp(o.y,0,100,t?47:((i-1)%2?74:23)),size:tpCdClamp(o.size,t?12:20,t?48:180,t?34:76),angle:tpCdClamp(o.angle,-180,180,0),z:tpCdClamp(o.z,-10000,10000,t?100:i),mirror:o.mirror===true};
+ });
+ base.enabled=r.enabled===true;base.source=r.source==='custom'?'custom':'flight';
+ base.date=typeof r.date==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(r.date)?r.date:base.date;
+ base.message=typeof r.message==='string'?r.message.slice(0,100):base.message;
+ base.color=typeof r.color==='string'&&/^#[0-9a-f]{6}$/i.test(r.color)?r.color:base.color;
+ base.confetti=r.confetti!==false;base.dance=r.dance!==false;
+ return base;
+}
+function tpCdDb(){
+ return new Promise((resolve,reject)=>{
+  let req;try{req=indexedDB.open('cheap-countdown-v1',1);}catch(e){reject(e);return;}
+  let blocked=false;
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('settings'))req.result.createObjectStore('settings');};
+  req.onerror=()=>reject(req.error||Error('無法開啟倒數儲存空間'));
+  req.onblocked=()=>{blocked=true;reject(Error('倒數儲存空間被其他頁面佔用'));};
+  req.onsuccess=()=>{const db=req.result;if(blocked){db.close();return;}db.onversionchange=()=>db.close();resolve(db);};
+ });
+}
+async function tpCdStore(write,value){
+ const db=await tpCdDb();
+ try{return await new Promise((resolve,reject)=>{
+  const tx=db.transaction('settings',write?'readwrite':'readonly');
+  const store=tx.objectStore('settings'),req=write?store.put(value,'current'):store.get('current');
+  let result;
+  req.onsuccess=()=>{result=req.result;};
+  tx.oncomplete=()=>resolve(result);
+  tx.onabort=tx.onerror=()=>reject(tx.error||req.error||Error('倒數設定儲存失敗'));
+ });}finally{db.close();}
+}
+function tpCdTarget(state){
+ if(state.source==='custom')return {date:state.date.slice(0,10).replace(/-/g,'.'),label:state.date.replace('T',' ')+'（香港時間）',time:Date.parse(state.date+':00+08:00')};
+ const cfg=tpFlightConfig('out'),cached=tpFlightReadCache().out;
+ const time=tpFlightDeparture(cfg,cached?.query===cfg.code+'|'+cfg.date?cached.flight:null);
+ let label=cfg.code+' · '+cfg.date;
+ if(Number.isFinite(time)){
+  try{label+=' · '+new Intl.DateTimeFormat('zh-HK',{timeZone:'Asia/Hong_Kong',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(time))+'（香港時間）';}catch{}
+ }else label+=' · 尚未有確切起飛時間，可選自訂時間';
+ return {date:cfg.date.replace(/-/g,'.'),label,time};
+}
+function tpCountdownSettingsPanel(){
+ const stage=(editing)=>'<div class="tp-cd-stage '+(editing?'tp-cd-edit':'tp-cd-preview')+'" id="'+(editing?'tpCdStage':'tpCdPreview')+'"><div class="tp-cd-brand">Cheap.com ✈</div><div class="tp-cd-card"><div class="tp-cd-cardhead"><b class="tp-cd-title">旅行開始</b><span class="tp-cd-carddate"></span></div></div><div class="tp-cd-weather">'+icon('cloud-sun')+'<b style="font-size:7cqw">--°</b> 附近天氣</div><div class="tp-cd-objects"></div>'+(editing?'':'<div class="tp-cd-digits" hidden></div><div class="tp-cd-confetti" aria-hidden="true"></div>')+'</div>';
+ const sw=(id,label)=>'<button class="tp-cd-switch" type="button" id="'+id+'" role="switch" aria-label="'+label+'" aria-checked="false"></button>';
+ const btn=(id,label,primary=false)=>'<button type="button" id="'+id+'" class="btn'+(primary?' primary':'')+'">'+label+'</button>';
+ return '<div id="tpCountdownEditor"><p class="tp-cd-note" id="tpCdStatus" role="status" aria-live="polite">展開後讀取本機設定。</p><fieldset id="tpCdFields" disabled>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><div><b>日後首頁旅行倒數</b><div class="tp-cd-note">目前僅儲存設定及預覽，首頁尚未啟用</div></div>'+sw('tpCdEnabled','日後首頁旅行倒數')+'</div>'+
+ '<div class="tp-cd-field"><label for="tpCdSource">倒數時間來源</label><select id="tpCdSource"><option value="flight">跟隨去程航班出發時間</option><option value="custom">自訂倒數時間</option></select></div>'+
+ '<div id="tpCdDateWrap" class="tp-cd-field" hidden><label for="tpCdDate">自訂出發時間（香港時間）</label><input type="datetime-local" id="tpCdDate" value="2027-01-09T10:25"></div><p id="tpCdFlight" class="tp-cd-note"></p>'+
+ '<div class="tp-cd-field"><label for="tpCdMessage">倒數完成文字</label><input id="tpCdMessage" maxlength="100" value="去旅行啦😭😭🎉🎉"></div><div class="tp-cd-line"><b>完成文字顏色</b><input id="tpCdColor" type="color" value="#173e62" aria-label="完成文字顏色"></div></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b>慶祝圖片與 GIF</b><span id="tpCdCount" class="tp-cd-note">0 / 12</span></div><button type="button" id="tpCdUpload" class="tp-cd-upload">'+icon('image')+'<b>新增照片或 GIF</b><small>支援多選 · GIF / PNG / JPG / WebP</small></button><input type="file" id="tpCdFile" accept="image/gif,image/png,image/jpeg,image/webp" multiple hidden><div class="tp-cd-library" id="tpCdLibrary"></div><p class="tp-cd-note">上傳後自動加入排版。每張最多 10 MB，合計最多 50 MB，保留原始 GIF。</p></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b>自由排版</b><span class="tp-cd-note">拖動圖片及文字</span></div>'+stage(true)+
+ '<div class="tp-cd-line" style="margin-top:10px"><b id="tpCdSelected">慶祝文字</b>'+btn('tpCdSelectText','選取文字')+'</div>'+
+ '<div class="tp-cd-slider"><label for="tpCdSize">大小</label><input type="range" id="tpCdSize" min="12" max="48" step="1"><span id="tpCdSizeV"></span></div>'+
+ '<div class="tp-cd-slider"><label for="tpCdAngle">旋轉</label><input type="range" id="tpCdAngle" min="-180" max="180" step="1"><span id="tpCdAngleV"></span></div>'+
+ '<div class="tp-cd-tools">'+btn('tpCdFront','移到最前')+btn('tpCdBack','移到最後')+btn('tpCdMirror','左右翻轉')+'</div><div class="tp-cd-tools two">'+btn('tpCdUndo','復原')+btn('tpCdReset','重設位置')+'</div></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b>彩炮動畫</b>'+sw('tpCdConfetti','彩炮動畫')+'</div><div class="tp-cd-line"><span>圖片額外跳動效果</span>'+sw('tpCdDance','圖片額外跳動效果')+'</div></section>'+
+ '<section class="tp-cd-section"><div class="tp-cd-line"><b>首頁效果預覽</b><span class="tp-cd-note">即時更新</span></div>'+stage(false)+'<div class="tp-cd-tools two">'+btn('tpCdTest','測試倒數 5 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div><button type="button" id="tpCdSave" class="btn primary tp-cd-save">儲存倒數設定</button><p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">只儲存在此裝置，暫不包含於現有 JSON 備份。未儲存的編輯在關閉設定後不會保留。</p></section></fieldset></div>';
+}
+function tpCdUnmount(){if(tpCdDispose){tpCdDispose();tpCdDispose=null;}}
+function tpCdMount(){
+ const root=$('tpCountdownEditor');if(!root)return;
+ const q=id=>root.querySelector('#'+id),accordion=root.closest('details'),stage=q('tpCdStage'),preview=q('tpCdPreview'),fields=q('tpCdFields');
+ let state=tpCdDefault(),selected='text',loaded=false,loading=false,disposed=false,busy=false,dirty=false,history=[],drag=null,timer=0,fireTimer=0,testing=false;
+ const urls=new Map(),nodes=new Map(),previewNodes=new Map();
+ const selectedObject=()=>state.objects.find(o=>o.id===selected)||state.objects[0];
+ const status=text=>{q('tpCdSaveStatus').textContent=text;};
+ const alive=()=>!disposed&&root.isConnected;
+ const copy=()=>({...state,assets:state.assets.slice(),objects:state.objects.map(o=>({...o}))});
+ function remember(){history.push({state:copy(),selected});if(history.length>20)history.shift();}
+ function changed(){dirty=true;status('尚未儲存 · 按「儲存倒數設定」保留變更');}
+ function url(a){if(!urls.has(a.id))urls.set(a.id,URL.createObjectURL(a.blob));return urls.get(a.id);}
+ function cleanUrls(){
+  const keep=new Set([...state.assets,...history.flatMap(h=>h.state.assets)].map(a=>a.id));
+  for(const [id,u] of urls)if(!keep.has(id)){URL.revokeObjectURL(u);urls.delete(id);}
+ }
+ function switchVal(id,value){q(id).setAttribute('aria-checked',String(value));}
+ function dateView(){const target=tpCdTarget(state);q('tpCdDateWrap').hidden=state.source!=='custom';q('tpCdFlight').textContent=target.label;root.querySelectorAll('.tp-cd-carddate').forEach(el=>el.textContent=target.date);}
+ function fieldsView(){q('tpCdSource').value=state.source;q('tpCdDate').value=state.date;q('tpCdMessage').value=state.message;q('tpCdColor').value=state.color;switchVal('tpCdEnabled',state.enabled);switchVal('tpCdConfetti',state.confetti);switchVal('tpCdDance',state.dance);dateView();}
+ function img(a){const el=document.createElement('img');el.src=url(a);el.alt=a.name;el.draggable=false;return el;}
+ function library(){
+  const list=q('tpCdLibrary');list.replaceChildren();q('tpCdCount').textContent=state.assets.length+' / '+TP_CD_LIMIT;
+  for(const a of state.assets){
+   const box=document.createElement('div');box.className='tp-cd-asset';
+   const pick=document.createElement('button');pick.type='button';pick.className='tp-cd-asset-pick';pick.dataset.cdPick=a.id;pick.setAttribute('aria-pressed',String(selected===a.id));pick.setAttribute('aria-label','選取 '+a.name);pick.append(img(a));
+   const label=document.createElement('small');label.textContent=a.name;pick.append(label);pick.onclick=()=>select(a.id);
+   const remove=document.createElement('button');remove.type='button';remove.className='tp-cd-remove';remove.setAttribute('aria-label','移除 '+a.name);remove.innerHTML=icon('trash');remove.onclick=()=>{if(busy)return;remember();state.assets=state.assets.filter(v=>v.id!==a.id);state.objects=state.objects.filter(v=>v.id!==a.id);if(selected===a.id)selected='text';changed();draw();};
+   box.append(pick,remove);list.append(box);
+  }
+ }
+ function place(el,o,editing){
+  el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.zIndex=String(o.z+10005);
+  el.style.transform='translate(-50%,-50%) rotate('+o.angle+'deg) scaleX('+(o.mirror?-1:1)+')';
+  if(o.id==='text'){el.textContent=state.message;el.style.color=state.color;el.style.fontSize=(o.size/3.6)+'cqw';}
+  else{el.style.width=(o.size/3.6)+'%';el.style.aspectRatio='1';}
+  el.classList.toggle('tp-cd-selected',editing&&selected===o.id);
+  el.classList.toggle('tp-cd-dance',!editing&&o.id!=='text'&&state.dance);
+ }
+ function drawLayer(surface,map,editing){
+  const layer=surface.querySelector('.tp-cd-objects');
+  for(const [id,node] of map)if(!state.objects.some(o=>o.id===id)){node.remove();map.delete(id);}
+  for(const o of state.objects){
+   let el=map.get(o.id);
+   if(!el){el=document.createElement('div');el.className='tp-cd-object'+(o.id==='text'?' tp-cd-text':'');el.dataset.cdId=o.id;
+    if(o.id!=='text'){const a=state.assets.find(a=>a.id===o.id);if(!a)continue;el.append(img(a));}
+    if(editing){el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',o.id==='text'?'拖動慶祝文字':'拖動 '+state.assets.find(a=>a.id===o.id)?.name);}
+    layer.append(el);map.set(o.id,el);
+   }
+   place(el,o,editing);
+  }
+ }
+ function sync(){
+  const o=selectedObject();q('tpCdSelected').textContent=o.id==='text'?'慶祝文字':state.assets.find(a=>a.id===o.id)?.name||'圖片';
+  q('tpCdSize').min=o.id==='text'?12:20;q('tpCdSize').max=o.id==='text'?48:180;q('tpCdSize').value=o.size;q('tpCdSizeV').textContent=Math.round(o.size)+' px';
+  q('tpCdAngle').value=o.angle;q('tpCdAngleV').textContent=Math.round(o.angle)+'°';
+  q('tpCdMirror').setAttribute('aria-pressed',String(o.mirror));q('tpCdUndo').disabled=!history.length;
+  root.querySelectorAll('[data-cd-pick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cdPick===selected)));
+ }
+ function refresh(){drawLayer(stage,nodes,true);drawLayer(preview,previewNodes,false);sync();}
+ function draw(){refresh();library();sync();cleanUrls();dateView();}
+ function select(id){if(busy)return;selected=id;refresh();}
+ function adjust(fn){if(busy)return;remember();fn(selectedObject());changed();draw();}
+ function stopPreview(){clearInterval(timer);clearTimeout(fireTimer);timer=fireTimer=0;testing=false;preview.querySelector('.tp-cd-confetti').replaceChildren();preview.querySelector('.tp-cd-digits').hidden=true;preview.querySelector('.tp-cd-objects').hidden=false;preview.querySelector('.tp-cd-title').textContent='旅行開始';}
+ function play(){
+  stopPreview();refresh();if(!state.confetti||matchMedia('(prefers-reduced-motion: reduce)').matches||!accordion.open)return;
+  const layer=preview.querySelector('.tp-cd-confetti'),colors=['#ff729b','#ffd34d','#5fcf8c','#4b9dff','#af88ff','#ff975a'];
+  for(let i=0;i<96;i++){const el=document.createElement('i'),side=i%2?-1:1;el.style.left=side===1?'0':'98%';el.style.background=colors[i%colors.length];el.style.setProperty('--dx',side*(25+Math.random()*125)+'px');el.style.setProperty('--dy',-(45+Math.random()*145)+'px');el.style.setProperty('--delay',Math.random()*.45+'s');layer.append(el);}
+  fireTimer=setTimeout(()=>layer.replaceChildren(),5000);
+ }
+ function test(){
+  stopPreview();testing=true;const digits=preview.querySelector('.tp-cd-digits');digits.hidden=false;preview.querySelector('.tp-cd-objects').hidden=true;preview.querySelector('.tp-cd-title').textContent='旅行倒數';
+  digits.innerHTML=['天','小時','分鐘','秒'].map((v,i)=>'<div><b class="tp-cd-digit">'+(i===3?'05':'00')+'</b><small>'+v+'</small></div>').join('');
+  const end=Date.now()+5000;timer=setInterval(()=>{if(!alive()||!accordion.open){stopPreview();return;}const sec=Math.ceil((end-Date.now())/1000);if(sec<=0){play();return;}const b=digits.querySelector('div:last-child b'),v=String(sec).padStart(2,'0');if(b.textContent!==v){b.textContent=v;b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}},100);
+ }
+ stage.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-cd-id]');if(!el||busy||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
+  e.preventDefault();selected=el.dataset.cdId;const o=selectedObject();remember();drag={pointer:e.pointerId,id:o.id,x:o.x,y:o.y,px:e.clientX,py:e.clientY};stage.setPointerCapture(e.pointerId);refresh();
+ });
+ stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;const o=state.objects.find(v=>v.id===drag.id),r=stage.getBoundingClientRect();if(!o||!r.width||!r.height)return;o.x=tpCdClamp(drag.x+(e.clientX-drag.px)*100/r.width,0,100,50);o.y=tpCdClamp(drag.y+(e.clientY-drag.py)*100/r.height,0,100,47);changed();refresh();});
+ const endDrag=e=>{if(drag&&drag.pointer===e.pointerId)drag=null;};
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,endDrag);
+ stage.addEventListener('keydown',e=>{const el=e.target.closest('[data-cd-id]');if(!el||busy)return;const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(e.key==='Enter'||e.key===' '){e.preventDefault();select(el.dataset.cdId);return;}const d=deltas[e.key];if(!d)return;e.preventDefault();selected=el.dataset.cdId;adjust(o=>{o.x=tpCdClamp(o.x+d[0],0,100,50);o.y=tpCdClamp(o.y+d[1],0,100,47);});});
+ q('tpCdSelectText').onclick=()=>select('text');
+ for(const [id,key] of [['tpCdSize','size'],['tpCdAngle','angle']]){const input=q(id);input.addEventListener('pointerdown',()=>{if(!busy)remember();});input.addEventListener('keydown',e=>{if(!busy&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))remember();});input.oninput=()=>{if(busy)return;selectedObject()[key]=Number(input.value);changed();refresh();};}
+ q('tpCdFront').onclick=()=>adjust(o=>{o.z=Math.max(...state.objects.map(v=>v.z))+1;});
+ q('tpCdBack').onclick=()=>adjust(o=>{o.z=Math.min(...state.objects.map(v=>v.z))-1;});
+ q('tpCdMirror').onclick=()=>adjust(o=>{o.mirror=!o.mirror;});
+ q('tpCdUndo').onclick=()=>{if(busy||!history.length)return;const h=history.pop();state=h.state;selected=h.selected;fieldsView();changed();draw();};
+ q('tpCdReset').onclick=()=>{if(busy)return;remember();state.objects=tpCdNormalize({...state,objects:[]}).objects;changed();draw();};
+ for(const [id,key] of [['tpCdEnabled','enabled'],['tpCdConfetti','confetti'],['tpCdDance','dance']])q(id).onclick=()=>{if(busy)return;remember();state[key]=!state[key];switchVal(id,state[key]);changed();refresh();};
+ for(const [id,key] of [['tpCdSource','source'],['tpCdDate','date'],['tpCdMessage','message'],['tpCdColor','color']])q(id).oninput=()=>{if(busy)return;state[key]=q(id).value;changed();refresh();dateView();};
+ q('tpCdUpload').onclick=()=>q('tpCdFile').click();
+ q('tpCdFile').onchange=e=>{
+  const files=Array.from(e.target.files||[]);e.target.value='';if(busy||!files.length)return;
+  let bytes=state.assets.reduce((n,a)=>n+a.blob.size,0),added=0,skipped=0;remember();
+  for(const file of files){
+   if(!TP_CD_TYPES.includes(file.type)||file.size<=0||file.size>TP_CD_FILE_MAX||state.assets.length>=TP_CD_LIMIT||bytes+file.size>TP_CD_TOTAL_MAX){skipped++;continue;}
+   const id=crypto.randomUUID(),i=state.assets.length;
+   state.assets.push({id,name:file.name.slice(0,180),blob:file});state.objects.push({id,x:20+(i%3)*30,y:i%2?74:23,size:76,angle:0,z:Math.max(0,...state.objects.filter(o=>o.id!=='text').map(o=>o.z))+1,mirror:false});bytes+=file.size;added++;selected=id;
+  }
+  if(!added)history.pop();else{changed();draw();}
+  status((added?'已加入 '+added+' 張圖片，可拖動排版。尚未儲存。':'未加入圖片。')+(skipped?' '+skipped+' 張不符格式或容量限制。':''));
+ };
+ q('tpCdTest').onclick=test;q('tpCdPlay').onclick=play;
+ q('tpCdSave').onclick=async()=>{
+  if(busy||!loaded)return;
+  if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){status('請輸入有效的自訂倒數時間。');return;}
+  if(!state.message.trim()){status('請輸入倒數完成文字。');return;}
+  busy=true;fields.disabled=true;status('正在儲存倒數設定…');
+  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁尚未啟用');toast('倒數設定已儲存');}}
+  catch(e){if(alive())status('儲存失敗，原有已儲存設定未被替換：'+(e.message||'儲存空間不足'));}
+  finally{busy=false;if(alive()){fields.disabled=false;sync();}}
+ };
+ async function load(){
+  if(loaded||loading||disposed)return;loading=true;q('tpCdStatus').textContent='正在讀取本機倒數設定…';
+  try{const raw=await tpCdStore(false);if(!alive())return;state=tpCdNormalize(raw);loaded=true;fields.disabled=false;fieldsView();draw();q('tpCdStatus').textContent=raw?'已載入儲存的倒數設定。':'尚未儲存倒數設定。';}
+  catch(e){if(alive())q('tpCdStatus').textContent='無法讀取本機設定，請關閉設定再試：'+(e.message||'儲存空間不可用');}
+  finally{loading=false;}
+ }
+ const onToggle=()=>{if(accordion.open){void load();if(loaded)dateView();}else{stopPreview();drag=null;}};
+ accordion.addEventListener('toggle',onToggle);
+ if(accordion.open)void load();
+ tpCdDispose=()=>{disposed=true;stopPreview();accordion.removeEventListener('toggle',onToggle);for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();history=[];};
+}
+
 function settingsPanel(){
  const prefs=navPrefs(),h=hotelInfo();
  return `<h2>設定與備份</h2><div class="tp-settings-ios">
@@ -3806,6 +4071,7 @@ function settingsPanel(){
  <div class="tp-settings-field"><label for="tpHotelAddress">酒店地址</label><textarea id="tpHotelAddress" name="address" maxlength="350" placeholder="輸入酒店地址">${escapeHtml(h.address||'')}</textarea></div>
  <div class="tp-settings-field"><label for="tpHotelMap">Google Maps 連結（選填）</label><input id="tpHotelMap" name="url" type="url" maxlength="2048" placeholder="https://maps.app.goo.gl/..." value="${escapeHtml(h.url||'')}"></div>
  <button type="submit" class="btn primary">儲存酒店設定</button></form></div></details>
+ <details class="tp-settings-accordion"><summary><span class="tp-settings-ico">${tpFlightIcon('clock')}</span><span class="tp-settings-copy"><b>旅行倒數設定</b><small>照片、GIF、自由排版及預覽</small></span><span class="tp-settings-arrow" aria-hidden="true">${icon('chevron')}</span></summary><div class="tp-settings-body">${tpCountdownSettingsPanel()}</div></details>
  <details class="tp-settings-accordion"><summary><span class="tp-settings-ico">${icon('pin')}</span><span class="tp-settings-copy"><b>類型及預設開啟方式</b><small>地圖服務及定位權限</small></span><span class="tp-settings-arrow" aria-hidden="true">${icon('chevron')}</span></summary><div class="tp-settings-body"><p class="muted">行程項目的專屬網址優先；未填網址才使用下列預設服務。</p>
  <form id="navPrefsForm" class="tp-settings-form">
  <label for="navStation">車站</label><select id="navStation" name="station"><option value="google" ${prefs.station==='google'?'selected':''}>Google Maps 搜尋地點</option><option value="walk" ${prefs.station==='walk'?'selected':''}>Google Maps 步行導航</option></select>
@@ -4051,7 +4317,7 @@ function tpPwaSyncManagementStatus(){
  meta.content=color;
 }
 function openModal(html){
- closeSettingsDropdown();document.body.classList.add('modal-open');
+ tpCdUnmount();closeSettingsDropdown();document.body.classList.add('modal-open');
  const flightSettings=html.includes('id="tpFlightSettingsForm"')||html.includes('<h2>設定與備份</h2>');
  const manage=html.includes('class="tp26m-root"'),edit=html.includes('class="tp26m-form-root"');
  const linksManage=html.includes('<h2>其他 · 連結管理</h2>');
@@ -4064,6 +4330,7 @@ function openModal(html){
  $('overlay').innerHTML='<div class="modal-back"><div class="modal'+(flightSettings?' tp-settings-modal':'')+(manage?' tp26m-modal':'')+(edit?' tp26m-modal tp26m-edit-modal':'')+(linkEditor?' tp-link-edit-modal':'')+(linksManage?' tp-links-manage-modal':'')+'"><div class="row between'+(special?' tp26m-top':'')+'">'+modalHeading+closeButton+'</div><hr class="'+(special?'tp26m-divider':'')+'" style="border:0;border-top:1px solid var(--cheap-field-border);margin:12px 0">'+modalContent+'</div></div>';
  tpPwaSyncManagementStatus();
  if(manage)setupManageDayDrag($('overlay').querySelector('.tp26m-days'));
+ if(flightSettings)tpCdMount();
 }
 let receiptFullObjectUrl=null;
 function closeReceiptFullscreen(){
@@ -4088,7 +4355,7 @@ function openReceiptFullscreen(i){
  document.body.appendChild(viewer);
  viewer.querySelector('.tp-close-x').focus({preventScroll:true});
 }
-function closeModal(){closeReceiptFullscreen();$('overlay').innerHTML='';document.body.classList.remove('modal-open','tp-pwa-management-open');tpPwaSyncManagementStatus();}
+function closeModal(){tpCdUnmount();closeReceiptFullscreen();$('overlay').innerHTML='';document.body.classList.remove('modal-open','tp-pwa-management-open');tpPwaSyncManagementStatus();}
 function stopForm(i=null){
  const d=data.days[day];if(!d)return;
  const defaultTime=(d.stops||[]).reduce((max,s)=>String(s.time||'')>max?String(s.time):max,'09:00');
