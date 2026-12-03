@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 25 節（2026-12-02 正式版本確認及離線地圖技術討論）；現行程式與 f75b5b4 完全一致，第 23 節已撤回。
+> 最新交接請見文末第 26 節（2026-12-03 旅行倒數設定）；只新增設定、儲存及預覽，正式首頁尚未啟用。第 25 節保留離線地圖討論。
 
-> 更新日期：2026-12-02  
+> 更新日期：2026-12-03  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -720,3 +720,30 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 尚未驗證 GitHub Pages 部署、手機端舊 worker 退役及 iPhone 實機離線表現。後續如需離線方案，先確認設計與資料來源，再測試首次快取、飛行模式冷啟動、網絡恢復及儲存資料保留。
 
 > 繼續 Cheap.com：先讀 GitHub main 最新 index.html、DEVELOPMENT_PROGRESS.md 第 25、24、22、21、20、19 節，必要時讀 STYLE.md。現行基準是 f75b5b4，保留已確認的 UI 與資料。第 23 節已撤回；雙地圖僅討論，不要自行實作。/html 只提供對話內可操作預覽，明確要求正式修改後才提交 GitHub。
+
+---
+
+## 26. 2026-12-03 旅行倒數設定編輯器（僅設定、儲存及預覽）
+
+### 26.1 使用者確認範圍
+
+- 首頁倒數設計已在 /html 互動原型中比較 A–D，使用者選定 C 翻頁時鐘；倒數完成後使用放大的深色文字「去旅行啦😭😭🎉🎉」，配合彩炮及自行上傳的搞笑貓咪 GIF。圖片可環繞文字、跨越倒數卡片外框，不限制在卡片內。
+- 使用者最新明確授權：「修改 GitHub先增加儲存倒數設定頁面功能先不需要實行」。本次只完成設定與備份中的「旅行倒數設定」區塊及獨立本機儲存／預覽，**不在正式首頁新增倒數卡片、啟用倒數或播放慶祝動畫**。未經下一次明確授權不得接駁首頁。
+- [fb7c792](https://github.com/kaneki20021026/Travel-Pocket/commit/fb7c7923f6db9af19bb0849cbbfe246e64451f30)：新增設定編輯器、IndexedDB 儲存及預覽。[6f2cd72](https://github.com/kaneki20021026/Travel-Pocket/commit/6f2cd72a5e390222608c94c29730994c1cdfeccd)：微調彩炮層級、圖片上傳框及儲存狀態。最新 index.html blob：`59780235778d7df661fc5187d2b0f3dddaffc255`。第 25 節的 f75b5b4 為此次修改前基準，不再是全文相同的最新 index，但其首頁及既有功能保留。
+
+### 26.2 功能及資料格式
+
+- 使用原有設定 accordion（航班、酒店之後，類型及預設開啟方式之前），沿用單一區塊展開邏輯。可選日後首頁顯示（預設關閉，此值目前只儲存而不控制正式首頁）、去程航班／自訂香港時間、完成文字及顏色、彩炮與圖片額外跳動效果。
+- 跟隨去程時間僅讀取現有設定及匹配快取，透過 tpFlightConfig、tpFlightReadCache、tpFlightDeparture 判斷；無確切時間時提示自訂，不發起新航班 API 請求。未修改航班原有更新排程。
+- 上傳支援 GIF、PNG、JPEG、WebP 多選，原始 Blob 不壓縮、不轉 JPEG；保留 GIF 動畫。初始素材庫為空，不自動載入示意貓咪或既有附件。限制 12 張、單張 10 MiB、合計 50 MiB。選擇後即加入編輯畫面及預覽；刪除、復原、調整大小、旋轉、左右翻轉、前後圖層、拖動及鍵盤箭嘴微調。
+- 編輯／預覽共用 360×270 的相對座標基準，x/y 以 0–100% 表示物件中心；大小按 360px 參考寬度縮放，允許圖片跨越內部倒數卡片邊界，但整個預覽畫布外仍裁切。預設深海藍 #173e62、34px 參考大小。預覽為首頁局部示意，並非實際首頁 UI。
+- 下方預覽即時反映排版，可測試 5 秒倒數、翻頁效果及約 5 秒彩炮。動畫只在設定內播放；關閉 accordion 或 modal 時停止測試與彩炮、離開 modal 時釋放圖片 Object URL。支援 reduced-motion 減少 CSS 動畫（原始 GIF 自身動畫不作轉換）。
+- 本次選擇以單一 IndexedDB transaction 一併儲存素材及設定，而非分別寫入 localStorage、IndexedDB，避免兩處資料不一致。DB `cheap-countdown-v1`，version 1，object store `settings`，key `current`，schema version 1；`assets:[{id,name,blob}]`、`objects:[{id,x,y,size,angle,z,mirror}]`（id=text 為完成文字）、enabled、source、date、message、color、confetti、dance。儲存必須等待 transaction complete；失敗提示而非宣稱成功。首次展開讀回已儲存設定，未儲存草稿關閉後不保留。
+- 暫不納入既有 JSON 備份或 Cloudflare；只存在目前裝置／網站 origin。既有 tp-data-v1、收據 IndexedDB、主題 localStorage、原有 JSON 匯出／匯入、地圖、航班功能及退役 sw.js 不變。未建立雲端資源、未恢復離線 PWA。後續搬遷可把 Blob 放私有 R2，排版 metadata 放 D1，需另行確認。
+
+### 26.3 驗證及限制
+
+- 已重新讀取 main，兩段 JavaScript 語法檢查、7 項設定正規化純邏輯測試及 4 項模擬儲存流程測試通過；首頁 homePage、地圖預載、航班功能、原 JSON 匯出與前版逐字比對一致，確認沒有 Service Worker 註冊。尚未做真實瀏覽器／iPhone 上傳 GIF、拖曳、IndexedDB 配額／持久化、動畫實機或 Pages 部署驗證，不能視為實機驗收完成。
+- 後續優先在 iPhone 測試上傳透明 GIF、多選、跨框拖曳、儲存後關閉並重開讀取、移除再儲存、玻璃／線框顯示及重播彩炮。使用者正式要求首頁啟用時，再以同一資料 schema 實作，勿重新設計已確認的其他功能。
+
+> 下一次接續：先讀 main/index.html 與本文件第 26、25、24、22、21、20、19 節。第 26 節是目前最新程式狀態；首頁倒數仍未啟用，Cloudflare 及離線地圖方案仍未實作。維持最小修改範圍，/html 僅為預覽，正式提交須有明確指示。
