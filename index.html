@@ -3981,7 +3981,7 @@ function tpCdDb(){
   req.onsuccess=()=>{const db=req.result;if(blocked){db.close();return;}db.onversionchange=()=>db.close();resolve(db);};
  });
 }
-async function tpCdStore(write,value){
+async function tpCdLegacyStore(write,value){
  const db=await tpCdDb();
  try{return await new Promise((resolve,reject)=>{
   const tx=db.transaction('settings',write?'readwrite':'readonly');
@@ -3991,6 +3991,16 @@ async function tpCdStore(write,value){
   tx.oncomplete=()=>resolve(result);
   tx.onabort=tx.onerror=()=>reject(tx.error||req.error||Error('倒數設定儲存失敗'));
  });}finally{db.close();}
+}
+
+const TP_CD_LOCAL_KEY='cheap-countdown-settings-v2';
+function tpCdAssetDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open('cheap-countdown-assets-v2',1);req.onupgradeneeded=()=>req.result.createObjectStore('assets');req.onerror=()=>reject(req.error);req.onsuccess=()=>resolve(req.result);});}
+async function tpCdAssetTransaction(write,records){const db=await tpCdAssetDb();try{return await new Promise((resolve,reject)=>{const tx=db.transaction('assets',write?'readwrite':'readonly'),store=tx.objectStore('assets');let result; if(write){for(const record of records)store.put(record,record.id);}else{const req=store.getAll();req.onsuccess=()=>result=req.result;}tx.oncomplete=()=>resolve(result);tx.onerror=tx.onabort=()=>reject(tx.error||Error('圖片資料庫交易失敗'));});}finally{db.close();}}
+async function tpCdStore(write,value){
+ if(!write){const raw=localStorage.getItem(TP_CD_LOCAL_KEY);if(!raw)return tpCdLegacyStore(false);const meta=JSON.parse(raw);if(!meta.assets.length)return meta;const records=await tpCdAssetTransaction(false);return {...meta,assets:meta.assets.map(a=>{const record=records.find(r=>r.id===a.id);if(!record)throw Error('找不到圖片 '+a.name);return {...a,blob:new Blob([record.bytes],{type:record.type})};})};}
+ const previous=JSON.parse(localStorage.getItem(TP_CD_LOCAL_KEY)||'null');const existing=new Set((previous?.assets||[]).map(a=>a.id));const records=[];for(const a of value.assets){if(!existing.has(a.id))records.push({id:a.id,type:a.blob.type,bytes:await a.blob.arrayBuffer()});}
+ if(records.length)await tpCdAssetTransaction(true,records);
+ const meta={...value,assets:value.assets.map(a=>({id:a.id,name:a.name}))};localStorage.setItem(TP_CD_LOCAL_KEY,JSON.stringify(meta));
 }
 function tpCdTarget(state){
  if(state.source==='custom')return {date:state.date.slice(0,10).replace(/-/g,'.'),label:state.date.replace('T',' ')+'（香港時間）',time:Date.parse(state.date+(state.date.length===16?':00':'')+'+08:00')};
