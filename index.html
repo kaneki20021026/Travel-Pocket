@@ -4075,7 +4075,7 @@ function tpCdMount(){
   clearTimeout(saveTimer);saveTimer=0;if(!loaded||!dirty)return;
   if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){if(alive())status('請輸入有效的自訂倒數時間。');return;}
   const snapshot=tpCdNormalize(state),version=saveVersion;dirty=false;
-  const job=(tpCdWriteQueue||Promise.resolve()).catch(()=>{}).then(()=>tpCdStore(true,snapshot)).then(()=>{tpHomeCdSet(snapshot);if(alive()&&version===saveVersion){status('已自動儲存到此裝置');q('tpCdStatus').textContent='設定已自動儲存。';}}).catch(e=>{if(version===saveVersion){dirty=true;if(alive())status('自動儲存失敗，請再修改或重新開啟設定重試：'+(e.message||'儲存空間不足'));else toast('倒數設定自動儲存失敗');}});
+  const job=(tpCdWriteQueue||Promise.resolve()).catch(()=>{}).then(async()=>{await tpCdStore(true,snapshot);const saved=await tpCdStore(false);if(!saved||saved.assets.length!==snapshot.assets.length)throw Error('圖片儲存驗證失敗');for(const a of saved.assets){const original=snapshot.assets.find(v=>v.id===a.id);if(!original||a.blob.size!==original.blob.size)throw Error('圖片資料不完整');if(a.blob.size){await a.blob.slice(0,1).arrayBuffer();}}}).then(()=>{tpHomeCdSet(snapshot);if(alive()&&version===saveVersion){status('已自動儲存到此裝置');q('tpCdStatus').textContent='設定已自動儲存。';}}).catch(e=>{if(version===saveVersion){dirty=true;if(alive())status('自動儲存失敗，請再修改或重新開啟設定重試：'+(e.message||'儲存空間不足'));else toast('倒數設定自動儲存失敗');}});
   tpCdWriteQueue=job;
  }
  const flushOnHide=()=>{if(document.hidden)flushSave();};
@@ -4166,15 +4166,16 @@ function tpCdMount(){
  for(const [id,key] of [['tpCdEnabled','enabled'],['tpCdConfetti','confetti'],['tpCdDance','dance']])q(id).onclick=()=>{if(busy)return;remember();state[key]=!state[key];switchVal(id,state[key]);changed();refresh();};
  for(const [id,key] of [['tpCdSource','source'],['tpCdMessage','message'],['tpCdColor','color']])q(id).oninput=()=>{if(busy)return;state[key]=q(id).value;changed();refresh();dateView();};
  q('tpCdUpload').onclick=()=>q('tpCdFile').click();
- q('tpCdFile').onchange=e=>{
+ q('tpCdFile').onchange=async e=>{
   const files=Array.from(e.target.files||[]);e.target.value='';if(busy||!files.length)return;
-  let bytes=state.assets.reduce((n,a)=>n+a.blob.size,0),added=0,skipped=0;remember();
+  busy=true;status('正在讀取圖片原始資料…');let bytes=state.assets.reduce((n,a)=>n+a.blob.size,0),added=0,skipped=0;remember();
   for(const file of files){
    if(!TP_CD_TYPES.includes(file.type)||file.size<=0||file.size>TP_CD_FILE_MAX||state.assets.length>=TP_CD_LIMIT||bytes+file.size>TP_CD_TOTAL_MAX){skipped++;continue;}
+   let blob;try{blob=new Blob([await file.arrayBuffer()],{type:file.type});}catch{skipped++;continue;}if(!alive())return;
    const id=crypto.randomUUID(),i=state.assets.length;
-   state.assets.push({id,name:file.name.slice(0,180),blob:file});state.objects.push({id,x:20+(i%3)*30,y:i%2?74:23,size:76,angle:0,z:Math.max(0,...state.objects.filter(o=>o.id!=='text').map(o=>o.z))+1,mirror:false});bytes+=file.size;added++;selected=id;
+   state.assets.push({id,name:file.name.slice(0,180),blob});state.objects.push({id,x:20+(i%3)*30,y:i%2?74:23,size:76,angle:0,z:Math.max(0,...state.objects.filter(o=>o.id!=='text').map(o=>o.z))+1,mirror:false});bytes+=file.size;added++;selected=id;
   }
-  if(!added)history.pop();else{changed();draw();edit(true);}
+  busy=false;if(!added)history.pop();else{changed();draw();edit(true);flushSave();}
   status((added?'已加入 '+added+' 張圖片，可拖動排版。正在自動儲存。':'未加入圖片。')+(skipped?' '+skipped+' 張不符格式或容量限制。':''));
  };
  q('tpCdTest').onclick=test;q('tpCdPlay').onclick=play;
