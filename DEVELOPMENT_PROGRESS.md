@@ -792,3 +792,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 27.9 倒數分離儲存
 提交 `7eb6942cd22cc488c6ca97e3e29be0c049b520b7`。設定 metadata 使用 localStorage cheap-countdown-settings-v2，素材 ArrayBuffer 使用獨立 IndexedDB cheap-countdown-assets-v2/assets。先寫素材再提交 metadata，舊版讀取 fallback，下一次成功儲存遷移。暫保留舊資料及未引用素材，未實作垃圾回收。JS 語法通過，未實機驗證。
+
+### 27.10 慶祝素材覆蓋首頁標題
+提交 `38fca8fe8b7f3115582b26cfed4947778c652eeb`。慶祝容器 z-index 650，高於 header 600，pointer-events:none，保持操作可點擊。JS 語法通過，未實機驗證。
