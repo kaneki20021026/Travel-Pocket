@@ -2575,6 +2575,7 @@ html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-picker{backgrou
 #overlay #tpCountdownEditor .tp-cd-digit{position:relative;display:block;border-radius:8px;background:#173e62;color:white;font-size:8cqw;line-height:16cqw;font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden}
 #overlay #tpCountdownEditor .tp-cd-digit:after{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid #ffffff55}
 #overlay #tpCountdownEditor .tp-cd-digit.tp-cd-flip{animation:tpCdFlip .35s ease-out}
+#overlay #tpCountdownEditor .tp-cd-digits[hidden],#overlay #tpCountdownEditor .tp-cd-objects[hidden]{display:none!important}
 #overlay #tpCountdownEditor .tp-cd-digits small{font-size:2.8cqw}
 @keyframes tpCdFlip{from{transform:perspective(200px) rotateX(-65deg)}to{transform:none}}
 #overlay #tpCountdownEditor .tp-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:30000;overflow:hidden}
@@ -3979,7 +3980,7 @@ function tpCountdownSettingsPanel(){
  '<section class="tp-cd-section"><div class="tp-cd-line"><b class="tp-cd-heading">'+ci('eye')+'效果預覽</b>'+btn('tpCdEdit','編輯')+'</div>'+stage(false)+'<p class="tp-cd-note" id="tpCdHint">點擊編輯調整圖片及文字。</p><div id="tpCdFineWrap" hidden><details id="tpCdFine"><summary>'+ci('sliders')+'微調設定'+ci('chevron')+'</summary><div class="tp-cd-fine"><p class="tp-cd-note">目前選取：<span id="tpCdSelected">慶祝文字</span></p>'+
  '<div class="tp-cd-slider"><label for="tpCdSize">'+ci('size')+'大小</label><input type="range" id="tpCdSize" min="12" max="48" step="1"><span id="tpCdSizeV"></span></div>'+
  '<div class="tp-cd-slider"><label for="tpCdAngle">'+ci('rotate')+'旋轉</label><input type="range" id="tpCdAngle" min="-180" max="180" step="1"><span id="tpCdAngleV"></span></div>'+
- '<div class="tp-cd-tools tp-cd-five">'+tool('tpCdFront','front','置前','移到最前')+tool('tpCdBack','back','置後','移到最後')+tool('tpCdMirror','mirror','翻轉','左右翻轉')+tool('tpCdUndo','undo','復原','復原')+tool('tpCdReset','reset','重設','重設位置')+'</div></div></details></div><div class="tp-cd-tools two" id="tpCdPlayTools">'+btn('tpCdTest','測試倒數 5 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div></section>'+
+ '<div class="tp-cd-tools tp-cd-five">'+tool('tpCdFront','front','置前','移到最前')+tool('tpCdBack','back','置後','移到最後')+tool('tpCdMirror','mirror','翻轉','左右翻轉')+tool('tpCdUndo','undo','復原','復原')+tool('tpCdReset','reset','重設','重設位置')+'</div></div></details></div><div class="tp-cd-tools two" id="tpCdPlayTools">'+btn('tpCdTest','測試倒數 3 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div></section>'+
  '<section class="tp-cd-section"><b class="tp-cd-heading tp-cd-animation-title">'+ci('sparkles')+'動畫效果</b><div class="tp-cd-line"><b>彩炮動畫</b>'+sw('tpCdConfetti','彩炮動畫')+'</div><div class="tp-cd-line"><span>圖片額外跳動效果</span>'+sw('tpCdDance','圖片額外跳動效果')+'</div></section>'+
  '<section class="tp-cd-footer"> <button type="button" id="tpCdSave" class="btn primary tp-cd-save">儲存倒數設定</button><p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">只儲存在此裝置，暫不包含於現有 JSON 備份。未儲存的編輯在關閉設定後不會保留。</p></section></fieldset></div>';
 }
@@ -4057,8 +4058,8 @@ function tpCdMount(){
  }
  function test(){
   stopPreview();testing=true;const digits=preview.querySelector('.tp-cd-digits');digits.hidden=false;preview.querySelector('.tp-cd-objects').hidden=true;preview.querySelector('.tp-cd-title').textContent='旅行倒數';
-  digits.innerHTML=['天','小時','分鐘','秒'].map((v,i)=>'<div><b class="tp-cd-digit">'+(i===3?'05':'00')+'</b><small>'+v+'</small></div>').join('');
-  const end=Date.now()+5000;timer=setInterval(()=>{if(!alive()||(accordion!==root&&!accordion.open)){stopPreview();return;}const sec=Math.ceil((end-Date.now())/1000);if(sec<=0){play();return;}const b=digits.querySelector('div:last-child b'),v=String(sec).padStart(2,'0');if(b.textContent!==v){b.textContent=v;b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}},100);
+  digits.innerHTML=['天','小時','分鐘','秒'].map((v,i)=>'<div><b class="tp-cd-digit" data-cd-unit="'+['days','hours','minutes','seconds'][i]+'">'+(i===3?'03':'00')+'</b><small>'+v+'</small></div>').join('');
+  const end=Date.now()+3000;timer=setInterval(()=>{if(!alive()||(accordion!==root&&!accordion.open)){stopPreview();return;}const sec=Math.ceil((end-Date.now())/1000);if(sec<=0){play();return;}const b=digits.querySelector('[data-cd-unit="seconds"]'),v=String(sec).padStart(2,'0');if(b.textContent!==v){b.textContent=v;b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}},100);
  }
  stage.addEventListener('pointerdown',e=>{
   const el=e.target.closest('[data-cd-id]');if(!editing||!el||busy||!e.isPrimary||(e.pointerType==='mouse'&&e.button!==0))return;
