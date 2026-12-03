@@ -2521,7 +2521,7 @@ html[data-material="outline"] #overlay #tpCountdownEditor .tp-cd-picker{backgrou
 #overlay #tpCountdownEditor .tp-cd-handle.bl{left:-11px;bottom:-11px}
 #overlay #tpCountdownEditor .tp-cd-handle.br{right:-11px;bottom:-11px}
 #overlay #tpCountdownEditor .tp-cd-handle.rotate{top:-36px;left:calc(50% - 12px);width:24px;height:24px;border-radius:50%;text-align:center;line-height:21px;color:#2878c5;font-size:18px}
-#overlay #tpCountdownEditor .tp-cd-selected{z-index:25000!important}
+#overlay #tpCountdownEditor .tp-cd-selected{outline-offset:3px}
  /* Countdown settings editor only. No countdown is mounted on the live homepage. */
 #overlay #tpCountdownEditor{min-width:0;color:var(--cheap-ink);font-size:var(--cheap-text-small)}
 #overlay #tpCountdownEditor [hidden]{display:none!important}
@@ -4157,8 +4157,9 @@ function tpCdMount(){
  q('tpCdLastTen').onclick=()=>{if(busy||!loaded)return;const target=new Date(Math.ceil((Date.now()+10000)/1000)*1000+8*3600000);state.source='custom';state.date=target.toISOString().slice(0,19);state.enabled=true;fieldsView();changed();flushSave();};
  for(const id of ['tpCdDate','tpCdTime'])q(id).oninput=()=>{if(busy)return;state.date=q('tpCdDate').value+'T'+q('tpCdTime').value;changed();dateView();};
  for(const [id,key] of [['tpCdSize','size'],['tpCdAngle','angle']]){const input=q(id);input.addEventListener('pointerdown',()=>{if(!busy)remember();});input.addEventListener('keydown',e=>{if(!busy&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','PageUp','PageDown'].includes(e.key))remember();});input.oninput=()=>{if(busy)return;selectedObject()[key]=Number(input.value);changed();refresh();};}
- q('tpCdFront').onclick=()=>adjust(o=>{o.z=Math.max(...state.objects.map(v=>v.z))+1;});
- q('tpCdBack').onclick=()=>adjust(o=>{o.z=Math.min(...state.objects.map(v=>v.z))-1;});
+ function reorderLayer(o,front){const ordered=state.objects.filter(v=>v!==o).sort((a,b)=>a.z-b.z);if(front)ordered.push(o);else ordered.unshift(o);ordered.forEach((v,i)=>v.z=i);}
+ q('tpCdFront').onclick=()=>adjust(o=>reorderLayer(o,true));
+ q('tpCdBack').onclick=()=>adjust(o=>reorderLayer(o,false));
  q('tpCdMirror').onclick=()=>adjust(o=>{o.mirror=!o.mirror;});
  q('tpCdUndo').onclick=()=>{if(busy||!history.length)return;const h=history.pop();state=h.state;selected=h.selected;fieldsView();changed();draw();};
  q('tpCdReset').onclick=()=>{if(busy)return;remember();state.objects=tpCdNormalize({...state,objects:[]}).objects;changed();draw();};
