@@ -2634,7 +2634,9 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
 .tp-home-cd-digits b:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff55}
 .tp-home-cd-digits small{display:block;margin-top:4px;font-size:11px}
 .tp-home-cd-digits .tp-cd-flip{animation:tpCdFlip .35s ease-out}
-#tpHomeCountdown:has(.tp-home-cd-party){overflow:visible}
+#tpHomeCountdown:has(.tp-home-cd-party){overflow:visible;z-index:450}
+#tpHomeCountdown:has(.tp-home-cd-party) .tp-home-cd-objects{z-index:2}
+#tpHomeCountdown:has(.tp-home-cd-party) .tp-home-cd-card{z-index:0}
 #tpHomeCountdown .tp-home-cd-party{position:relative;box-sizing:border-box;min-height:0}
 .tp-home-cd-party .tp-home-cd-digits{visibility:hidden}
 #tpHomeCountdown:has(.tp-home-cd-party) .tp-home-cd-objects{top:50%;bottom:auto;height:auto;aspect-ratio:360/270;transform:translateY(-50%);overflow:visible}
