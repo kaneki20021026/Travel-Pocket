@@ -4045,9 +4045,10 @@ function tpCountdownSettingsPanel(){
  '<div class="tp-cd-slider"><label for="tpCdAngle">'+ci('rotate')+'旋轉</label><input type="range" id="tpCdAngle" min="-180" max="180" step="1"><span id="tpCdAngleV"></span></div>'+
  '<div class="tp-cd-tools tp-cd-five">'+tool('tpCdFront','front','置前','移到最前')+tool('tpCdBack','back','置後','移到最後')+tool('tpCdMirror','mirror','翻轉','左右翻轉')+tool('tpCdUndo','undo','復原','復原')+tool('tpCdReset','reset','重設','重設位置')+'</div></div></details></div><div class="tp-cd-tools two" id="tpCdPlayTools">'+btn('tpCdTest','測試倒數 3 秒',true)+btn('tpCdPlay','重播慶祝動畫')+'</div></section>'+
  '<section class="tp-cd-section"><b class="tp-cd-heading tp-cd-animation-title">'+ci('sparkles')+'動畫效果</b><div class="tp-cd-line"><b>彩炮動畫</b>'+sw('tpCdConfetti','彩炮動畫')+'</div><div class="tp-cd-line"><span>圖片額外跳動效果</span>'+sw('tpCdDance','圖片額外跳動效果')+'</div></section>'+
- '<section class="tp-cd-footer"> <button type="button" id="tpCdSave" class="btn primary tp-cd-save">儲存倒數設定</button><p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">只儲存在此裝置，暫不包含於現有 JSON 備份。未儲存的編輯在關閉設定後不會保留。</p></section></fieldset></div>';
+ '<section class="tp-cd-footer"> <p class="tp-cd-note" id="tpCdSaveStatus" role="status" aria-live="polite">變更會自動儲存在此裝置，暫不包含於 JSON 備份。</p></section></fieldset></div>';
 }
 function tpCdUnmount(){if(tpCdDispose){tpCdDispose();tpCdDispose=null;}}
+var tpCdWriteQueue;
 function tpCdMount(){
  const root=$('tpCountdownEditor');if(!root)return;
  const q=id=>root.querySelector('#'+id),accordion=root.closest('details')||root,stage=q('tpCdPreview'),preview=stage,fields=q('tpCdFields');
@@ -4058,7 +4059,18 @@ function tpCdMount(){
  const alive=()=>!disposed&&root.isConnected;
  const copy=()=>({...state,assets:state.assets.slice(),objects:state.objects.map(o=>({...o}))});
  function remember(){history.push({state:copy(),selected});if(history.length>20)history.shift();}
- function changed(){dirty=true;status('尚未儲存 · 按「儲存倒數設定」保留變更');}
+ let saveTimer=0,saveVersion=0;
+ function changed(){dirty=true;saveVersion++;clearTimeout(saveTimer);status('正在自動儲存…');saveTimer=setTimeout(flushSave,350);}
+ function flushSave(){
+  clearTimeout(saveTimer);saveTimer=0;if(!loaded||!dirty)return;
+  if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){if(alive())status('請輸入有效的自訂倒數時間。');return;}
+  const snapshot=tpCdNormalize(state),version=saveVersion;dirty=false;
+  const job=(tpCdWriteQueue||Promise.resolve()).catch(()=>{}).then(()=>tpCdStore(true,snapshot)).then(()=>{tpHomeCdSet(snapshot);if(alive()&&version===saveVersion){status('已自動儲存到此裝置');q('tpCdStatus').textContent='設定已自動儲存。';}}).catch(e=>{if(version===saveVersion){dirty=true;if(alive())status('自動儲存失敗，請再修改或重新開啟設定重試：'+(e.message||'儲存空間不足'));else toast('倒數設定自動儲存失敗');}});
+  tpCdWriteQueue=job;
+ }
+ const flushOnHide=()=>{if(document.hidden)flushSave();};
+ document.addEventListener('visibilitychange',flushOnHide);
+ window.addEventListener('pagehide',flushSave);
  function url(a){if(!urls.has(a.id))urls.set(a.id,URL.createObjectURL(a.blob));return urls.get(a.id);}
  function cleanUrls(){
   const keep=new Set([...state.assets,...history.flatMap(h=>h.state.assets)].map(a=>a.id));
@@ -4129,7 +4141,7 @@ function tpCdMount(){
   e.preventDefault();selected=el.dataset.cdId;const o=selectedObject();remember();const r=stage.getBoundingClientRect(),cx=r.left+o.x*r.width/100,cy=r.top+o.y*r.height/100;drag={pointer:e.pointerId,id:o.id,x:o.x,y:o.y,px:e.clientX,py:e.clientY,mode:e.target.dataset.cdHandle||'move',cx,cy,size:o.size,angle:o.angle,d:Math.max(5,Math.hypot(e.clientX-cx,e.clientY-cy)),a:Math.atan2(e.clientY-cy,e.clientX-cx)};stage.setPointerCapture(e.pointerId);refresh();
  });
  stage.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;const o=state.objects.find(v=>v.id===drag.id),r=stage.getBoundingClientRect();if(!o||!r.width||!r.height)return;if(drag.mode==='move'){o.x=tpCdClamp(drag.x+(e.clientX-drag.px)*100/r.width,0,100,50);o.y=tpCdClamp(drag.y+(e.clientY-drag.py)*100/r.height,0,100,47);}else if(drag.mode==='rotate'){const a=drag.angle+(Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx)-drag.a)*180/Math.PI;o.angle=((a+180)%360+360)%360-180;}else{o.size=tpCdClamp(drag.size*Math.hypot(e.clientX-drag.cx,e.clientY-drag.cy)/drag.d,o.id==='text'?12:20,o.id==='text'?48:180,drag.size);}changed();refresh();});
- const endDrag=e=>{if(drag&&drag.pointer===e.pointerId)drag=null;};
+ const endDrag=e=>{if(drag&&drag.pointer===e.pointerId){drag=null;flushSave();}};
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(ev,endDrag);
  stage.addEventListener('keydown',e=>{const el=e.target.closest('[data-cd-id]');if(!el||busy)return;const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(e.key==='Enter'||e.key===' '){e.preventDefault();select(el.dataset.cdId);return;}const d=deltas[e.key];if(!d)return;e.preventDefault();selected=el.dataset.cdId;adjust(o=>{o.x=tpCdClamp(o.x+d[0],0,100,50);o.y=tpCdClamp(o.y+d[1],0,100,47);});});
  for(const id of ['tpCdDate','tpCdTime'])q(id).oninput=()=>{if(busy)return;state.date=q('tpCdDate').value+'T'+q('tpCdTime').value;changed();dateView();};
@@ -4151,28 +4163,19 @@ function tpCdMount(){
    state.assets.push({id,name:file.name.slice(0,180),blob:file});state.objects.push({id,x:20+(i%3)*30,y:i%2?74:23,size:76,angle:0,z:Math.max(0,...state.objects.filter(o=>o.id!=='text').map(o=>o.z))+1,mirror:false});bytes+=file.size;added++;selected=id;
   }
   if(!added)history.pop();else{changed();draw();edit(true);}
-  status((added?'已加入 '+added+' 張圖片，可拖動排版。尚未儲存。':'未加入圖片。')+(skipped?' '+skipped+' 張不符格式或容量限制。':''));
+  status((added?'已加入 '+added+' 張圖片，可拖動排版。正在自動儲存。':'未加入圖片。')+(skipped?' '+skipped+' 張不符格式或容量限制。':''));
  };
  q('tpCdTest').onclick=test;q('tpCdPlay').onclick=play;
- q('tpCdSave').onclick=async()=>{
-  if(busy||!loaded)return;
-  if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){status('請輸入有效的自訂倒數時間。');return;}
-  if(!state.message.trim()){status('請輸入倒數完成文字。');return;}
-  edit(false);busy=true;fields.disabled=true;status('正在儲存倒數設定…');
-  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);tpHomeCdSet(snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁設定已更新');q('tpCdStatus').textContent='已載入儲存的倒數設定。';toast('倒數設定已儲存');}}
-  catch(e){if(alive())status('儲存失敗，原有已儲存設定未被替換：'+(e.message||'儲存空間不足'));}
-  finally{busy=false;if(alive()){fields.disabled=false;sync();}}
- };
  async function load(){
   if(loaded||loading||disposed)return;loading=true;q('tpCdStatus').textContent='正在讀取本機倒數設定…';
-  try{const raw=await tpCdStore(false);if(!alive())return;state=tpCdNormalize(raw);loaded=true;fields.disabled=false;fieldsView();draw();q('tpCdStatus').textContent=raw?'已載入儲存的倒數設定。':'尚未儲存倒數設定。';}
+  try{await (tpCdWriteQueue||Promise.resolve());const raw=await tpCdStore(false);if(!alive())return;state=tpCdNormalize(raw);loaded=true;fields.disabled=false;fieldsView();draw();q('tpCdStatus').textContent=raw?'已載入儲存的倒數設定。':'尚未設定，變更後會自動儲存。';}
   catch(e){if(alive())q('tpCdStatus').textContent='無法讀取本機設定，請關閉設定再試：'+(e.message||'儲存空間不可用');}
   finally{loading=false;}
  }
  const onToggle=()=>{if(accordion===root||accordion.open){void load();if(loaded)dateView();}else{stopPreview();drag=null;}};
  accordion.addEventListener('toggle',onToggle);
  if(accordion===root||accordion.open)void load();
- tpCdDispose=()=>{disposed=true;stopPreview();accordion.removeEventListener('toggle',onToggle);for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();history=[];};
+ tpCdDispose=()=>{flushSave();document.removeEventListener('visibilitychange',flushOnHide);window.removeEventListener('pagehide',flushSave);disposed=true;stopPreview();accordion.removeEventListener('toggle',onToggle);for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();history=[];};
 }
 
 function countdownSettingsModal(){return `<h2>旅行倒數設定</h2><div class="tp-settings-ios tp-cd-standalone">${tpCountdownSettingsPanel()}</div>`;}
