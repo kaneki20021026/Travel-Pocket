@@ -2518,7 +2518,7 @@ html[data-material="outline"][data-cheap-theme="black"] #screen #specialInfoLink
 #overlay #tpCountdownEditor .tp-cd-switch::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s ease}
 #overlay #tpCountdownEditor .tp-cd-switch[aria-checked=true]::before{transform:translateX(17px)}
 #overlay #tpCountdownEditor #tpCdColor{width:40px!important;min-width:40px!important;height:32px!important;min-height:32px!important;max-height:32px!important;padding:3px!important}
-#overlay #tpCountdownEditor .tp-cd-upload{width:100%;border:1px dashed var(--cheap-field-border);background:var(--cheap-inner);color:var(--cheap-ink);border-radius:11px;padding:16px 8px;text-align:center}
+#overlay #tpCountdownEditor .tp-cd-upload{width:100%;border:1px dashed var(--cheap-field-border)!important;background:var(--cheap-inner);color:var(--cheap-ink);border-radius:11px;padding:16px 8px;text-align:center}
 #overlay #tpCountdownEditor .tp-cd-upload .icon{width:27px;height:27px;margin:0 auto 6px}
 #overlay #tpCountdownEditor .tp-cd-upload b,#overlay #tpCountdownEditor .tp-cd-upload small{display:block}
 #overlay #tpCountdownEditor .tp-cd-upload small{font-size:10px;color:var(--cheap-muted);margin-top:5px}
@@ -2559,7 +2559,7 @@ html[data-material="outline"][data-cheap-theme="black"] #screen #specialInfoLink
 #overlay #tpCountdownEditor .tp-cd-digit.tp-cd-flip{animation:tpCdFlip .35s ease-out}
 #overlay #tpCountdownEditor .tp-cd-digits small{font-size:2.8cqw}
 @keyframes tpCdFlip{from{transform:perspective(200px) rotateX(-65deg)}to{transform:none}}
-#overlay #tpCountdownEditor .tp-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:100;overflow:hidden}
+#overlay #tpCountdownEditor .tp-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:30000;overflow:hidden}
 #overlay #tpCountdownEditor .tp-cd-confetti i{position:absolute;top:81%;width:6px;height:4px;opacity:0;animation:tpCdConfetti 4.4s var(--delay) cubic-bezier(.15,.55,.45,1) both}
 @keyframes tpCdConfetti{0%{opacity:1;transform:translate(0,0) rotate(0)}28%{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(220deg)}85%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) * 1.7),70px) rotate(650deg)}}
 html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-stage,.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick,.tp-cd-switch){border-color:transparent!important;outline:var(--material-outline)!important;outline-offset:var(--material-offset)!important;box-shadow:none!important}
@@ -4045,7 +4045,7 @@ function tpCdMount(){
   if(state.source==='custom'&&(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(state.date)||!Number.isFinite(tpCdTarget(state).time))){status('請輸入有效的自訂倒數時間。');return;}
   if(!state.message.trim()){status('請輸入倒數完成文字。');return;}
   busy=true;fields.disabled=true;status('正在儲存倒數設定…');
-  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁尚未啟用');toast('倒數設定已儲存');}}
+  try{const snapshot=tpCdNormalize(state);await tpCdStore(true,snapshot);if(alive()){dirty=false;status('已儲存到此裝置 · 首頁尚未啟用');q('tpCdStatus').textContent='已載入儲存的倒數設定。';toast('倒數設定已儲存');}}
   catch(e){if(alive())status('儲存失敗，原有已儲存設定未被替換：'+(e.message||'儲存空間不足'));}
   finally{busy=false;if(alive()){fields.disabled=false;sync();}}
  };
