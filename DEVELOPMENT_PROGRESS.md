@@ -771,3 +771,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 27.2 倒數預設開啟（2026-12-03）
 提交 `ded42595f8d85ebf22741a2c95da90d87517cf80`。預設 enabled=true，正規化時缺少 enabled 視為開啟，保留已儲存的 false。原自動儲存、10 秒隱藏及素材資料不變。JS 語法及四項預設值測試通過，未實機驗證。
+
+### 27.3 倒數主題與首頁重繪修正（2026-12-03）
+提交 `d4f42447622e1d0eaac6c347d6b1cf2deb5eaecd`。首頁倒數標題沿用 heading 與 icon，設定預覽加入同款時鐘。tpThemeApply 根據六款主題 preset 計算稍淺的時鐘背景及對比文字色，首頁與測試共用 CSS 變數。tpMapMorph 保留倒數專屬 DOM，tick 在卡片遺失時重建，避免天氣等非同步重繪清除卡片後狀態仍為 countdown。IndexedDB 讀取失敗時暫用預設設定並記錄 console 警告，不覆寫資料。原自動儲存、開關偏好及完成後十秒隱藏不變。JS 語法與 mock morph 保留測試通過，未實機測試。
