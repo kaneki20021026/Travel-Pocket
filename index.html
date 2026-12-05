@@ -4753,14 +4753,15 @@ async function queryNearby(){
 }
 function exportJSON(){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='travel-pocket-itinerary.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}function filePicker(accept,capture,cb){const inp=document.createElement('input');inp.type='file';inp.accept=accept;if(capture)inp.setAttribute('capture','environment');inp.style.display='none';document.body.append(inp);inp.addEventListener('change',()=>{const f=inp.files?.[0];if(f)cb(f);inp.remove();},{once:true});inp.click();setTimeout(()=>{if(!inp.files?.length)inp.remove();},120000);}async function prepareImage(file){
  if(!file||!file.size)return file;
- // Preserve animated or already efficient formats; never resize receipt images.
+ // Preserve unsupported or animated formats; resize supported receipt images proportionally.
  if(!/^image\/(jpeg|png|heic|heif)$/i.test(file.type))return file;
  let bmp,canvas;
  try{
   bmp=await createImageBitmap(file);
-  canvas=document.createElement('canvas');canvas.width=bmp.width;canvas.height=bmp.height;
-  const ctx=canvas.getContext('2d');if(!ctx)return file;ctx.drawImage(bmp,0,0);
-  const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.90));
+  const scale=Math.min(1,2400/Math.max(bmp.width,bmp.height));
+  canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bmp.width*scale));canvas.height=Math.max(1,Math.round(bmp.height*scale));
+  const ctx=canvas.getContext('2d');if(!ctx)return file;ctx.imageSmoothingQuality='high';ctx.drawImage(bmp,0,0,canvas.width,canvas.height);
+  const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.85));
   return compressed&&compressed.type==='image/webp'&&compressed.size>0&&compressed.size<file.size?compressed:file;
  }catch{return file;}finally{if(bmp)bmp.close();if(canvas){canvas.width=0;canvas.height=0;}}
 }
