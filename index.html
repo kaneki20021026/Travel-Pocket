@@ -849,11 +849,13 @@ html.tp-home-screen .app{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!i
 #screen #receiptList .tp-receipt-meta small{margin:0;font-size:10px;line-height:1.35;white-space:nowrap}
 #screen #receiptList .tp-receipt-meta-dot{font-size:10px;color:var(--cheap-muted)}
 #screen #receiptList .tp-receipt-note{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#screen #tpReceiptSummary{padding:6px 12px;margin-bottom:10px}
+#screen #tpReceiptSummary{padding:10px 12px;margin-bottom:10px}
+#tpReceiptSummary>.row{position:relative;padding-right:27px;min-height:48px}
+#tpReceiptSummary .rs-summary-money>.rs-toggle{position:absolute;right:0;top:0}
 #tpReceiptSummary .rs-right{text-align:right;flex-shrink:0}
-#tpReceiptSummary .rs-total{font-size:24px;font-weight:800;line-height:1;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+#tpReceiptSummary .rs-total{font-size:24px;font-weight:800;line-height:1.12;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
 #tpReceiptSummary .rs-summary-money{display:flex;flex-direction:column;align-items:flex-end;gap:0}
-#tpReceiptSummary #tpRsHkd{line-height:1.15;margin:0}
+#tpReceiptSummary #tpRsHkd{line-height:1.2;margin:2px 0 0}
 #tpReceiptSummary .rs-muted,#tpReceiptSummary .rs-foot{font-size:10px;color:var(--cheap-muted)}
 #tpReceiptSummary .rs-toggle{flex:0 0 auto;margin-left:auto;box-shadow:none;min-height:0}
 #tpRsDetails[hidden]{display:none!important}
