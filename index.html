@@ -2818,6 +2818,21 @@ html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{
 }
 .tp-pixel-frame-svg{display:none}
 html[data-material="outline"] .tp-pixel-frame>.tp-pixel-frame-svg{display:block;position:absolute;pointer-events:none;z-index:-1;overflow:visible}
+/* Other cards retain their clipping; draw the frame as an SVG background inside the border box. */
+@layer cheap-material{
+ html[data-material="outline"] #screen .tp-other-root .tp-other-card,
+ html[data-material="outline"] #screen .tp-other-root .tp-other-link-row{
+  border:var(--material-width,1px) solid var(--material-line,#000)!important;
+  outline:none!important;box-shadow:none!important;background:#fff!important;background-clip:padding-box!important;
+ }
+ html[data-material="outline"] #screen .tp-other-root .tp-other-link-row+.tp-other-link-row{border-top-color:var(--material-line,#000)!important}
+ html[data-material="outline"] #overlay .tp26m-root .tp26m-dot{
+  width:13px!important;height:13px!important;box-sizing:border-box!important;border:0!important;box-shadow:none!important;background:transparent!important;
+ }
+ html[data-material="outline"] #overlay .tp26m-root .tp26m-rail:before{width:1px;background:var(--material-line,#000)!important}
+}
+.tp26m-dot-svg{display:none}
+html[data-material="outline"] #overlay .tp26m-dot-svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -4442,7 +4457,7 @@ function manageTripPanel(){
    ?'<div class="tp26m-group-extra" hidden>'+group.entries.slice(2).map(entryHtml).join('')+'</div>'+tpExpandArrow(hiddenCount)
    :'';
   return '<div class="tp26m-stop tp26m-time-group"><div class="tp26m-time-slot"><div class="tp26m-time">'+escapeHtml(time[0])+(time[1]?'<small>'+escapeHtml(time[1])+'</small>':'')+'</div></div>'+
-   '<div class="tp26m-rail"><span class="tp26m-dot"></span></div><div class="tp26m-place tp26m-group-place">'+visible+extra+'</div></div>';
+   '<div class="tp26m-rail"><span class="tp26m-dot"><svg class="tp26m-dot-svg" viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.75" fill="white" stroke="black" stroke-width="1"/><circle class="tp-outline-node-center" cx="6.5" cy="6.5" r="2.5"/></svg></span></div><div class="tp26m-place tp26m-group-place">'+visible+extra+'</div></div>';
  }).join('');
  return '<div class="tp26m-root"><h2>行程管理</h2><p class="tp26m-description">地點按時間自動排列，編輯時間即可調整先後。</p>'+
  '<div class="tp26m-heading"><h3>日期管理</h3><button type="button" class="tp26m-plus" data-action="addDay" aria-label="新增一天">+</button></div>'+
@@ -5392,7 +5407,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
  watch();
 })();
 </script><script>
-(()=>{const ns='http://www.w3.org/2000/svg',sel='#screen .compact-weather,#screen .home-quick button,#screen .glass:not(.tp-flight-settings-card):not(.tp-home-cd-card),#screen .fxv6-card,#screen .tp-other-card,#screen .receipt-list-item,#screen .saved-link-item';let pending=false;const tracked=new Set();
+(()=>{const ns='http://www.w3.org/2000/svg',sel='#screen .compact-weather,#screen .home-quick button,#screen .glass:not(.tp-flight-settings-card):not(.tp-home-cd-card),#screen .fxv6-card,#screen .receipt-list-item,#screen .saved-link-item';let pending=false;const tracked=new Set();
 function paint(){pending=false;for(const el of tracked)if(!el.isConnected){ro.unobserve(el);tracked.delete(el)}for(const el of document.querySelectorAll(sel)){
  if(document.documentElement.dataset.material!=='outline'){el.classList.remove('tp-pixel-frame');continue}
  let svg=el.querySelector(':scope > .tp-pixel-frame-svg');if(!svg){svg=document.createElementNS(ns,'svg');svg.classList.add('tp-pixel-frame-svg');svg.setAttribute('aria-hidden','true');svg.append(document.createElementNS(ns,'rect'));el.prepend(svg);ro.observe(el);tracked.add(el)}
