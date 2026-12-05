@@ -2777,6 +2777,11 @@ html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time
 html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::after{
  background-image:radial-gradient(circle at center,rgba(var(--theme-accentFill-rgb,37,137,206),1) 0 2.5px,transparent 2.5px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Ccircle cx='6.5' cy='6.5' r='5.75' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E")!important;
 }
+.tp-outline-node{display:none}
+html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::after{display:none!important}
+html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell>.tp-outline-node{display:block;position:absolute;z-index:2;left:calc(100% + var(--tp-gap)/2 + 1px);top:50%;transform:translate(-50%,-50%);width:13px;height:13px;overflow:visible;pointer-events:none}
+html[data-material="outline"] .tp-outline-node-center{fill:rgba(var(--theme-accentFill-rgb,37,137,206),1)}
+html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{fill:white}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
@@ -3038,7 +3043,7 @@ function itineraryTimeline(items,cls='trip-stop',useTripHours=false){
   const collapsed=hiddenCount>0
    ?'<div class="tp-group-extra" hidden>'+group.entries.slice(2).map(({stop})=>stopRow(stop,cls,true)).join('')+'</div>'+tpExpandArrow(hiddenCount)
    :'';
-  return '<div class="trip-timeline-item tp-time-group"><div class="tp-time-cell"><div class="trip-timeline-time">'+timeMarkup+'<svg class="tp-time-svg-frame" aria-hidden="true"><rect/></svg></div></div>'+
+  return '<div class="trip-timeline-item tp-time-group"><div class="tp-time-cell"><div class="trip-timeline-time">'+timeMarkup+'<svg class="tp-time-svg-frame" aria-hidden="true"><rect/></svg></div><svg class="tp-outline-node" viewBox="0 0 13 13" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.75" fill="white" stroke="black" stroke-width="1"/><circle class="tp-outline-node-center" cx="6.5" cy="6.5" r="2.5"/></svg></div>'+
    '<div class="tp-group-stops">'+shown+collapsed+'</div></div>';
  }).join('')+'</div>';
 }
