@@ -2766,6 +2766,17 @@ html[data-material="outline"] .tp-time-svg-frame rect{fill:none;stroke:var(--mat
 
 html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::before,
 html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::after{left:calc(100% + var(--tp-gap)/2 + 1px)!important}
+
+/* Outline timeline node: paint a single SVG with an internal stroke, not an external shadow. */
+html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::after{
+ width:13px!important;height:13px!important;border:0!important;box-shadow:none!important;
+ border-radius:0!important;background-color:transparent!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Ccircle cx='6.5' cy='6.5' r='5.75' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E")!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+}
+html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell::after{
+ background-image:radial-gradient(circle at center,rgba(var(--theme-accentFill-rgb,37,137,206),1) 0 2.5px,transparent 2.5px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Ccircle cx='6.5' cy='6.5' r='5.75' fill='white' stroke='black' stroke-width='1'/%3E%3C/svg%3E")!important;
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
