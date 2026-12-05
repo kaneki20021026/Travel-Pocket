@@ -286,7 +286,8 @@ body::before,body::after{content:none!important;display:none!important}
 .compact-weather .weather-stat{gap:4px}
 /* Align the location name and rain text at the same left edge; icons stay in their own left column */
 .compact-weather .weather-stat:first-child{gap:4px}
-.compact-weather .weather-stat:first-child>.icon{width:19px;min-width:19px;height:15px;flex-shrink:0}
+.compact-weather .weather-stat:first-child>.icon{width:15px;min-width:15px;height:15px;flex-shrink:0}
+@media(max-width:370px){.compact-weather .weather-stat:first-child>.icon{width:13px;min-width:13px;height:13px}}
 .compact-weather .weather-info .muted:has(.weather-stat){padding-left:0;text-align:left;justify-content:flex-start}
 /* Fixed shared width makes the large temperature and the high/low pair use the exact same center axis. */
 .compact-weather .weather-temp-stack{display:flex;flex-direction:column;align-items:center;justify-content:center;align-self:center;gap:3px;flex:0 0 78px;width:78px;min-width:78px;min-height:58px;padding-top:2px;padding-bottom:2px;transform:translateY(-3px)}
