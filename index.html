@@ -886,7 +886,8 @@ html.tp-home-screen .app{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!i
 #overlay .tp-receipt-detail .rd-label{font-size:11px;color:var(--cheap-muted);margin-bottom:4px}
 #overlay .tp-receipt-detail .rd-amount{font-size:25px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 #overlay .tp-receipt-detail .rd-note{border-top:1px solid rgba(var(--theme-edge-rgb,193,217,238),.6);margin-top:11px;padding-top:11px;white-space:pre-wrap;overflow-wrap:anywhere}
-#overlay .tp-receipt-detail .actions{margin-top:12px}
+#overlay .tp-receipt-detail .actions{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+#overlay .tp-receipt-detail .actions>.btn{width:100%;min-width:0;justify-content:center;margin:0}
 #overlay .modal:has(.tp-receipt-detail){width:min(100%,540px);padding:14px}
 #overlay .tp-receipt-detail-modal{position:relative}
 #overlay .tp-receipt-detail-modal .rd-close{position:absolute;top:14px;right:14px;z-index:2}
