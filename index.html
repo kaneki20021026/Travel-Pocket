@@ -317,7 +317,7 @@ body::before,body::after{content:none!important;display:none!important}
 .receipt-upload-card .receipt-upload-actions .btn .icon{width:22px!important;height:22px!important}
 .receipt-upload-card .notice{margin-top:9px!important;font-size:11px;line-height:1.45}
 /* V6.3 — expandable five-day weather forecast */
-.weather-cache-status{font-size:10px;text-align:right;color:var(--cheap-muted);margin-top:5px}
+.weather-cache-status{font-size:8px;text-align:left;color:var(--cheap-muted);opacity:.65;margin-top:4px;line-height:1.3}
 .compact-weather .weather-forecast{border-top:1px solid rgba(255,255,255,0.659);margin-top:9px;padding-top:9px;padding-bottom:8px;text-align:left}
 .weather-forecast-title{font-size:var(--cheap-text-small);font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .weather-forecast-title>span{font-size:10px;font-weight:500;color:rgba(var(--theme-muted-rgb,102,134,164),1);width:72px;flex:0 0 72px;display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:3px;align-items:center;text-align:center}.weather-forecast-title span i{font-style:normal;color:rgba(var(--theme-muted-rgb,139,168,189),1)}
@@ -3394,7 +3394,7 @@ function homePage(){
  return `<div id="tpHomeCountdown" hidden></div><button class="glass weather compact-weather" data-action="weather">
   <div class="weather-main"><div class="weather-art">${icon(weatherIcon(weather))}</div>
    <div class="weather-temp-stack"><div class="temp">${weather?Math.round(weather.current.temperature_2m)+'°':'--°'}</div><div class="weather-temp-range"><span class="weather-temp-high">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_max?.[0]))?Math.round(Number(weather.daily.temperature_2m_max[0]))+'°':'--°'}</span><span class="weather-temp-low">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_min?.[0]))?Math.round(Number(weather.daily.temperature_2m_min[0]))+'°':'--°'}</span></div></div>
-   <div class="weather-info"><div class="weather-title">${icon('pin')} <span class="weather-location-label">${escapeHtml((weather?tpWeatherName:placeName)||(loc?'正在取得地名…':'尚未定位'))}</span></div>
+   <div class="weather-info"><div class="weather-title">${icon('pin')} <span class="weather-location-label">${escapeHtml((weather?(tpNamedPlace(tpWeatherPoint)||(tpIsNamedPlace(tpWeatherName)?tpWeatherName:'未能取得地點名稱')):placeName)||(loc?'正在取得地名…':'尚未定位'))}</span></div>
    <div class="muted">${weather?'<span class="weather-stat">'+icon('rain')+' 降雨 '+(weather.rainChance??'--')+'%</span><span class="weather-stat">'+icon('wind')+' 風速 '+weather.current.wind_speed_10m+' km/h</span>':weatherError||(locationBusy?'正在定位…':loc?'正在取得天氣…':'點擊啟用定位')}</div></div>
   </div>${tpWeatherStatus()}${weatherDetails?'<div class="weather-forecast">'+(weather?weatherForecastHtml():'正在取得天氣預報…')+'</div>':''}
  </button>
@@ -4554,6 +4554,8 @@ async function loadReceipts(){
 async function updateReceipt(i,shop,note){const r=receiptCache[i];if(!r)throw Error('找不到收據');if(cloudMode()){const res=await fetch('/api/receipts/'+encodeURIComponent(r.id),{method:'PATCH',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({shop,note})});if(!res.ok)throw Error('雲端暫不支援編輯（HTTP '+res.status+'）');}else await localReceipt('put',{...r,shop,note});r.shop=shop;r.note=note;}
 async function viewReceipt(i){const r=receiptCache[i];if(!r)return;let src;if(cloudMode())src='/api/receipts/'+encodeURIComponent(r.id)+'/image';else src=URL.createObjectURL(r.blob);openModal(`<h2>${escapeHtml(r.shop||'未命名收據')}</h2><p class="muted tp-date-meta">${escapeHtml(new Date(r.date).toLocaleString('zh-HK'))}</p><button type="button" class="tp-receipt-photo-trigger" data-action="receiptFullscreen:${i}" aria-label="全螢幕查看收據照片"><img class="preview" src="${escapeHtml(src)}" alt="收據照片"></button><p class="muted">${escapeHtml(r.note||'')}</p><div class="actions">${button(icon('settings')+' 編輯','editReceipt:'+i)}${button(icon('trash')+' 刪除','deleteReceipt:'+i,'danger')}</div>`);if(!cloudMode())$('overlay').querySelector('img').onload=()=>URL.revokeObjectURL(src);}async function deleteReceipt(i){const r=receiptCache[i];if(!r||!confirm('確定刪除此收據？'))return;try{if(cloudMode()){const res=await fetch('/api/receipts/'+encodeURIComponent(r.id),{method:'DELETE'});if(!res.ok)throw Error('刪除失敗');}else await localReceipt('delete',r.id);closeModal();loadReceipts();}catch(e){toast(e.message);}}
 function haversine(a,b,c,d){const R=6371000,toRad=x=>x*Math.PI/180,dl=toRad(c-a),dn=toRad(d-b);const x=Math.sin(dl/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(dn/2)**2;return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}function distText(n){return Math.round(n).toLocaleString('en-US')+' m';}let locationBusy=false,weatherBusy=false;
+function tpNamedPlace(point){try{const c=JSON.parse(localStorage.getItem('tp-weather-place-v1')||'null');if(c&&point&&Math.abs(c.lat-point.lat)<.02&&Math.abs(c.lng-point.lng)<.02&&c.name)return c.name;}catch{}return '';}
+function tpIsNamedPlace(name){return !!name&&!/^\s*-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?\s*$/.test(name);}
 async function resolvePlaceName(position){
  const {lat,lng}=position;
  try{
@@ -4563,12 +4565,12 @@ async function resolvePlaceName(position){
   const parts=[j.locality||j.city||j.principalSubdivision,j.principalSubdivision].filter(Boolean);
   const name=[...new Set(parts)].join(' · ')||j.countryName||'';
   if(loc?.lat!==lat||loc?.lng!==lng)return;
-  placeName=name||lat.toFixed(4)+', '+lng.toFixed(4);
+  placeName=name||tpNamedPlace(position)||'未能取得地點名稱';if(name){try{localStorage.setItem('tp-weather-place-v1',JSON.stringify({lat,lng,name}));}catch{}}
  }catch{
   if(loc?.lat!==lat||loc?.lng!==lng)return;
-  placeName=lat.toFixed(4)+', '+lng.toFixed(4);
+  placeName=tpNamedPlace(position)||(tpWeatherPoint&&Math.abs(tpWeatherPoint.lat-lat)<.02&&Math.abs(tpWeatherPoint.lng-lng)<.02&&tpIsNamedPlace(tpWeatherName)?tpWeatherName:'未能取得地點名稱');
  }
- if(tpWeatherPoint&&tpWeatherPoint.lat===lat&&tpWeatherPoint.lng===lng){tpWeatherName=placeName;tpWeatherSave();}tpWeatherPaint();
+ if(tpWeatherPoint&&Math.abs(tpWeatherPoint.lat-lat)<.02&&Math.abs(tpWeatherPoint.lng-lng)<.02&&tpIsNamedPlace(placeName)&&placeName!=='未能取得地點名稱'){tpWeatherName=placeName;tpWeatherSave();}tpWeatherPaint();
 }
 function tpLocationPermissionMessage(message){
  const status=$('tpLocationPermissionStatus');
@@ -4662,7 +4664,7 @@ async function fetchWeather(){
     const chances=j.hourly?.precipitation_probability||[];
     const maxChance=chances.length?Math.max(...chances.slice(0,6).filter(Number.isFinite)):null;
     if(loc&&(loc.lat!==lat||loc.lng!==lng))return;
-    tpWeatherName=loc?(placeName||lat.toFixed(4)+', '+lng.toFixed(4)):tpWeatherName;tpWeatherPoint={lat,lng};tpWeatherAt=Date.now();
+    tpWeatherName=tpNamedPlace(point)||(tpWeatherPoint&&Math.abs(tpWeatherPoint.lat-lat)<.02&&Math.abs(tpWeatherPoint.lng-lng)<.02&&tpIsNamedPlace(tpWeatherName)?tpWeatherName:'未能取得地點名稱');tpWeatherPoint={lat,lng};tpWeatherAt=Date.now();
     weather={current:j.current,daily:j.daily,rain:j.current.precipitation>0||(maxChance!==null&&maxChance>=40),rainChance:maxChance};
     weatherError='';tpWeatherRetry=0;tpWeatherSave();
   }catch(e){tpWeatherRetry=Date.now()+60000;weatherError='天氣暫時無法載入 · '+(e.name==='AbortError'?'連線逾時':e.message);console.warn('Travel Pocket weather:',e);}
