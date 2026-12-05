@@ -2636,6 +2636,11 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
 .tp-home-cd-digits b:after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #ffffff55}
 .tp-home-cd-digits small{display:block;margin-top:4px;font-size:11px}
 .tp-home-cd-digits .tp-cd-flip{animation:tpCdFlip .35s ease-out}
+/* Isolate live digit painting without clipping celebration overlays. */
+.tp-home-cd-digits{contain:layout paint}
+.tp-home-cd-digits b{will-change:transform;backface-visibility:hidden}
+.compact-weather .weather-title{contain:layout;min-width:0}
+.compact-weather .weather-title>.icon{display:block}
 #tpHomeCountdown:has(.tp-home-cd-party){overflow:visible;z-index:650;pointer-events:none}
 #tpHomeCountdown:has(.tp-home-cd-party) .tp-home-cd-objects{z-index:2}
 #tpHomeCountdown:has(.tp-home-cd-party) .tp-home-cd-card{z-index:0}
@@ -4052,7 +4057,7 @@ function tpHomeCdTick(){
    if(s.confetti&&tpHomeCdCelebrated!==target.time&&!matchMedia('(prefers-reduced-motion: reduce)').matches){tpHomeCdCelebrated=target.time;const conf=document.createElement('div');conf.className='tp-home-cd-confetti';for(let i=0;i<96;i++){const el=document.createElement('i'),side=i%2?-1:1;el.style.left=side===1?'0':'98%';el.style.background=['#ff729b','#ffd34d','#5fcf8c','#4b9dff','#af88ff','#ff975a'][i%6];el.style.setProperty('--dx',side*(25+Math.random()*125)+'px');el.style.setProperty('--dy',-(45+Math.random()*145)+'px');el.style.setProperty('--delay',Math.random()*.45+'s');conf.append(el);}root.append(conf);}
   }
  }
- if(mode==='countdown'){const sec=Math.max(0,Math.ceil((target.time-now)/1000)),values=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];root.querySelectorAll('.tp-home-cd-digits b').forEach((b,i)=>{const v=String(values[i]).padStart(2,'0');if(b.textContent!==v){const animate=!!b.textContent;b.textContent=v;if(animate){b.classList.remove('tp-cd-flip');void b.offsetWidth;b.classList.add('tp-cd-flip');}}});}
+ if(mode==='countdown'){const sec=Math.max(0,Math.ceil((target.time-now)/1000)),values=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];root.querySelectorAll('.tp-home-cd-digits b').forEach((b,i)=>{const v=String(values[i]).padStart(2,'0');if(b.textContent!==v){const animate=!!b.textContent;b.textContent=v;if(animate){if(typeof b.animate==='function'){b.getAnimations().forEach(a=>a.cancel());b.animate([{transform:'perspective(300px) rotateX(-65deg)',opacity:.55},{transform:'perspective(300px) rotateX(0deg)',opacity:1}],{duration:350,easing:'ease-out'});}}}});}
 }
 
 function tpCdClockIcon(){return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg>';}
