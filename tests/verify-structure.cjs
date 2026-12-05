@@ -15,7 +15,9 @@ let restored = html;
 const urls = [];
 for (const [index, file] of paths.entries()) {
   const content = fs.readFileSync(path.join(root, file), 'utf8');
-  assert.equal(content, blocks[index][2], `${file}: exact original bytes`);
+  // The subsequent map-retention fix changes only tpMapMorph; covered separately.
+  const comparable = file === 'assets/js/app.js' ? content.replace(/function tpMapMorph\([\s\S]*?(?=function tpMapEnsurePanels)/, () => blocks[index][2].match(/function tpMapMorph\([\s\S]*?(?=function tpMapEnsurePanels)/)[0]) : content;
+  assert.equal(comparable, blocks[index][2], `${file}: original bytes outside approved map fix`);
   const hash = createHash('sha256').update(content).digest('hex').slice(0, 12);
   const url = `./${file}?v=${hash}`;
   const tag = index === 0 ? `<link rel="stylesheet" href="${url}">` : `<script src="${url}"></script>`;
@@ -31,5 +33,5 @@ new vm.Script(sw, {filename:'sw.js'});
 const manifest = vm.runInNewContext(sw.slice(0, sw.indexOf('const CACHE')) + ';SHELL_ASSETS');
 assert.deepEqual(Array.from(manifest), urls, 'worker manifest matches HTML and file hashes');
 assert(!/localStorage|indexedDB|caches\.delete/.test(sw.replace(/\/\/[^\n]*/g,'')), 'worker never clears user data or previous shells');
-console.log('PASS: byte-exact CSS / 3 scripts / reconstructed HTML; syntax; cache versions and manifest; no storage deletion.');
+console.log('PASS: byte-exact extraction outside approved tpMapMorph fix / reconstructed HTML; syntax; cache versions and manifest; no storage deletion.');
 module.exports = {root, baseline, original, urls};

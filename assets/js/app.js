@@ -107,12 +107,16 @@ function tpMapMorph(oldNode,newNode){
  }
  for(const a of [...oldNode.attributes])if(!newNode.hasAttribute(a.name))oldNode.removeAttribute(a.name);
  for(const a of [...newNode.attributes])if(oldNode.getAttribute(a.name)!==a.value)oldNode.setAttribute(a.name,a.value);
- const next=[...newNode.childNodes];
+ // Outline decorations are owned by the frame observer, not the page template.
+ // Exclude them from positional reconciliation so map ancestors stay mounted.
+ const owned=node=>node.nodeType===1&&node.classList.contains('tp-pixel-frame-svg');
+ const current=[...oldNode.childNodes].filter(node=>!owned(node));
+ const next=[...newNode.childNodes].filter(node=>!owned(node));
  for(let i=0;i<next.length;i++){
-  if(i>=oldNode.childNodes.length)oldNode.appendChild(next[i].cloneNode(true));
-  else tpMapMorph(oldNode.childNodes[i],next[i]);
+  if(i>=current.length)oldNode.appendChild(next[i].cloneNode(true));
+  else tpMapMorph(current[i],next[i]);
  }
- while(oldNode.childNodes.length>next.length)oldNode.lastChild.remove();
+ for(let i=next.length;i<current.length;i++)current[i].remove();
 }
 function tpMapEnsurePanels(){
  const screen=$('screen');if(screen.dataset.tpPanelsReady)return;

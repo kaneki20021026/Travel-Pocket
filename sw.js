@@ -2,7 +2,7 @@
 const SHELL_ASSETS = [
   './assets/css/app.css?v=45c018e5a2d4',
   './assets/js/home-screen.js?v=d3a264e9b0aa',
-  './assets/js/app.js?v=fc30d76f5fd9',
+  './assets/js/app.js?v=7715f7c792e7',
   './assets/js/outline-frames.js?v=2d81192c5c7d'
 ];
 const CACHE = 'cheapcom-shell:' + self.registration.scope + ':split-v1:' + SHELL_ASSETS.join('|');

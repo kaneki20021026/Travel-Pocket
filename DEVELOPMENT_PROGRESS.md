@@ -1,6 +1,6 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 31 節（2026-12-06 HTML／CSS／JavaScript 拆分）。歷史功能狀態以最新節及 main 為準。
+> 最新交接請見文末第 32 節（2026-12-06 HTML／CSS／JavaScript 拆分）。歷史功能狀態以最新節及 main 為準。
 
 > 更新日期：2026-12-06
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
@@ -1020,3 +1020,10 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - GitHub 保留 `backup/before-file-split-969cbb5` 分支，指向修改前完整版本。
 - 使用 `git revert <本次重構提交>` 建立還原提交並部署，包括 index.html 和 sw.js；不要 force reset 共用分支，也不要清除網站資料。
 - 在線取得舊版 worker 後重開再測離線。程式還原不撤銷使用者後來新增的旅行資料；JSON 本來不包含收據／倒數素材等全部 IndexedDB 資料，不能當作全站完整圖片備份。
+
+
+## 32. 2026-12-06 修正切頁重建地圖
+
+使用者回報每次切換首頁／附近重新載入。專項測試重現：玻璃模式保留 iframe，線框模式切到附近即失去原 iframe。線框觀察器插入 `.tp-pixel-frame-svg`，原 tpMapMorph 按 childNodes 位置比對，因額外子元素錯位而替換地圖祖先節點。此次只在子節點對照中排除觀察器擁有的裝飾 SVG，保留其 DOM 與實際地圖，不移除線框設計。
+
+修正前專項測試失敗，修正後玻璃／線框兩模式的首頁、附近、行程、其他、收據切換均保留兩個預載 iframe 及 contentWindow。新增 tests/map-retention.cjs。原 CSS、API、資料、定位門檻及預載方式不改；同步資源版本與 worker manifest。原重構原文檢查改為排除此項明確核准的 tpMapMorph 修正，其餘仍比對原碼。此前 330 組靜態視覺測試沒有涵蓋線框模式 iframe 生命週期，不能當作此問題已驗證的證據。實際 Google 地圖內部行為及 iPhone 實機待確認。
