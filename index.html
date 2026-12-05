@@ -2225,7 +2225,7 @@ html[data-material="outline"]{
  --cheap-glass:#fff;--cheap-inner:#fff;--cheap-edge:transparent;
  --cheap-shadow:none;--cheap-inner-shadow:none;
  --material-outline:none;--material-offset:0px;
- --material-face:#fff;--material-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000);--material-filter:none;--material-border:transparent;
+ --material-face:#fff;--material-shadow:none;--material-filter:none;--material-border:transparent;
  --material-divider-width:min(1px,var(--material-width,1px));
  --cheap-field-border:var(--material-line,#000);--cheap-input-border:var(--material-line,#000);
 }
@@ -2252,7 +2252,8 @@ html[data-material="outline"]{
   box-shadow:var(--material-shadow,revert-layer)!important;
   -webkit-backdrop-filter:var(--material-filter,revert-layer)!important;
   backdrop-filter:var(--material-filter,revert-layer)!important;
-  border-color:var(--material-border,revert-layer)!important;
+  border:var(--material-width,1px) solid var(--material-line,#000)!important;
+  box-sizing:border-box;background-clip:padding-box!important;
  }
  /* Complete outline coverage: inset paint preserves the existing field/card geometry.
     Keep selected and destructive action fills, native sliders and unframed icons. */
@@ -2275,7 +2276,8 @@ html[data-material="outline"]{
   outline:var(--material-outline,revert-layer)!important;
   outline-offset:var(--material-offset,revert-layer)!important;
   box-shadow:var(--material-shadow,revert-layer)!important;
-   border-color:transparent!important;
+   border:var(--material-width,1px) solid var(--material-line,#000)!important;
+  box-sizing:border-box;background-clip:padding-box!important;
  }
  /* Suppress obsolete glass shadows on field frames. */
  html[data-material="outline"] :where(
@@ -2786,8 +2788,8 @@ html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{
 /* Single inset frame; keep grouped itinerary separators inside the frame. */
 @layer cheap-material{
  html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-group-stops{
-  outline:none!important;box-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000)!important;
-  border-color:transparent!important;overflow:hidden!important;
+  outline:none!important;box-shadow:none!important;
+  border:var(--material-width,1px) solid var(--material-line,#000)!important;background-clip:padding-box!important;overflow:hidden!important;
  }
  html[data-material="outline"] #screen .trip-timeline .tp-group-stops :is(.trip-stop,.today-stop){
   box-shadow:none!important;
@@ -2801,8 +2803,12 @@ html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{
   background-position:center top!important;background-repeat:no-repeat!important;
  }
  html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-stage,.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick,.tp-cd-switch,.tp-cd-section,.tp-cd-picker){
-  outline:none!important;box-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000)!important;
+  outline:none!important;box-shadow:none!important;border:var(--material-width,1px) solid var(--material-line,#000)!important;background-clip:padding-box!important;box-sizing:border-box;
  }
+}
+@layer cheap-material{
+ html[data-material="outline"] #screen .trip-timeline .trip-timeline-time{border-color:transparent!important;background-clip:padding-box!important}
+ html[data-material="outline"] #screen .trip-timeline .tp-group-stops :is(.trip-stop,.today-stop){border-left:0!important;border-right:0!important;border-bottom:0!important}
 }
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
