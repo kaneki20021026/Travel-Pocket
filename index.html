@@ -5166,7 +5166,7 @@ function tpThemeUpdatePreview(){
 
 tpThemeApply();
 {const revision=tpHomeCdRevision||0;tpCdStore(false).then(raw=>{if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdNormalize(raw));}).catch(e=>{console.warn('Countdown settings load failed',e);if((tpHomeCdRevision||0)===revision)tpHomeCdSet(tpCdDefault());});}
-setInterval(()=>{if(!document.hidden)tpHomeCdTick();},250);
+setInterval(()=>{if(!document.hidden)tpHomeCdTick();},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpHomeCdTick();});
 window.addEventListener('pageshow',tpHomeCdTick);
 window.addEventListener('pageshow',tpFlightAutoTick);
