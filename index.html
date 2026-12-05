@@ -2810,12 +2810,11 @@ html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{
  html[data-material="outline"] #screen .trip-timeline .trip-timeline-time{border-color:transparent!important;background-clip:padding-box!important}
  html[data-material="outline"] #screen .trip-timeline .tp-group-stops :is(.trip-stop,.today-stop){border-left:0!important;border-right:0!important;border-bottom:0!important}
 }
-/* Shared SVG geometry frames, preserving layout and interactive controls. */
+/* SVG geometry frame pilot: home weather and shortcuts only (no pixel snapping). */
 @layer cheap-material{
- html[data-material="outline"] .tp-pixel-frame.tp-pixel-frame{
-  border-color:transparent!important;outline:none!important;box-shadow:none!important;background:transparent!important;isolation:isolate;
+ html[data-material="outline"] #screen :is(.compact-weather,.home-quick button).tp-pixel-frame{
+  position:relative;border-color:transparent!important;outline:none!important;box-shadow:none!important;background:transparent!important;isolation:isolate;
  }
- html[data-material="outline"] .tp-pixel-frame:focus-visible{outline:2px solid var(--cheap-ink,#000)!important;outline-offset:2px!important}
 }
 .tp-pixel-frame-svg{display:none}
 html[data-material="outline"] .tp-pixel-frame>.tp-pixel-frame-svg{display:block;position:absolute;pointer-events:none;z-index:-1;overflow:visible}
@@ -5393,14 +5392,16 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
  watch();
 })();
 </script><script>
-(()=>{const ns='http://www.w3.org/2000/svg',sel='body *',excluded='svg,svg *,input,select,textarea,img,video,canvas,iframe,hr,.trip-timeline-time,.tp-group-stops .trip-stop,.tp-group-stops .today-stop,.tp-expand-arrow,.tp-outline-node,.tp-pixel-frame-svg';let pending=false;const frames=new Set(),saved=new WeakMap();
-function eligible(el,c){if(el.matches(excluded)||!el.matches('div,section,article,aside,main,nav,header,footer,button,a,span,label,summary,li,fieldset,form'))return false;const t=parseFloat(c.borderTopWidth);return t>0&&['Top','Right','Bottom','Left'].every(k=>c['border'+k+'Style']==='solid'&&Math.abs(parseFloat(c['border'+k+'Width'])-t)<.01&&c['border'+k+'Color']===c.borderTopColor)&&c.borderTopColor!=='rgba(0, 0, 0, 0)'&&parseFloat(c.borderTopLeftRadius)>0&&c.backgroundImage==='none'&&c.backgroundColor!=='rgba(0, 0, 0, 0)'}
-function clear(el){el.classList.remove('tp-pixel-frame');el.querySelector(':scope > .tp-pixel-frame-svg')?.remove();const v=saved.get(el);if(v){el.style.position=v.position;saved.delete(el)}ro.unobserve(el);frames.delete(el)}
-function paint(){pending=false;const outline=document.documentElement.dataset.material==='outline';for(const el of [...frames])if(!el.isConnected||!outline)clear(el);if(!outline)return;
-for(const el of document.querySelectorAll(sel)){if(el.matches(excluded)||el.closest('svg'))continue;let svg=el.querySelector(':scope > .tp-pixel-frame-svg');if(svg)el.classList.remove('tp-pixel-frame');const c=getComputedStyle(el);if(!eligible(el,c)){if(svg)clear(el);continue}const b=el.getBoundingClientRect();if(!b.width||!b.height){if(svg)clear(el);continue}
-const w=b.width,h=b.height,t=parseFloat(c.borderTopWidth),left=parseFloat(c.borderLeftWidth),top=parseFloat(c.borderTopWidth),fill=c.backgroundColor,stroke=c.borderTopColor,radius=parseFloat(c.borderTopLeftRadius);if(!svg){saved.set(el,{position:el.style.position});if(c.position==='static')el.style.position='relative';svg=document.createElementNS(ns,'svg');svg.classList.add('tp-pixel-frame-svg');svg.setAttribute('aria-hidden','true');svg.append(document.createElementNS(ns,'rect'));el.prepend(svg);ro.observe(el);frames.add(el)}
-el.classList.add('tp-pixel-frame');Object.assign(svg.style,{left:-left+'px',top:-top+'px',width:w+'px',height:h+'px'});svg.setAttribute('viewBox','0 0 '+w+' '+h);const rect=svg.firstElementChild;for(const [k,v] of Object.entries({x:t/2,y:t/2,width:Math.max(0,w-t),height:Math.max(0,h-t),rx:Math.max(0,radius-t/2),fill,stroke,'stroke-width':t}))rect.setAttribute(k,v);
-}}
-function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}const ro=new ResizeObserver(schedule);const mo=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.tp-pixel-frame-svg')&&(r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.classList.contains('tp-pixel-frame-svg')))))schedule()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-material','data-cheap-theme','style']});mo.observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',schedule);document.addEventListener('click',schedule);schedule();
+(()=>{const ns='http://www.w3.org/2000/svg',sel='#screen .compact-weather,#screen .home-quick button';let pending=false;
+function paint(){pending=false;for(const el of document.querySelectorAll(sel)){
+ if(document.documentElement.dataset.material!=='outline'){el.classList.remove('tp-pixel-frame');continue}
+ let svg=el.querySelector(':scope > .tp-pixel-frame-svg');if(!svg){svg=document.createElementNS(ns,'svg');svg.classList.add('tp-pixel-frame-svg');svg.setAttribute('aria-hidden','true');svg.append(document.createElementNS(ns,'rect'));el.prepend(svg);ro.observe(el)}
+ el.classList.add('tp-pixel-frame');const b=el.getBoundingClientRect(),c=getComputedStyle(el);if(!b.width||!b.height)continue;
+ const x=0,y=0,w=b.width,h=b.height,t=parseFloat(c.getPropertyValue('--material-width'))||1;
+ Object.assign(svg.style,{left:(x-parseFloat(c.borderLeftWidth))+'px',top:(y-parseFloat(c.borderTopWidth))+'px',width:w+'px',height:h+'px'});
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);const rect=svg.firstElementChild;for(const [k,v] of Object.entries({x:t/2,y:t/2,width:Math.max(0,w-t),height:Math.max(0,h-t),rx:Math.max(0,parseFloat(c.borderTopLeftRadius)-t/2),fill:'white',stroke:c.getPropertyValue('--material-line').trim()||'#000','stroke-width':t}))rect.setAttribute(k,v);
+ }}
+ function schedule(){if(!pending){pending=true;requestAnimationFrame(paint)}}const ro=new ResizeObserver(schedule);const mo=new MutationObserver(records=>{if(records.some(r=>!r.target.closest?.('.tp-pixel-frame-svg')&& (r.type==='attributes'||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&!n.classList.contains('tp-pixel-frame-svg')))))schedule()});mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-material','data-cheap-theme','style']});mo.observe(document.getElementById('screen'),{childList:true,subtree:true});window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true,capture:true});schedule();
 })();
 </script></body></html>
+
