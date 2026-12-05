@@ -2224,8 +2224,8 @@ html[data-glass-tuned] #screen .home-quick button{background:var(--material-quic
 html[data-material="outline"]{
  --cheap-glass:#fff;--cheap-inner:#fff;--cheap-edge:transparent;
  --cheap-shadow:none;--cheap-inner-shadow:none;
- --material-outline:var(--material-width) solid var(--material-line);--material-offset:calc(0px - var(--material-width));
- --material-face:#fff;--material-shadow:none;--material-filter:none;--material-border:transparent;
+ --material-outline:none;--material-offset:0px;
+ --material-face:#fff;--material-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000);--material-filter:none;--material-border:transparent;
  --material-divider-width:min(1px,var(--material-width,1px));
  --cheap-field-border:var(--material-line,#000);--cheap-input-border:var(--material-line,#000);
 }
@@ -2274,7 +2274,8 @@ html[data-material="outline"]{
  ){
   outline:var(--material-outline,revert-layer)!important;
   outline-offset:var(--material-offset,revert-layer)!important;
-  border-color:transparent!important;
+  box-shadow:var(--material-shadow,revert-layer)!important;
+   border-color:transparent!important;
  }
  /* Suppress obsolete glass shadows on field frames. */
  html[data-material="outline"] :where(
@@ -2468,7 +2469,7 @@ html[data-material="outline"][data-cheap-theme="black"] #screen .trip-timeline :
 html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline :is(
  .trip-timeline-time,.trip-stop,.today-stop,.tp-group-stops
 ){
- --material-outline:var(--material-width) solid var(--material-line,#000);
+ --material-outline:none;
  --material-offset:calc(0px - var(--material-width) - 2px);
 }
 html[data-material="outline"]:not([data-cheap-theme="black"]) #screen .trip-timeline .trip-timeline-dot,
@@ -2782,6 +2783,27 @@ html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time
 html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell>.tp-outline-node{display:block;position:absolute;z-index:2;left:calc(100% + var(--tp-gap)/2 + 1px);top:50%;transform:translate(-50%,-50%);width:13px;height:13px;overflow:visible;pointer-events:none}
 html[data-material="outline"] .tp-outline-node-center{fill:rgba(var(--theme-accentFill-rgb,37,137,206),1)}
 html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{fill:white}
+/* Single inset frame; keep grouped itinerary separators inside the frame. */
+@layer cheap-material{
+ html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-group-stops{
+  outline:none!important;box-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000)!important;
+  border-color:transparent!important;overflow:hidden!important;
+ }
+ html[data-material="outline"] #screen .trip-timeline .tp-group-stops :is(.trip-stop,.today-stop){
+  box-shadow:none!important;
+ }
+ html[data-material="outline"] #screen .trip-timeline .tp-group-stops>:is(.trip-stop,.today-stop)+:is(.trip-stop,.today-stop),
+ html[data-material="outline"] #screen .trip-timeline .tp-group-extra>:is(.trip-stop,.today-stop),
+ html[data-material="outline"] #screen .trip-timeline .tp-group-stops>.tp-expand-arrow{
+  border-top-color:transparent!important;
+  background-image:linear-gradient(var(--material-line,#000),var(--material-line,#000))!important;
+  background-size:calc(100% - 2 * max(2px,var(--material-width,1px))) var(--material-divider-width,1px)!important;
+  background-position:center top!important;background-repeat:no-repeat!important;
+ }
+ html[data-material="outline"] #overlay #tpCountdownEditor :is(.tp-cd-stage,.tp-cd-card,.tp-cd-weather,.tp-cd-upload,.tp-cd-asset-pick,.tp-cd-switch,.tp-cd-section,.tp-cd-picker){
+  outline:none!important;box-shadow:inset 0 0 0 var(--material-width,1px) var(--material-line,#000)!important;
+ }
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
