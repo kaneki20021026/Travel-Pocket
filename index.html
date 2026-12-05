@@ -2846,6 +2846,16 @@ html[data-material="outline"] #overlay .tp26m-dot-svg{display:block;width:100%;h
   border-top-width:var(--material-divider-width,1px)!important;
  }
 }
+/* Glass expanded dividers: match receipt summary tint and content inset. */
+html[data-material="glass"] #screen #fxv6 .fxv6-pad{
+ border-top-color:rgba(var(--theme-edge-rgb,193,217,238),.65)!important;
+}
+html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-other-open>.tp-other-fold{
+ border-bottom-color:transparent!important;
+ background-image:linear-gradient(rgba(var(--theme-edge-rgb,193,217,238),.65),rgba(var(--theme-edge-rgb,193,217,238),.65))!important;
+ background-size:calc(100% - 24px) 1px!important;
+ background-position:center bottom!important;background-repeat:no-repeat!important;
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
