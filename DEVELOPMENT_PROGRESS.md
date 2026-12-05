@@ -795,3 +795,31 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 27.10 慶祝素材覆蓋首頁標題
 提交 `38fca8fe8b7f3115582b26cfed4947778c652eeb`。慶祝容器 z-index 650，高於 header 600，pointer-events:none，保持操作可點擊。JS 語法通過，未實機驗證。
+
+---
+
+## 28. 2026-12-05 天氣卡片最終方案及最新交接（以本節及 main 最新程式為準）
+
+### 28.1 已同步的天氣修改
+
+- [a408250](https://github.com/kaneki20021026/Travel-Pocket/commit/a408250de18fa9c791059150713e42980b5aaa3b)：曾試用緊湊方案 C；已由 [6ac8de4](https://github.com/kaneki20021026/Travel-Pocket/commit/6ac8de473e0a7c15667d9c7829c5671653768f32) 還原，C 並非目前正式方案。
+- [6f4cb34](https://github.com/kaneki20021026/Travel-Pocket/commit/6f4cb34ef305b0fa2076cf9c54326390491e4ef7)：預報移除日期，只保留今天／週一至週日。
+- [26b01bb](https://github.com/kaneki20021026/Travel-Pocket/commit/26b01bb7b3f9f313145339e991b8395f340602a5)：移除預報底部資料來源及提示文字，其他功能不變。
+- [dd34969](https://github.com/kaneki20021026/Travel-Pocket/commit/dd34969f339dd27ccdfeb976e645f399f58c8471)：保留原有版型並採用 A 間距；星期欄右移 6px、天氣欄右移 8px，標題左內距 6px 對齊星期欄。欄位寬度 30px / minmax(0,1fr) / 34px / 36px / 39px / 65px，欄間距 4px。
+- [bbdcf5e](https://github.com/kaneki20021026/Travel-Pocket/commit/bbdcf5e8e7a4a7c81c3b5a89779cf918f8b7f95a)：標題、預報列上限及 Open-Meteo forecast_days 均由 5 改為 10。
+- [78b084d](https://github.com/kaneki20021026/Travel-Pocket/commit/78b084d8c35d68835f59adbb0cec4a09a74cfa09)：首頁天氣地點 pin Icon 改為 15×15px，370px 或以下為 13×13px；保留其他既有樣式。
+- 正式 index.html blob：`5d6d62ffad01ad5c4ff29361aeb7d5395228ad4f`，對應以上最後一次程式提交。此次交接逐項核對 main 原始碼及提交紀錄，只補寫本文件，未修改正式程式及任何旅行資料。降雪欄現仍以固定 0% 表示缺少獨立機率資料，不代表真實降雪機率；此次不擅自改變已確認的顯示。
+
+### 28.2 旅行倒數現況（第 27 節優先於第 26 節舊狀態）
+
+- 首頁已正式接入並預設開啟，尊重使用者明確關閉的偏好。去程航班時間或自訂香港時間（UTC+8），不新增航班 API 請求；無有效目標時間則不顯示。
+- 倒數完成時原卡片、標題、Icon、日期與數字佔位尺寸保留；數字區隱藏但不縮減空間，圖片/GIF/文字及彩炮在絕對定位覆蓋層顯示。覆蓋可超出卡片及首頁標題，z-index 650、pointer-events:none；以目標時間加 10 秒隱藏，不因重新整理延長。不要改成替換或放大原卡片。
+- 首頁重繪保留倒數 DOM，缺失時重建；前景及 pageshow 重新計算。翻頁時鐘使用主題 CSS 變數，設定輸入框及 Icon 已有相應修正。設定自動儲存；metadata 在 localStorage，原始圖片/GIF bytes 在 IndexedDB，保留舊版讀取 fallback。圖片仍是本機資料，不會因 GitHub 提交而跨裝置同步。
+- 第 27.1–27.10 節為已提交修正；12 月 4 日 Space 測試清單屬交接與待驗證事項，並非另一套已完成但未推送的程式。不要用早期 HTML 示範覆蓋正式 index.html。
+
+### 28.3 待驗收與接續規則
+
+- 未完成實機驗收：iPhone Safari／主畫面 APP 冷啟動及刷新、GIF 原始動畫與持久化、素材置前／置後、完成前後卡片尺寸及跨卡片覆蓋、十秒隱藏、不同時區及航班資料缺失、六款主題與玻璃／線框樣式、窄屏 10 天預報與 Icon 對齊。
+- 此次僅靜態核對 GitHub 原始碼和提交紀錄；未執行真實瀏覽器測試，未取得最新 Pages 部署成功證據。不得把待驗證項目寫成已通過。
+- 後續先讀 main 最新 index.html、本節及第 27.1–27.10 節；第 25–26 節中的歷史版本狀態不得視為目前正式狀態。保持現有資料鍵、行程、航班、地圖、票券、主題及其他功能不變。離線地圖方案仍未批准實作；/html 預覽不等於正式提交。
+
