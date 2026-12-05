@@ -2755,6 +2755,12 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
  html[data-material="outline"] #screen .tp-receipt-layout-b .tp-receipt-info-icon::before,
  html[data-material="outline"] #screen .tp-receipt-layout-b .tp-receipt-info-icon::after{content:none!important}
 }
+
+/* Outline timeline: reserve 3px more clearance on the time tile's right edge. */
+html[data-material="outline"] #screen .trip-timeline .trip-timeline-item.tp-time-group>.tp-time-cell>.trip-timeline-time{
+ width:calc(100% - 3px)!important;
+ margin-right:3px!important;
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
