@@ -1,16 +1,4 @@
-/* Retirement worker for the reverted 2026-12-01 offline release.
- * No fetch interception. Only remove caches owned by this app's former worker.
- * Keep this URL reachable so previously registered clients can uninstall safely.
- */
-'use strict';
-const PREFIX='cheapcom-shell:'+new URL(self.registration.scope).href+':';
-self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
-self.addEventListener('activate',event=>{
- event.waitUntil((async()=>{
-  try{
-   for(const key of await caches.keys())if(key.startsWith(PREFIX))await caches.delete(key);
-  }finally{
-   await self.registration.unregister();
-  }
- })());
-});
+const CACHE='cheapcom-shell:'+self.registration.scope+':weather-v1';const HOME=new URL('./index.html',self.registration.scope).href;
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.add(new Request(HOME,{cache:'reload'}))).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||e.request.mode!=='navigate'||u.origin!==self.location.origin||!['','index.html'].includes(u.pathname.slice(new URL(self.registration.scope).pathname.length)))return;e.respondWith((async()=>{const c=await caches.open(CACHE);try{const r=await fetch(e.request);if(r.ok)await c.put(HOME,r.clone());return r;}catch{return (await c.match(HOME))||Response.error();}})());});
