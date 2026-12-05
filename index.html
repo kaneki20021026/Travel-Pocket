@@ -280,7 +280,8 @@ body::before,body::after{content:none!important;display:none!important}
 /* Home weather: align rain text with location text, keeping the rain icon in the left icon column */
 
 .compact-weather .weather-title{display:flex;align-items:center;gap:4px}
-.compact-weather .weather-title>.icon{width:19px;height:19px;flex-shrink:0}
+.compact-weather .weather-title>.icon{width:15px;height:15px;flex-shrink:0}
+@media(max-width:370px){.compact-weather .weather-title>.icon{width:13px;height:13px}}
 .compact-weather .weather-location-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .compact-weather .weather-stat{gap:4px}
 /* Align the location name and rain text at the same left edge; icons stay in their own left column */
