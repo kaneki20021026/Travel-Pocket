@@ -2833,6 +2833,19 @@ html[data-material="outline"] .tp-pixel-frame>.tp-pixel-frame-svg{display:block;
 }
 .tp26m-dot-svg{display:none}
 html[data-material="outline"] #overlay .tp26m-dot-svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* Inset expanded Other dividers to match the exchange card's 12px content inset. */
+@layer cheap-material{
+ html[data-material="outline"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-other-open>.tp-other-fold{
+  border-bottom-color:transparent!important;
+  background-image:linear-gradient(var(--material-line,#000),var(--material-line,#000))!important;
+  background-size:calc(100% - 24px) var(--material-divider-width,1px)!important;
+  background-position:center bottom!important;background-repeat:no-repeat!important;
+ }
+ html[data-material="outline"] #screen #tpReceiptSummary #tpRsDetails{
+  border-top-color:var(--material-line,#000)!important;
+  border-top-width:var(--material-divider-width,1px)!important;
+ }
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
