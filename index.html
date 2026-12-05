@@ -317,6 +317,7 @@ body::before,body::after{content:none!important;display:none!important}
 .receipt-upload-card .receipt-upload-actions .btn .icon{width:22px!important;height:22px!important}
 .receipt-upload-card .notice{margin-top:9px!important;font-size:11px;line-height:1.45}
 /* V6.3 — expandable five-day weather forecast */
+.weather-cache-status{font-size:10px;text-align:right;color:var(--cheap-muted);margin-top:5px}
 .compact-weather .weather-forecast{border-top:1px solid rgba(255,255,255,0.659);margin-top:9px;padding-top:9px;padding-bottom:8px;text-align:left}
 .weather-forecast-title{font-size:var(--cheap-text-small);font-weight:800;display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
 .weather-forecast-title>span{font-size:10px;font-weight:500;color:rgba(var(--theme-muted-rgb,102,134,164),1);width:72px;flex:0 0 72px;display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr);gap:3px;align-items:center;text-align:center}.weather-forecast-title span i{font-style:normal;color:rgba(var(--theme-muted-rgb,139,168,189),1)}
@@ -2687,7 +2688,7 @@ try{
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M3 17.25V21h3.75L18.8 8.94l-3.75-3.75L3 17.25zM14.6 5.5 17 3.1a2 2 0 0 1 2.8 0l1.1 1.1a2 2 0 0 1 0 2.8l-2.4 2.4"/></symbol>
 </defs></svg>
 <script>
-'use strict';const $=id=>document.getElementById(id),icon=(id,cl='')=>`<svg class="icon ${cl}" aria-hidden="true"><use href="#i-${id}"/></svg>`,escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const initial={days:[{date:'2027-01-09',name:'東京',stops:[{id:'s1',time:'09:30',name:'東京站',note:'抵達、交通',url:''},{id:'s2',time:'12:30',name:'午餐',note:'',url:''}]},{date:'2027-01-10',name:'淺草',stops:[{id:'s3',time:'10:00',name:'淺草寺',note:'',url:''}]},{date:'2027-01-11',name:'新宿',stops:[{id:'s4',time:'11:00',name:'新宿御苑',note:'',url:''}]}],favs:[{name:'日本氣象廳',url:'https://www.jma.go.jp/bosai/'},{name:'Tabelog',url:'https://tabelog.com/'}]};let data;try{data=JSON.parse(localStorage.getItem('tp-data-v1'))||structuredClone(initial);if(!Array.isArray(data.days)||data.days.length>500)throw Error();if(!Array.isArray(data.favs))data.favs=[];if(!data.days.length)data.days=[{date:new Date().toISOString().slice(0,10),name:'新行程',stops:[]}];for(const d of data.days){if(!Array.isArray(d.stops))d.stops=[];}}catch{data=structuredClone(initial);}function persist(){tpSortStopsByTime();try{localStorage.setItem('tp-data-v1',JSON.stringify(data));}catch{toast('本機儲存失敗，請匯出備份');}}let page='home',day=0,tripDayScroll=0,tripDaySnapTimer=null,tripDayAligning=false,category='train',radius=1000,loc=null,placeName='',nearby=[],weather=null,weatherError='',weatherDetails=false,receiptCache=[],modal=null,editingStop=null,editingLink=null;const categories=[['train','車站','railway=station'],['store','便利店','shop=convenience'],['pill','藥妝店','shop=chemist'],['toilet','洗手間','amenity=toilets']];const receiptDB=(()=>{let promise;return()=>promise||(promise=new Promise((resolve,reject)=>{const req=indexedDB.open('travel-pocket-receipts',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}));})();async function localReceipt(method,record){const db=await receiptDB();return new Promise((res,rej)=>{const tx=db.transaction('photos',method==='getAll'?'readonly':'readwrite');const req=method==='getAll'?tx.objectStore('photos').getAll():tx.objectStore('photos')[method](record);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});}function toast(t,flightClock=false){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.style='position:fixed;z-index:1200;bottom:90px;left:50%;transform:translateX(-50%);padding:11px 17px;border-radius:12px;background:var(--tp-toast-bg,#214e75);color:white;max-width:90%;font-size:12px;text-align:center';document.body.append(e);}e.textContent=t;if(flightClock){const content=document.createElement('span');content.className='tp-flight-toast-content';content.innerHTML=tpFlightIcon('clock');content.append(document.createTextNode(t));e.replaceChildren(content);}clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.remove(),3500);}function maps(lat,lng){return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat+','+lng)}&travelmode=walking`;}function mapSearch(name){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+', Japan');}
+'use strict';const $=id=>document.getElementById(id),icon=(id,cl='')=>`<svg class="icon ${cl}" aria-hidden="true"><use href="#i-${id}"/></svg>`,escapeHtml=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const initial={days:[{date:'2027-01-09',name:'東京',stops:[{id:'s1',time:'09:30',name:'東京站',note:'抵達、交通',url:''},{id:'s2',time:'12:30',name:'午餐',note:'',url:''}]},{date:'2027-01-10',name:'淺草',stops:[{id:'s3',time:'10:00',name:'淺草寺',note:'',url:''}]},{date:'2027-01-11',name:'新宿',stops:[{id:'s4',time:'11:00',name:'新宿御苑',note:'',url:''}]}],favs:[{name:'日本氣象廳',url:'https://www.jma.go.jp/bosai/'},{name:'Tabelog',url:'https://tabelog.com/'}]};let data;try{data=JSON.parse(localStorage.getItem('tp-data-v1'))||structuredClone(initial);if(!Array.isArray(data.days)||data.days.length>500)throw Error();if(!Array.isArray(data.favs))data.favs=[];if(!data.days.length)data.days=[{date:new Date().toISOString().slice(0,10),name:'新行程',stops:[]}];for(const d of data.days){if(!Array.isArray(d.stops))d.stops=[];}}catch{data=structuredClone(initial);}function persist(){tpSortStopsByTime();try{localStorage.setItem('tp-data-v1',JSON.stringify(data));}catch{toast('本機儲存失敗，請匯出備份');}}let page='home',day=0,tripDayScroll=0,tripDaySnapTimer=null,tripDayAligning=false,category='train',radius=1000,loc=null,placeName='',nearby=[],weather=null,weatherError='',weatherDetails=false,receiptCache=[],modal=null,editingStop=null,editingLink=null;let tpWeatherAt=0,tpWeatherPoint=null,tpWeatherName='',tpWeatherRetry=0;try{const c=JSON.parse(localStorage.getItem('tp-weather-cache-v1')||'null');if(c&&Number.isFinite(c.at)&&Number.isFinite(c.weather?.current?.temperature_2m)&&Number.isFinite(c.point?.lat)&&Number.isFinite(c.point?.lng)){weather=c.weather;tpWeatherAt=c.at;tpWeatherPoint=c.point;tpWeatherName=c.name||'';}}catch{} const categories=[['train','車站','railway=station'],['store','便利店','shop=convenience'],['pill','藥妝店','shop=chemist'],['toilet','洗手間','amenity=toilets']];const receiptDB=(()=>{let promise;return()=>promise||(promise=new Promise((resolve,reject)=>{const req=indexedDB.open('travel-pocket-receipts',1);req.onupgradeneeded=()=>req.result.createObjectStore('photos',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}));})();async function localReceipt(method,record){const db=await receiptDB();return new Promise((res,rej)=>{const tx=db.transaction('photos',method==='getAll'?'readonly':'readwrite');const req=method==='getAll'?tx.objectStore('photos').getAll():tx.objectStore('photos')[method](record);req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);});}function toast(t,flightClock=false){let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.style='position:fixed;z-index:1200;bottom:90px;left:50%;transform:translateX(-50%);padding:11px 17px;border-radius:12px;background:var(--tp-toast-bg,#214e75);color:white;max-width:90%;font-size:12px;text-align:center';document.body.append(e);}e.textContent=t;if(flightClock){const content=document.createElement('span');content.className='tp-flight-toast-content';content.innerHTML=tpFlightIcon('clock');content.append(document.createTextNode(t));e.replaceChildren(content);}clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.remove(),3500);}function maps(lat,lng){return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(lat+','+lng)}&travelmode=walking`;}function mapSearch(name){return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+', Japan');}
 function nearbyGoogleUrl(cat=category){
   // Native Google Maps page, using the position-biased URL shape tested by the user.
   const terms={store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'車站'};
@@ -3386,14 +3387,16 @@ async function tpFlightMaybeRefresh(force=false,dir=tpFlightDirection){
   tpFlightSyncSettings();
  }
 }
+function tpWeatherStatus(){return weather&&(navigator.onLine===false||weatherError||Date.now()-tpWeatherAt>=900000)?'<div class="weather-cache-status">'+(navigator.onLine===false?'離線資料':'快取資料')+' · 上次更新 '+escapeHtml(new Date(tpWeatherAt).toLocaleString('zh-HK',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))+'</div>':'';}
+function tpWeatherPaint(){if(page!=='home')return;const card=document.querySelector('.compact-weather');if(!card)return;const t=document.createElement('template');t.innerHTML=homePage();const next=t.content.querySelector('.compact-weather');if(next&&card.innerHTML!==next.innerHTML)card.innerHTML=next.innerHTML;}
 function homePage(){
  const d=data.days[day]||data.days[0]||{date:'',name:'',stops:[]},items=Array.isArray(d.stops)?d.stops:[];
  return `<div id="tpHomeCountdown" hidden></div><button class="glass weather compact-weather" data-action="weather">
   <div class="weather-main"><div class="weather-art">${icon(weatherIcon(weather))}</div>
    <div class="weather-temp-stack"><div class="temp">${weather?Math.round(weather.current.temperature_2m)+'°':'--°'}</div><div class="weather-temp-range"><span class="weather-temp-high">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_max?.[0]))?Math.round(Number(weather.daily.temperature_2m_max[0]))+'°':'--°'}</span><span class="weather-temp-low">${weather&&Number.isFinite(Number(weather.daily?.temperature_2m_min?.[0]))?Math.round(Number(weather.daily.temperature_2m_min[0]))+'°':'--°'}</span></div></div>
-   <div class="weather-info"><div class="weather-title">${icon('pin')} <span class="weather-location-label">${escapeHtml(placeName||(loc?'正在取得地名…':'尚未定位'))}</span></div>
+   <div class="weather-info"><div class="weather-title">${icon('pin')} <span class="weather-location-label">${escapeHtml((weather?tpWeatherName:placeName)||(loc?'正在取得地名…':'尚未定位'))}</span></div>
    <div class="muted">${weather?'<span class="weather-stat">'+icon('rain')+' 降雨 '+(weather.rainChance??'--')+'%</span><span class="weather-stat">'+icon('wind')+' 風速 '+weather.current.wind_speed_10m+' km/h</span>':weatherError||(locationBusy?'正在定位…':loc?'正在取得天氣…':'點擊啟用定位')}</div></div>
-  </div>${weatherDetails?'<div class="weather-forecast">'+(weather?weatherForecastHtml():'正在取得天氣預報…')+'</div>':''}
+  </div>${tpWeatherStatus()}${weatherDetails?'<div class="weather-forecast">'+(weather?weatherForecastHtml():'正在取得天氣預報…')+'</div>':''}
  </button>
  <div class="home-quick quick">${[['trip','calendar','行程'],['nearby','map','附近'],['receipts','receipt','收據'],['links','layout-grid','其他']].map(([p,ic,n])=>`<button data-page="${p}">${icon(ic)}${n}</button>`).join('')}
  <button type="button" data-action="hotelNav">${icon('hotel')}酒店</button></div>
@@ -4565,8 +4568,7 @@ async function resolvePlaceName(position){
   if(loc?.lat!==lat||loc?.lng!==lng)return;
   placeName=lat.toFixed(4)+', '+lng.toFixed(4);
  }
- const label=document.querySelector('.compact-weather .weather-location-label');
- if(label)label.textContent=placeName;
+ if(tpWeatherPoint&&tpWeatherPoint.lat===lat&&tpWeatherPoint.lng===lng){tpWeatherName=placeName;tpWeatherSave();}tpWeatherPaint();
 }
 function tpLocationPermissionMessage(message){
  const status=$('tpLocationPermissionStatus');
@@ -4642,10 +4644,14 @@ function weatherIcon(w){
  if([61,63,65,66,67,80,81,82].includes(code))return 'cloud-rain-heavy';
  return 'cloud';
 }
+function tpWeatherSave(){try{localStorage.setItem('tp-weather-cache-v1',JSON.stringify({weather,at:tpWeatherAt,point:tpWeatherPoint,name:tpWeatherName}));}catch(e){console.warn('Weather cache',e);}}
+function tpWeatherRefresh(){if(!document.hidden){tpWeatherPaint();fetchWeather();}}
 async function fetchWeather(){
-  if(!loc||weatherBusy)return;
-  weatherBusy=true;weatherError='';
-  const lat=loc.lat,lng=loc.lng;
+  const point=loc||tpWeatherPoint;
+  if(!point||weatherBusy||navigator.onLine===false||document.hidden||Date.now()<tpWeatherRetry)return;
+  const lat=point.lat,lng=point.lng;
+  if(weather&&tpWeatherPoint&&Math.abs(lat-tpWeatherPoint.lat)<.01&&Math.abs(lng-tpWeatherPoint.lng)<.01&&Date.now()-tpWeatherAt<900000)return;
+  weatherBusy=true;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
   try{
     const u=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,precipitation,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=10&timezone=auto`;
@@ -4655,10 +4661,12 @@ async function fetchWeather(){
     if(!j.current||!Number.isFinite(j.current.temperature_2m))throw Error('天氣資料不完整');
     const chances=j.hourly?.precipitation_probability||[];
     const maxChance=chances.length?Math.max(...chances.slice(0,6).filter(Number.isFinite)):null;
+    if(loc&&(loc.lat!==lat||loc.lng!==lng))return;
+    tpWeatherName=loc?(placeName||lat.toFixed(4)+', '+lng.toFixed(4)):tpWeatherName;tpWeatherPoint={lat,lng};tpWeatherAt=Date.now();
     weather={current:j.current,daily:j.daily,rain:j.current.precipitation>0||(maxChance!==null&&maxChance>=40),rainChance:maxChance};
-    weatherError='';
-  }catch(e){weatherError='天氣暫時無法載入 · '+(e.name==='AbortError'?'連線逾時':e.message);console.warn('Travel Pocket weather:',e);}
-  finally{clearTimeout(timer);weatherBusy=false;if(page==='home')render();}
+    weatherError='';tpWeatherRetry=0;tpWeatherSave();
+  }catch(e){tpWeatherRetry=Date.now()+60000;weatherError='天氣暫時無法載入 · '+(e.name==='AbortError'?'連線逾時':e.message);console.warn('Travel Pocket weather:',e);}
+  finally{clearTimeout(timer);weatherBusy=false;tpWeatherPaint();}
 }
 let nearbyRequest=0,nearbyAbortController=null;
 function placeAddress(t){
@@ -5178,6 +5186,13 @@ window.addEventListener('pageshow',tpFlightAutoTick);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tpFlightAutoTick();});
 setInterval(tpFlightAutoTick,30000);
 tpFlightAutoTick();
+window.addEventListener('online',()=>{tpWeatherRetry=0;tpWeatherRefresh();resumeLocation();});
+window.addEventListener('offline',tpWeatherPaint);
+window.addEventListener('pageshow',tpWeatherRefresh);
+document.addEventListener('visibilitychange',tpWeatherRefresh);
+setInterval(tpWeatherRefresh,60000);
+tpWeatherRefresh();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline shell',e));
 
 </script></body></html>
 
