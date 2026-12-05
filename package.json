@@ -1,0 +1,12 @@
+{
+  "name": "cheap-com",
+  "private": true,
+  "scripts": {
+    "test": "node tests/verify-structure.cjs && node tests/browser-regression.cjs && node tests/offline-regression.cjs",
+    "assets:version": "node scripts/update-asset-versions.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "pngjs": "7.0.0"
+  }
+}

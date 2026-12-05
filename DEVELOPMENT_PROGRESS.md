@@ -1,11 +1,11 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 30 節（2026-12-05 收據、線框 SVG 與分隔線）；首頁倒數已啟用，有限離線 shell 與天氣快取見第 29 節。歷史狀態以最新節及 main 為準。
+> 最新交接請見文末第 31 節（2026-12-06 HTML／CSS／JavaScript 拆分）。歷史功能狀態以最新節及 main 為準。
 
-> 更新日期：2026-12-05  
+> 更新日期：2026-12-06
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
-> 主要程式：`index.html`  
+> 主要程式：`index.html`、`assets/css/app.css`、`assets/js/*.js`、`sw.js`
 > 文件用途：記錄目前已確認的功能、近期修改、未驗證項目，以及下一次對話的接續方式。
 
 ## 1. 專案定位及已確認要求
@@ -957,3 +957,66 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 已確認：使用者實測每日行程節點修復、首頁 B 比 C 清晰。全站自動偵測失敗已撤回。其餘最新修正為已提交而非實機驗收完成；未取得 Pages 部署或全站瀏覽器測試證據。
 - 待驗收：兩種材質及六款主題、外框粗度滑桿、首頁天氣與固定導航、其他頁面外框及連結、行程管理節點／直線、每日行程多項分隔線、三張展開卡片與收據總額分隔線、收據金額新增編輯及舊資料相容。尤其注意窄屏、刷新、切換頁面及主題。
 - 下一次先讀 main/index.html、本節、第 29、28、27 節及必要時 STYLE.md；維持最小修改範圍，保留本機資料、既有功能及離線 shell。Cloudflare 遷移尚未實作。/html 只提供互動預覽，未明確授權不要提交。此次回查範圍為最近 100 筆提交，並非完整歷史逐筆審計。
+
+
+## 31. 2026-12-06 結構重構：分離 HTML、CSS 與 JavaScript
+
+### 31.1 基準及範圍
+
+- 基準為 `969cbb5808cb460870a978aa6b9a2a97928929b8`，包含第 30 節之後線框匯率輸入框白底的修改。已讀取 main、開發歷史及依賴關係。
+- 此次只拆分結構及同步離線 shell 所需資源。不改 UI、UX、資料 schema、API、動畫或業務邏輯。Cloudflare 遷移仍未實作。
+- CSS 及三段 JavaScript 逐字搬移；還原外部引用後，整份 HTML 與基準完全相同。保留 CSS layer／覆寫順序、全域 lexical bindings、inline handlers、同步執行位置與 strict mode，不改成 ES modules。
+- `index.html` 由 502,805 bytes 減至 9,946 bytes；總程式內容未刪除。動態 HTML 與元件 inline style 留在原程式，避免擴大重構範圍。
+
+### 31.2 最新檔案結構
+
+| 檔案 | 用途 |
+| --- | --- |
+| `index.html` | metadata、頁面骨架、SVG symbols、依序載入資源 |
+| `assets/css/app.css` | 完整原樣式，原順序不變 |
+| `assets/js/home-screen.js` | body 起始的主畫面模式偵測 |
+| `assets/js/app.js` | 原主程式：五分頁、行程、航班、天氣、地圖、收據、匯率、票券、清單、連結、設定、倒數與持久化 |
+| `assets/js/outline-frames.js` | 主程式之後的 SVG 線框觀察器 |
+| `sw.js` | 同作用域首頁及四個外部資源的離線 shell |
+| `scripts/update-asset-versions.cjs` | 同步 HTML／worker 資源內容版本 |
+| `tests/*.cjs` | 可重跑的原文、瀏覽器對照、功能及離線回歸測試 |
+| `README.md` | 開發、更新資源、測試及還原說明 |
+
+主程式暫保留單一檔案，以免拆開高度耦合的共享狀態及初始化時序；此次不順便做函式重寫或 CSS 清理。
+
+### 31.3 離線與資料保護
+
+- 原 worker 只快取 index.html，拆分後須一併保存四個依賴。新 worker 以 addAll 原子安裝五個檔案；任何依賴下載失敗不啟用半套新 worker。
+- HTML 維持 network-first；新 CSS／JS 按內容版本快取，避免同一資源 URL 在正常版本升級時混用。舊 worker 看到未匹配的新 HTML 時保留其最後完整離線頁，等待新 worker 安裝。
+- 上述 manifest 保護是此次新 worker 的行為；重構前舊 worker 不具備此保護。首次升級必須在線完成新資源及 worker 安裝，不能保證中途斷網的過渡狀態可用。
+- 保留原 scope、註冊 URL、localStorage keys、IndexedDB databases／stores 及原資料。沒有遷移、清除、重設或存取使用者真實旅行資料。前一版 shell cache 保留供還原，不影響外部地圖或 API；並非新增離線地圖。
+- 後續改 CSS／JS 必須執行 `npm run assets:version`，同一提交部署 assets、index.html、sw.js。不要只上傳 index.html。
+
+### 31.4 測試結果
+
+| 驗證 | 結果 |
+| --- | --- |
+| 原始碼一致性 | CSS、三段 JS、重建 HTML 逐字一致；JS 語法及資源 hash／worker manifest 通過 |
+| 視覺回歸 | Chromium 158、Firefox 153、Linux WebKit 26.5 各 110 組，共 330 組通過；六主題、兩材質、五分頁、360／390／430／1024px 及展開／管理視窗 |
+| 比對準則 | 可見元素計算樣式及座標一致（座標至 0.001px）；截圖只允許少於 0.1% 色彩通道有最多 10/255 的邊緣抗鋸齒色差 |
+| Chromium／Firefox 操作 | 導覽點擊／指標拖曳、Escape、iframe 保留、行程新增排序／時間格式、清單、票券照片、連結、酒店、JSON 匯出匯入、收據編輯／總額／圖片 bytes、匯率計算重設、主題偏好及重新載入通過 |
+| 模擬 API／倒數 | Chromium／Firefox 天氣請求／15 分鐘快取／失敗保留、航班快取及手動節流；倒數自動儲存、GIF bytes、完成卡片尺寸、刷新及十秒隱藏通過 |
+| Worker | 三引擎各 7 項：原版離線、升級及資料保留、分檔離線重開／修改、下一版 manifest 保護、回退舊版、首次安裝離線、依賴缺失拒絕部分安裝通過 |
+
+- WebKit 其餘操作、主題保存、模擬 API 及倒數／GIF 測試亦已通過；收據 bytes 例外如下。
+- WebKit 使用臨時 persistent profile；其離線檢查以本機 HTTP server 斷開連線模擬網絡失敗，未宣稱 WebKit 飛行模式驗證。
+- WebKit 收據 Blob 在「編輯後重新載入再讀 bytes」出現 NotFoundError；原版及重構版同一步驟均可重現。此項明確列為限制，測試只容許這個已確認的引擎／錯誤組合並輸出 limitations，不當作 byte 驗證通過；Chromium／Firefox 此項通過。
+- 測試採獨立合成資料、固定時鐘及外部 API 回應，不使用私人資料或真實密鑰。測試腳本與版本更新工具已納入 Git；詳細運行輸出在本機 test-results，非正式網站功能。
+
+### 31.5 尚未驗證及既有限制
+
+- iPhone Safari／加入主畫面實機：冷啟動、系統狀態列、safe-area、觸控長按／拖曳、鍵盤、背景終止後恢復、真實飛行模式及低儲存容量。
+- 真實 RapidAPI／Open-Meteo／JMA／匯率／Google Maps 服務及 GPS：自動測試使用固定回應與地圖替身，不能代表外部服務可用性。
+- 真實 HEIC、大型圖片、不同 GIF 動畫、多分頁同時寫入、全部舊版資料形態、快取被系統回收及升級中途斷網等組合並未窮盡。
+- 原碼一致、已列測試通過不等於保證所有裝置／情境零風險。未將既有問題或未測項目誤記為已修復。
+
+### 31.6 安全還原
+
+- GitHub 保留 `backup/before-file-split-969cbb5` 分支，指向修改前完整版本。
+- 使用 `git revert <本次重構提交>` 建立還原提交並部署，包括 index.html 和 sw.js；不要 force reset 共用分支，也不要清除網站資料。
+- 在線取得舊版 worker 後重開再測離線。程式還原不撤銷使用者後來新增的旅行資料；JSON 本來不包含收據／倒數素材等全部 IndexedDB 資料，不能當作全站完整圖片備份。
