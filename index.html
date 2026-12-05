@@ -2648,6 +2648,13 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
 .tp-home-cd-confetti{position:absolute;inset:0;pointer-events:none;z-index:30000;overflow:hidden}
 .tp-home-cd-confetti i{position:absolute;top:81%;width:6px;height:4px;opacity:0;animation:tpCdConfetti 4.4s var(--delay) cubic-bezier(.15,.55,.45,1) both}
 @media(prefers-reduced-motion:reduce){#tpHomeCountdown *{animation:none!important}}
+
+/* Five-day forecast: selected A spacing and alignment */
+.compact-weather .weather-forecast-head,.compact-weather .weather-forecast-day{grid-template-columns:30px minmax(0,1fr) 34px 36px 39px 65px!important;column-gap:4px!important}
+.compact-weather .weather-forecast-day strong{width:65px!important}
+.compact-weather .weather-forecast-head-label{padding-left:6px}
+.compact-weather .weather-forecast-date{transform:translateX(6px)}
+.compact-weather .weather-forecast-condition{grid-template-columns:22px minmax(0,1fr)!important;column-gap:4px!important;transform:translateX(8px);padding-right:8px;box-sizing:border-box}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
