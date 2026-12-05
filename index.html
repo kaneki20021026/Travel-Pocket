@@ -2810,9 +2810,9 @@ html[data-material="outline"][data-cheap-theme="black"] .tp-outline-node-center{
  html[data-material="outline"] #screen .trip-timeline .trip-timeline-time{border-color:transparent!important;background-clip:padding-box!important}
  html[data-material="outline"] #screen .trip-timeline .tp-group-stops :is(.trip-stop,.today-stop){border-left:0!important;border-right:0!important;border-bottom:0!important}
 }
-/* SVG geometry frame pilot: home weather and shortcuts only (no pixel snapping). */
+/* SVG geometry frames: explicit content-card allowlist; no navigation or overlays. */
 @layer cheap-material{
- html[data-material="outline"] #screen :is(.compact-weather,.home-quick button).tp-pixel-frame{
+ html[data-material="outline"] #screen .tp-pixel-frame.tp-pixel-frame{
   position:relative;border-color:transparent!important;outline:none!important;box-shadow:none!important;background:transparent!important;isolation:isolate;
  }
 }
@@ -5392,10 +5392,10 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catc
  watch();
 })();
 </script><script>
-(()=>{const ns='http://www.w3.org/2000/svg',sel='#screen .compact-weather,#screen .home-quick button';let pending=false;
-function paint(){pending=false;for(const el of document.querySelectorAll(sel)){
+(()=>{const ns='http://www.w3.org/2000/svg',sel='#screen .compact-weather,#screen .home-quick button,#screen .glass:not(.tp-flight-settings-card):not(.tp-home-cd-card),#screen .fxv6-card,#screen .tp-other-card,#screen .receipt-list-item,#screen .saved-link-item';let pending=false;const tracked=new Set();
+function paint(){pending=false;for(const el of tracked)if(!el.isConnected){ro.unobserve(el);tracked.delete(el)}for(const el of document.querySelectorAll(sel)){
  if(document.documentElement.dataset.material!=='outline'){el.classList.remove('tp-pixel-frame');continue}
- let svg=el.querySelector(':scope > .tp-pixel-frame-svg');if(!svg){svg=document.createElementNS(ns,'svg');svg.classList.add('tp-pixel-frame-svg');svg.setAttribute('aria-hidden','true');svg.append(document.createElementNS(ns,'rect'));el.prepend(svg);ro.observe(el)}
+ let svg=el.querySelector(':scope > .tp-pixel-frame-svg');if(!svg){svg=document.createElementNS(ns,'svg');svg.classList.add('tp-pixel-frame-svg');svg.setAttribute('aria-hidden','true');svg.append(document.createElementNS(ns,'rect'));el.prepend(svg);ro.observe(el);tracked.add(el)}
  el.classList.add('tp-pixel-frame');const b=el.getBoundingClientRect(),c=getComputedStyle(el);if(!b.width||!b.height)continue;
  const x=0,y=0,w=b.width,h=b.height,t=parseFloat(c.getPropertyValue('--material-width'))||1;
  Object.assign(svg.style,{left:(x-parseFloat(c.borderLeftWidth))+'px',top:(y-parseFloat(c.borderTopWidth))+'px',width:w+'px',height:h+'px'});
