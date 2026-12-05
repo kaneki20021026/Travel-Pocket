@@ -2717,17 +2717,23 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
 
 /* Receipt outline pilot: one native rounded border instead of inset outline. */
 @layer cheap-material{
- html[data-material="outline"] #screen :is(#fxv6 .fxv6-card,#fxv6 .fxv6-field,#tpReceiptSummary,.receipt-upload-card,#receiptList,#receiptList .receipt-list-item,.tp-receipt-layout-b .tp-receipt-info-icon,.tp-receipt-compact-count,.receipt-upload-actions .btn:not(.primary),#receiptList .receipt-thumb),
- html[data-material="outline"] #overlay :is(.tp-receipt-detail-modal,.tp-receipt-detail .rd-info,.tp-receipt-detail .tp-receipt-photo-trigger,.tp-receipt-detail .actions .btn:not(.danger,.primary)){
+ html[data-material="outline"] #screen :is(#fxv6 .fxv6-card,#fxv6 .fxv6-field,#tpReceiptSummary,.receipt-upload-card,#receiptList,#receiptList .receipt-list-item,.tp-receipt-layout-b .tp-receipt-info-icon,.tp-receipt-compact-count,.receipt-upload-actions .btn,#fxv6 .fxv6-key,#receiptList .receipt-thumb),
+ html[data-material="outline"] #overlay :is(.tp-receipt-detail-modal,.tp-receipt-detail .rd-info,.tp-receipt-detail .tp-receipt-photo-trigger,.tp-receipt-detail .actions .btn){
   box-sizing:border-box;
   border:var(--material-width,1px) solid var(--material-line,#000)!important;
   outline:none!important;
   box-shadow:none!important;
  }
- html[data-material="outline"] :is(#screen,#overlay) :is(#fxv6,.receipt-upload-card,#receiptList,#tpReceiptSummary,.tp-receipt-detail-modal) :focus-visible{
+ html[data-material="outline"] :is(#screen,#overlay) :is(#fxv6,.receipt-upload-card,#receiptList,#tpReceiptSummary,.tp-receipt-detail-modal) :is(button,input):focus-visible{
   outline:2px solid var(--cheap-ink,#000)!important;
-  outline-offset:2px!important;
+  outline-offset:-3px!important;
  }
+}
+
+@layer cheap-material{
+ html[data-material="outline"] #screen :is(#fxv6 .fxv6-card,#tpReceiptSummary,.receipt-upload-card,#receiptList,.receipt-upload-actions,#fxv6 .fxv6-keys){overflow:visible!important}
+ html[data-material="outline"] #screen :is(#fxv6 .fxv6-card,#tpReceiptSummary,.receipt-upload-card,#receiptList,#receiptList .receipt-list-item,.receipt-upload-actions .btn,#fxv6 .fxv6-key)::before,
+ html[data-material="outline"] #overlay :is(.tp-receipt-detail-modal,.tp-receipt-detail .rd-info,.tp-receipt-detail .actions .btn)::before{content:none!important}
 }
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
