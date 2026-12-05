@@ -2735,6 +2735,26 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
  html[data-material="outline"] #screen :is(#fxv6 .fxv6-card,#tpReceiptSummary,.receipt-upload-card,#receiptList,#receiptList .receipt-list-item,.receipt-upload-actions .btn,#fxv6 .fxv6-key)::before,
  html[data-material="outline"] #overlay :is(.tp-receipt-detail-modal,.tp-receipt-detail .rd-info,.tp-receipt-detail .actions .btn)::before{content:none!important}
 }
+
+/* Corner clipping pilot: native border with no secondary inset paint. */
+@layer cheap-material{
+ html[data-material="outline"] #screen .trip-timeline .trip-timeline-time,
+ html[data-material="outline"] #screen .tp-receipt-layout-b .tp-receipt-info-icon{
+  box-sizing:border-box!important;
+  border:var(--material-width,1px) solid var(--material-line,#000)!important;
+  outline:none!important;outline-offset:0!important;
+  box-shadow:none!important;
+  background:#fff!important;
+  background-clip:border-box!important;
+  overflow:visible!important;
+  -webkit-mask:none!important;mask:none!important;
+  clip-path:none!important;
+ }
+ html[data-material="outline"] #screen .trip-timeline .tp-time-cell,
+ html[data-material="outline"] #screen .tp-receipt-layout-b :is(.tp-receipt-info,.tp-receipt-compact-intro){overflow:visible!important}
+ html[data-material="outline"] #screen .tp-receipt-layout-b .tp-receipt-info-icon::before,
+ html[data-material="outline"] #screen .tp-receipt-layout-b .tp-receipt-info-icon::after{content:none!important}
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
