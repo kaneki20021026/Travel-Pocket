@@ -1,8 +1,8 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 26 節（2026-12-03 旅行倒數設定）；只新增設定、儲存及預覽，正式首頁尚未啟用。第 25 節保留離線地圖討論。
+> 最新交接請見文末第 30 節（2026-12-05 收據、線框 SVG 與分隔線）；首頁倒數已啟用，有限離線 shell 與天氣快取見第 29 節。歷史狀態以最新節及 main 為準。
 
-> 更新日期：2026-12-03  
+> 更新日期：2026-12-05  
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
 > 分支：`main`  
 > 主要程式：`index.html`  
@@ -880,3 +880,80 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 ### 29.5 收據壓縮設定調整（2026-12-05）
 
 使用者確認重新加入等比例最長邊限制，採用 2400px、WebP 85%、高品質縮放；不放大小圖、不裁剪、不限制檔案容量。提交 `5a1c0d593de1e94e1f12a2599b21ad5241ff72e2`，index.html blob `48f4f9c73698c406db62f97bb33f34397ba131e4`。保留原有格式判斷及較小檔案優先邏輯，因此不支援轉碼、轉碼失敗或結果較大時保留原圖，可能超過 2400px。既有照片、容量顯示、方案 A 排版及倒數 GIF 不變。已重新讀取 main 核對設定，實機畫質、容量及部署待驗證。
+
+
+---
+
+## 30. 2026-12-05 最新交接：收據金額、線框 SVG 與分隔線
+
+正式程式基準：[8a0c8a8](https://github.com/kaneki20021026/Travel-Pocket/commit/8a0c8a8dc48276618c8235a31d95564a6a7bd3a9)，index.html blob `25a314abce3343839c9865138f744fd6fab68e45`。本次僅更新文件。第 29 節的離線、倒數、Cloudflare 未實作遷移需求及收據壓縮設定繼續保留。
+
+### 30.1 補記提交（由舊至新）
+
+已比對最近 100 筆 GitHub 提交與原文件；第 29.5 節文件提交 2947cdd 之後 40 筆程式提交原先均未記錄。以下包含試驗及撤回，不代表每個歷史方案仍生效。
+
+| Commit | 內容 |
+| --- | --- |
+| [fbbfe9f](https://github.com/kaneki20021026/Travel-Pocket/commit/fbbfe9f306bb24862fd9e25ee99207bf36b60ddc) | 新增本機收據金額及可展開消費總額（初次提交） |
+| [ebb45e1](https://github.com/kaneki20021026/Travel-Pocket/commit/ebb45e1b433aad8f31c084f05dd3657576a79436) | 撤回初次金額修改，恢復可用 index |
+| [f71a2d7](https://github.com/kaneki20021026/Travel-Pocket/commit/f71a2d73c44b43a29351ed3d4cbce4527476dbf4) | 重新套用收據金額及總額 |
+| [904d0f3](https://github.com/kaneki20021026/Travel-Pocket/commit/904d0f32f318f32cdce73a6b94c6d76001ee95ac) | 總額展開控制對齊匯率卡片 |
+| [af234c1](https://github.com/kaneki20021026/Travel-Pocket/commit/af234c1395be946f0ebdf22f7128b14d195c84fa) | 總額採方案 C，右上角展開 |
+| [0602622](https://github.com/kaneki20021026/Travel-Pocket/commit/0602622d7d14eff7ac663a517b14a70ad12b3c95) | 總額 Icon 框與上傳卡片對齊 |
+| [ae29e7f](https://github.com/kaneki20021026/Travel-Pocket/commit/ae29e7f7d24a3f1f6931772cc1535d7a0c5d43c8) | 略加寬上傳收據 Icon |
+| [d7166b5](https://github.com/kaneki20021026/Travel-Pocket/commit/d7166b5c295720e3b61a512b4700372adc35b663) | 簡化列表日期時間 |
+| [2d86704](https://github.com/kaneki20021026/Travel-Pocket/commit/2d8670483a8f75c6fcbc6ea2037bbd250bc7b884) | 列表縮圖改正方形 |
+| [22eb7ba](https://github.com/kaneki20021026/Travel-Pocket/commit/22eb7ba059d382081f2edf34eb954553b3baa7e6) | 縮圖加入主題感知邊框 |
+| [1dc24e4](https://github.com/kaneki20021026/Travel-Pocket/commit/1dc24e4aeaf5c36cdda134a9ecf807f9d4db6ad8) | 詳情採圖片優先方案 A |
+| [6377ffc](https://github.com/kaneki20021026/Travel-Pocket/commit/6377ffcae8678b130c8f0eb8798650d1f93b93a2) | 移除詳情品牌標題、恢復線框照片邊框 |
+| [fb00dba](https://github.com/kaneki20021026/Travel-Pocket/commit/fb00dba3910250b779d610267eabfa56a692a0d0) | 線框縮圖白底黑框 |
+| [28933c3](https://github.com/kaneki20021026/Travel-Pocket/commit/28933c395206b3cd43817ce814de046af6355813) | 兩種材質縮圖統一白底 |
+| [a947f19](https://github.com/kaneki20021026/Travel-Pocket/commit/a947f1998d3c7335beb722f9f5d0ebd9a6eb16fe) | 詳情圖片背景純白 |
+| [baa0b7b](https://github.com/kaneki20021026/Travel-Pocket/commit/baa0b7b48a855aff79120bd9d1a0ae5ed1183340) | 詳情編輯及刪除按鈕等寬 |
+| [351d0a0](https://github.com/kaneki20021026/Travel-Pocket/commit/351d0a0aec41d9a279114d7708920724dc22dec1) | 移除玻璃設定控制邊框 |
+| [471ffe7](https://github.com/kaneki20021026/Travel-Pocket/commit/471ffe7e0222f4da437df3eb08e8a6504b19e8cb) | 收據已儲存數量徽章圓角對齊 |
+| [e6ec34d](https://github.com/kaneki20021026/Travel-Pocket/commit/e6ec34da799d6ef4f7a5c52b7c5fcaf4834e1c4f) | 收據原生圓角 border 試驗 |
+| [c6a26e1](https://github.com/kaneki20021026/Travel-Pocket/commit/c6a26e14b684e41586d7f880631f93e1cd5798a6) | 微調收據原生邊框及控制裁切 |
+| [1a9f14d](https://github.com/kaneki20021026/Travel-Pocket/commit/1a9f14d4b10efbde674603ffc72daace01f9535b) | 時間格與收據 Icon 左角裁切修正 |
+| [0eac424](https://github.com/kaneki20021026/Travel-Pocket/commit/0eac424ea5fbd7d346ab3084460366a79bcc3191) | 時間格留白增加 3px（試驗） |
+| [e96c91f](https://github.com/kaneki20021026/Travel-Pocket/commit/e96c91f8868e1597251a087b7c3687c0adcc012e) | 時間格獨立 SVG 外框、恢復原間距 |
+| [044e5d8](https://github.com/kaneki20021026/Travel-Pocket/commit/044e5d8a882ebe43d30834d49a4ac76ff3ff1aff) | 時間格 SVG 右移 1px（試驗） |
+| [7cb8554](https://github.com/kaneki20021026/Travel-Pocket/commit/7cb85547d5401555afbaf8084593e9b904550f80) | 恢復時間格位置，節點右移 1px（試驗） |
+| [4dbbd57](https://github.com/kaneki20021026/Travel-Pocket/commit/4dbbd5789872a3333ecccc78bca857de44ec6bf2) | 整條時間軸右移 1px |
+| [bde746e](https://github.com/kaneki20021026/Travel-Pocket/commit/bde746e7819888e9460d4a684f04c4ef24d34665) | 時間格 SVG 繪製範圍擴展（試驗） |
+| [8f2b49a](https://github.com/kaneki20021026/Travel-Pocket/commit/8f2b49a094e16b68e2595452c5a6cc8df8c3f451) | 節點黑環改 SVG，中央仍為漸層 |
+| [0640712](https://github.com/kaneki20021026/Travel-Pocket/commit/06407127d85105f15ce8962e5b24f3b4a7d8f772) | 節點內外圓統一 inline SVG，使用者確認修復 |
+| [94050fa](https://github.com/kaneki20021026/Travel-Pocket/commit/94050fa984356f71d59e2dae74ad5da9453fe0c8) | 共用內嵌 shadow 外框試驗、行程分隔線內縮；外框方案後續撤換 |
+| [bf3fcee](https://github.com/kaneki20021026/Travel-Pocket/commit/bf3fcee2793a284bd71b4dbfa8218ee6b7f1c541) | 原生 border 與 padding-box 背景裁切 |
+| [6a5e157](https://github.com/kaneki20021026/Travel-Pocket/commit/6a5e1574598660b5ab0e218c6af40ece8a372cb7) | 首頁 C 方案 SVG 加實體像素對齊，稍有改善 |
+| [d0392d8](https://github.com/kaneki20021026/Travel-Pocket/commit/d0392d81137db4744d5e0fcd055a427d97f57142) | 首頁 B 方案純 SVG，使用者確認更清晰 |
+| [e9bd906](https://github.com/kaneki20021026/Travel-Pocket/commit/e9bd9065e7e6ac989abe97ebd94018d579f380bd) | 全站自動偵測 SVG 試驗，出現天氣及導航背景消失 |
+| [fec1574](https://github.com/kaneki20021026/Travel-Pocket/commit/fec1574aba6e39de4ee185d2359f4b8d04ef95f0) | 完整撤回全站自動偵測，恢復 B 試驗版 |
+| [4194d76](https://github.com/kaneki20021026/Travel-Pocket/commit/4194d762fd36a866b87d8b6a60f9f16f9b069f52) | 以指定清單擴展 B 至內容卡片 |
+| [e96d68e](https://github.com/kaneki20021026/Travel-Pocket/commit/e96d68e55f1c7096fb73ca03a088c764ae4edd0c) | 其他頁面恢復原生外框、常用連結頂線；管理時間軸 SVG 節點 |
+| [34e53aa](https://github.com/kaneki20021026/Travel-Pocket/commit/34e53aac5d816bb5afd168bb45308eb5f7039d93) | 管理時間軸直線 1px 強制覆蓋 |
+| [2493f30](https://github.com/kaneki20021026/Travel-Pocket/commit/2493f300890906f0f9b3374ad379124ccbebd1e3) | 線框票券／清單分隔線內縮、收據總額頂線黑色 |
+| [8a0c8a8](https://github.com/kaneki20021026/Travel-Pocket/commit/8a0c8a8dc48276618c8235a31d95564a6a7bd3a9) | 玻璃匯率／票券／清單分隔線對齊收據色調及內距 |
+
+### 30.2 現行收據功能
+
+- 本機新增及編輯收據可選填 JPY 整數金額（0–99,999,999）；未填不計入總額，既有收據仍可讀取。IndexedDB 原記錄新增 amount 欄位；雲端金額尚未啟用，不宣稱已同步。港幣參考金額沿用現有匯率。
+- 收據總金額採方案 C，右上角展開箭嘴；展開顯示各筆金額、參考港幣及筆數。列表沿用緊湊 A，日期時間簡化、正方形白底縮圖；詳情圖片優先 A、無品牌標題、可放大，編輯／刪除等寬。保留 2400px WebP 85% 壓縮及較小檔案優先 fallback。
+
+### 30.3 線框繪製決策與限制
+
+- 使用者已確認每日行程圓形節點內外圓改 SVG 後修復；13px SVG、中央直徑 5px。管理頁節點亦採同樣 SVG，直線 1px，後者尚待實機確認。勿再盲目移動節點或卡片。
+- 原生 outline 負偏移及 inset shadow 曾出現圓角模糊／白底突出；改原生 border 並限制背景至 padding-box。首頁 C（SVG + devicePixelRatio 對齊）稍有改善，B（純 SVG，不強制像素對齊）經使用者確認更清晰。像素對齊是否為根因未獨立證實。
+- e9bd906 全站自動偵測導致天氣及固定導航背景消失，fec1574 完整撤回。現行 4194d76 的指定清單限 #screen 的 compact-weather、home-quick button、glass（排除 flight-settings-card、home-cd-card）、fxv6-card、receipt-list-item、saved-link-item；e96d68e 已移除 tp-other-card 的 SVG 套用，恢復原生 border，修正後續連結頂線。不要恢復全站掃描，也不要宣稱所有外框已轉 SVG。
+- 固定導航、彈窗、原生表單及多項行程組合框保留原繪製方式。其他頁面外層 overflow:hidden 曾裁切 SVG，應保留裁切功能，不可為畫框而任意取消。後續逐類驗收，避免影響定位、圖層、焦點、主題及展開功能。
+
+### 30.4 分隔線最終設定
+
+- 線框每日行程多項分隔線左右至少 2px，包含額外行程及展開箭嘴；票券及 Checklist 展開首線左右各 12px，粗度跟隨 material-divider-width（最多 1px）；收據總金額展開頂線跟隨 material-line，預設黑色。
+- 玻璃日圓匯率保留原卡片內距；票券及 Checklist 展開首線左右各 12px。三者 1px、rgba(var(--theme-edge-rgb,193,217,238),.65)，與收據總金額一致。其他分隔線不改。
+
+### 30.5 驗收及下次接續
+
+- 已確認：使用者實測每日行程節點修復、首頁 B 比 C 清晰。全站自動偵測失敗已撤回。其餘最新修正為已提交而非實機驗收完成；未取得 Pages 部署或全站瀏覽器測試證據。
+- 待驗收：兩種材質及六款主題、外框粗度滑桿、首頁天氣與固定導航、其他頁面外框及連結、行程管理節點／直線、每日行程多項分隔線、三張展開卡片與收據總額分隔線、收據金額新增編輯及舊資料相容。尤其注意窄屏、刷新、切換頁面及主題。
+- 下一次先讀 main/index.html、本節、第 29、28、27 節及必要時 STYLE.md；維持最小修改範圍，保留本機資料、既有功能及離線 shell。Cloudflare 遷移尚未實作。/html 只提供互動預覽，未明確授權不要提交。此次回查範圍為最近 100 筆提交，並非完整歷史逐筆審計。
