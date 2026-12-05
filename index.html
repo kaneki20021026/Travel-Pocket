@@ -2856,6 +2856,12 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
  background-size:calc(100% - 24px) 1px!important;
  background-position:center bottom!important;background-repeat:no-repeat!important;
 }
+/* Pure white currency field surfaces in outline mode only. */
+@layer cheap-material{
+ html[data-material="outline"] :is(#screen,#overlay) #fxv6 :is(#fxv6-jpybox,#fxv6-hkdbox){
+  background:#fff!important;
+ }
+}
 </style><!-- Travel Pocket V3.0: Google preview with nearby address and distance list; removed legacy map. --></head><body><script>
 /* Detect actual iOS Home Screen launch even when WebKit misreports display-mode. */
 try{
