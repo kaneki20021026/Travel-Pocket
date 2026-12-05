@@ -872,3 +872,7 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 提交 `e78a6c9ae754a99257003466deb9beaec6ee2c6a`，index.html blob `3a094a33a5b80380fdfd459d03ba5e6b6b2d902f`。原 prepareImage 已有 JPEG 82%、最長邊 1800px 及 20 MiB 限制；依使用者最新要求移除縮圖及容量限制，JPEG/PNG/HEIC/HEIF 可解碼時以原解碼像素尺寸轉 WebP 90%，僅在成功且較小時採用；失敗或其他格式保留原檔。Canvas 轉碼可能移除 EXIF 等 metadata，不保證所有裝置支援 HEIC 解碼或 WebP 編碼。既有照片不重新壓縮，倒數 GIF 不變。
 - 新增收據預覽、列表及詳情顯示實際 Blob 容量（十進制 MB、兩位小數）；舊雲端模式只有 API 提供數字 size 時才顯示，不額外下載照片計算。上傳檔名依 MIME 調整。現有本機 IndexedDB schema 不變。
 - 已重新讀取 main 核對 blob 及關鍵程式片段；未完成真實瀏覽器壓縮、iPhone HEIC、畫質、容量及 Pages 部署驗證。Cloudflare 遷移仍待開發。
+
+### 29.4 我的收據排版方案 A（2026-12-05）
+
+使用者比較 /html 四款方案後選擇 A 並授權正式修改。提交 `89418396e24ba547911a3cd7da4ae63503cb05aa`，index.html blob `cc49d6e18f2bd7d4d9ceda5c64c069cad317bd8a`。列表名稱獨立一行，日期及實際 MB 同列以中點分隔，備註另列且空白時不渲染；長名稱及備註省略，窄屏 metadata 可換行。卡片 8px/9px padding、最小高度 66px，保留原縮圖尺寸、主題、玻璃／線框、箭嘴、詳情及壓縮流程。僅修改列表 HTML 與限定 CSS，不修改資料。已重新讀取 main 核對方案 A 標記，尚未進行 iPhone 實機及 Pages 部署驗證。
