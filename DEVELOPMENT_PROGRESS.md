@@ -866,3 +866,9 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 - 原有本機資料須完整備份及遷移；不同網站 origin 不會自動共享 localStorage/IndexedDB。現有旅行清單、電子票券及圖片等未在本次同步清單明確指定的資料，不得遺失或擅自決定雲端同步範圍，先確認。
 - 正式切換前完成多裝置及離線驗證，不影響現有正式網站，不清除原資料。Cloudflare 帳戶、D1、R2、Secrets、登入、同步後端均尚未建立或實作。專案級 Secrets 無獨立月費的方案預期仍須按部署時官方額度核對。
 - 下一次接續先讀 main/index.html、sw.js、本節及第 28、27 節，必要時讀 STYLE.md。/html 只作互動預覽，正式修改須明確授權。
+
+### 29.3 收據照片壓縮及容量顯示（2026-12-05）
+
+- 提交 `e78a6c9ae754a99257003466deb9beaec6ee2c6a`，index.html blob `3a094a33a5b80380fdfd459d03ba5e6b6b2d902f`。原 prepareImage 已有 JPEG 82%、最長邊 1800px 及 20 MiB 限制；依使用者最新要求移除縮圖及容量限制，JPEG/PNG/HEIC/HEIF 可解碼時以原解碼像素尺寸轉 WebP 90%，僅在成功且較小時採用；失敗或其他格式保留原檔。Canvas 轉碼可能移除 EXIF 等 metadata，不保證所有裝置支援 HEIC 解碼或 WebP 編碼。既有照片不重新壓縮，倒數 GIF 不變。
+- 新增收據預覽、列表及詳情顯示實際 Blob 容量（十進制 MB、兩位小數）；舊雲端模式只有 API 提供數字 size 時才顯示，不額外下載照片計算。上傳檔名依 MIME 調整。現有本機 IndexedDB schema 不變。
+- 已重新讀取 main 核對 blob 及關鍵程式片段；未完成真實瀏覽器壓縮、iPhone HEIC、畫質、容量及 Pages 部署驗證。Cloudflare 遷移仍待開發。
