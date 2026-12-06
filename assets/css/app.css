@@ -2731,6 +2731,11 @@ html[data-material="outline"] #overlay #tpCountdownEditor :is(#tpCdSource,#tpCdM
   outline:2px solid var(--cheap-ink,#000)!important;
   outline-offset:-3px!important;
  }
+ html[data-material="outline"] #screen #fxv6 .fxv6-inputrow input:focus{
+  outline:none!important;
+  outline-offset:0!important;
+  box-shadow:none!important;
+ }
 }
 
 @layer cheap-material{
