@@ -2867,3 +2867,13 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
   background:#fff!important;
  }
 }
+
+/* Currency selection: theme tint on the active field in both materials. */
+@layer cheap-material{
+ html #screen #fxv6 .fxv6-field.active{
+  background:color-mix(in srgb,var(--cheap-ink) 9%,white)!important;
+  border-color:var(--cheap-ink)!important;
+  box-shadow:inset 0 0 0 1px var(--cheap-ink)!important;
+ }
+ html #screen #fxv6 .fxv6-inputrow input:focus{outline:none!important;box-shadow:none!important;caret-color:transparent;}
+}
