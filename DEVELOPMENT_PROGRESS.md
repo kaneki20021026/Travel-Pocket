@@ -1,6 +1,6 @@
 # Cheap.com（原 Travel Pocket）— 開發進度與新對話交接紀錄
 
-> 最新交接請見文末第 32 節（2026-12-06 HTML／CSS／JavaScript 拆分）。歷史功能狀態以最新節及 main 為準。
+> 最新交接請見文末第 32 節（2026-12-06 地圖切頁保留修正）；拆檔結構與回歸測試見第 31 節。歷史功能狀態以最新節及 main 為準。
 
 > 更新日期：2026-12-06
 > GitHub Repository：[`kaneki20021026/Travel-Pocket`](https://github.com/kaneki20021026/Travel-Pocket)  
@@ -12,12 +12,12 @@
 
 **Cheap.com**（原顯示名稱：Travel Pocket）是以手機、尤其 iPhone Safari / 加入主畫面（Home Screen）使用為主的日本旅行 HTML/PWA 工具。GitHub repository 仍為 `kaneki20021026/Travel-Pocket`，歷史程式內部儲存鍵及檔名沿用 Travel Pocket，以保護既有資料。
 
-- 目前以單一 `index.html` 承載 HTML、CSS、JavaScript。
+- 已分離 HTML、CSS、JavaScript：`index.html` 為頁面骨架，樣式及腳本位於 `assets/css/`、`assets/js/`；完整結構見第 31.2 節。
 - 採用手機本機儲存旅程資料，以及 JSON 匯出備份／匯入還原；不以雲端帳號同步為必要功能。
 - 主要底部分頁：**首頁、行程、附近、收據、其他**。
 - 視覺方向：淺藍色、液態玻璃（glass / blur）、精準的 iPhone 安全區和元素對齊。
 - 使用者要求：每次只修改指定範圍；保留其餘 UI、圖示、功能與資料。
-- 一般工作流程：讀取 GitHub `main` 最新 `index.html` → 找到相關程式 → 最小幅度修改 → 檢查 JavaScript 語法 → commit 到 GitHub → 回覆 commit SHA。
+- 一般工作流程：讀取 GitHub `main` 最新 `index.html`、相關 `assets/` 檔案及 `sw.js` → 找到相關程式 → 最小幅度修改 → 檢查 JavaScript 語法 → commit 到 GitHub → 回覆 commit SHA。
 - 若使用者要求「先預覽／先展示」，**先在對話提供可互動 HTML 原型，取得確認後才修改 GitHub**。
 
 ## 2. 最近已完成修改（由舊到新）
@@ -1027,3 +1027,26 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 使用者回報每次切換首頁／附近重新載入。專項測試重現：玻璃模式保留 iframe，線框模式切到附近即失去原 iframe。線框觀察器插入 `.tp-pixel-frame-svg`，原 tpMapMorph 按 childNodes 位置比對，因額外子元素錯位而替換地圖祖先節點。此次只在子節點對照中排除觀察器擁有的裝飾 SVG，保留其 DOM 與實際地圖，不移除線框設計。
 
 修正前專項測試失敗，修正後玻璃／線框兩模式的首頁、附近、行程、其他、收據切換均保留兩個預載 iframe 及 contentWindow。新增 tests/map-retention.cjs。原 CSS、API、資料、定位門檻及預載方式不改；同步資源版本與 worker manifest。原重構原文檢查改為排除此項明確核准的 tpMapMorph 修正，其餘仍比對原碼。此前 330 組靜態視覺測試沒有涵蓋線框模式 iframe 生命週期，不能當作此問題已驗證的證據。實際 Google 地圖內部行為及 iPhone 實機待確認。
+
+
+### 32.1 提交與版本對照
+
+| 提交 | 內容 |
+| --- | --- |
+| [969cbb5](https://github.com/kaneki20021026/Travel-Pocket/commit/969cbb5808cb460870a978aa6b9a2a97928929b8) | 拆分前基準；已保留備份分支 `backup/before-file-split-969cbb5` |
+| [f972c5e](https://github.com/kaneki20021026/Travel-Pocket/commit/f972c5e8c972ff8dcc03506f8510f49d9362c72b) | 分離 HTML／CSS／JS、同步離線 shell、加入測試及維護工具 |
+| [e52916c](https://github.com/kaneki20021026/Travel-Pocket/commit/e52916c31f79d5945609a0824cad7746a6705363) | 修正線框 SVG 造成地圖祖先節點錯配及切頁重載，加入地圖保留專項測試 |
+
+本次文件更新已重新讀取 main 的進度文件及 `assets/js/app.js` 地圖實作，確認裝飾 SVG 排除邏輯仍在；主程式 blob 為 `fe9e4f80943f3ce520949a9c29f514c1927e45ad`。本次只更新文件，沒有再次修改網站程式或旅行資料，也沒有新增一輪實機驗收。
+
+### 32.2 地圖機制及測試邊界
+
+- 首頁／附近使用常駐容器，透過 hidden 切換；更新時保留原 iframe，避免銷毀其 browsing context。
+- `tpSyncMapPreloads()` 保留分類變更、約 180 米位移及 30 分鐘到期判斷；最後仍有「新舊 src 不同」檢查，因此 30 分鐘到期不代表一定重新載入同一 URL。不要把它描述成每 30 分鐘強制刷新。
+- 此前專項測試在 Chromium 以地圖替身重現線框模式失敗，修正後兩種材質切換全部五個分頁均保留兩個 iframe 及原 contentWindow；此結果不等於真實 Google Maps 的內部請求完全不刷新。
+- 使用者已指出觸發時機為「每次切換首頁或者附近」，但目前尚未收到修正後實機成功的回覆。iPhone Safari／主畫面、Google Maps 真實載入、GPS 變動、背景恢復及部署快取仍待確認。
+- 第 31 節的 330 組畫面對照屬拆檔階段結果，不能擴大解讀為本次修正後重新跑過整套測試；本次地圖修正已做專項保留、語法及更新後的一致性檢查。
+
+### 32.3 下一次接續
+
+先讀 main 最新本文件、`assets/js/app.js`、`assets/js/outline-frames.js`、`index.html` 及 `sw.js`。維持兩個地圖 iframe 的身份及 browsing context，避免新增裝飾 DOM 再次干擾位置比對。修改外部資源後同步執行 `npm run assets:version`，一併提交資源、HTML 及 worker；不要清除使用者網站資料。Cloudflare 同步遷移仍屬未實作需求。
