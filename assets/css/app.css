@@ -2877,3 +2877,9 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
  }
  html #screen #fxv6 .fxv6-inputrow input:focus{outline:none!important;box-shadow:none!important;caret-color:transparent;}
 }
+
+/* Checklist: edit existing task text without changing normal checklist layout. */
+#screen .tp-other-root .tp-other-task-text{flex:1;min-width:0;width:0;margin:0;padding:3px 0;border:0;border-radius:0;background:transparent;color:var(--cheap-ink);font:inherit;font-size:16px;font-weight:500;outline:none;box-shadow:none}
+#screen .tp-other-root .tp-other-task-text:focus{box-shadow:0 1px 0 var(--cheap-ink)}
+#screen .tp-other-root .tp-other-editcat .name{display:block;width:100%;min-width:0;height:100%;padding:0 14px 0 4px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#screen .tp-other-root .tp-other-editcat.active .name{background:var(--theme-action,var(--cheap-ink));color:#fff}
