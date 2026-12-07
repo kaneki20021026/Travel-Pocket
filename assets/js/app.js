@@ -913,7 +913,7 @@ function tpLinkIconPreload(){
 function tpLinkIconMount(root){
  for(const slot of root.querySelectorAll('[data-tp-link-icon]')){
   const img=tpLinkIconGet(slot.dataset.siteUrl,slot.dataset.tpLinkIcon,slot.dataset.customIcon==='1');
-  slot.prepend(img);
+  if(root.contains(img)){const copy=img.cloneNode(false);copy.onerror=()=>linkFaviconError(copy);slot.prepend(copy);}else slot.prepend(img);
  }
 }
 
@@ -1075,7 +1075,7 @@ function tpOtherRefresh(){
  if(page!=='links')return;
  const panel=$('screen')?.querySelector('[data-tp-view="other"]');
  if(!panel)return;
- panel.innerHTML=linksPage();
+ tpLinkIconPreload();panel.innerHTML=linksPage();tpLinkIconMount(panel);
  const view=$('tpOtherCatViewport');
  if(view){view.scrollLeft=tpOtherCategoryScroll;tpOtherBindCategory(view);}
 }
