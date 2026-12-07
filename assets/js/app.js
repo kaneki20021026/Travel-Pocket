@@ -198,6 +198,7 @@ function tpSyncMapPreloads(){
  if(changed)tpMapSharedState={category,lat:position.lat,lng:position.lng,updatedAt:(!p||moved||due)?Date.now():p.updatedAt,url};
 }
 function tpMapRenderPanels(){
+ tpLinkIconPreload();
  tpMapEnsurePanels();
  const screen=$('screen');
  for(const [id,view] of [['home',homePage],['nearby',nearbyPage]]){
@@ -209,7 +210,7 @@ function tpMapRenderPanels(){
  if(page==='home'||page==='nearby'){
   if(other.childNodes.length)other.replaceChildren();other.hidden=true;
  }else{
-  other.innerHTML=({trip:tripPage,receipts:receiptPage,links:linksPage}[page])();other.hidden=false;
+  other.innerHTML=({trip:tripPage,receipts:receiptPage,links:linksPage}[page])();if(page==='links')tpLinkIconMount(other);other.hidden=false;
  }
  tpSyncMapPreloads();
 }
@@ -895,6 +896,27 @@ function siteFavicon(url){
   // On failure use Google's favicon service, then fall back to the original link icon.
   try{return new URL('/favicon.ico',url).href;}catch{return '';}
 }
+const tpLinkIconCache=new Map();
+function tpLinkIconKey(url,source){return JSON.stringify([url,source]);}
+function tpLinkIconGet(url,source,custom){
+ const key=tpLinkIconKey(url,source);let img=tpLinkIconCache.get(key);if(img)return img;
+ img=new Image();img.className='site-favicon';img.alt='';img.referrerPolicy='no-referrer';img.loading='eager';img.dataset.siteUrl=url;img.dataset.customIcon=custom?'1':'0';img.onerror=()=>linkFaviconError(img);tpLinkIconCache.set(key,img);img.src=source;return img;
+}
+function tpLinkIconPreload(){
+ const keys=new Set();
+ for(const item of (Array.isArray(data.favs)?data.favs:[])){
+  const url=normalizeLinkUrl(item?.url);if(!url||!String(item.name||'').trim())continue;
+  const source=item.iconData||item.iconUrl||siteFavicon(url);keys.add(tpLinkIconKey(url,source));tpLinkIconGet(url,source,!!(item.iconData||item.iconUrl));
+ }
+ for(const key of tpLinkIconCache.keys())if(!keys.has(key))tpLinkIconCache.delete(key);
+}
+function tpLinkIconMount(root){
+ for(const slot of root.querySelectorAll('[data-tp-link-icon]')){
+  const img=tpLinkIconGet(slot.dataset.siteUrl,slot.dataset.tpLinkIcon,slot.dataset.customIcon==='1');
+  slot.prepend(img);
+ }
+}
+
 function linkFaviconError(img){
   if(img.dataset.customIcon==='1'&&img.dataset.fallback!=='custom'){
     img.dataset.fallback='custom';img.dataset.customIcon='0';img.src=siteFavicon(img.dataset.siteUrl);return;
@@ -1260,7 +1282,7 @@ function linksPage(){
   const valid=(Array.isArray(data.favs)?data.favs:[]).map((item,index)=>({item,index,url:normalizeLinkUrl(item?.url)})).filter(({item,url})=>item&&url&&String(item.name||'').trim());
   const links=valid.map(({item,url})=>
     '<a class="tp-other-link-row" href="'+escapeHtml(url)+'" target="_blank" rel="noopener noreferrer" aria-label="開啟 '+escapeHtml(item.name)+'">'+
-      '<span class="tp-other-link-favicon"><img class="site-favicon" src="'+escapeHtml(item.iconData||item.iconUrl||siteFavicon(url))+'" data-site-url="'+escapeHtml(url)+'" data-custom-icon="'+(item.iconData||item.iconUrl?'1':'0')+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="linkFaviconError(this)">'+icon('link')+'</span>'+
+      '<span class="tp-other-link-favicon" data-tp-link-icon="'+escapeHtml(item.iconData||item.iconUrl||siteFavicon(url))+'" data-site-url="'+escapeHtml(url)+'" data-custom-icon="'+(item.iconData||item.iconUrl?'1':'0')+'">'+icon('link')+'</span>'+
       '<span class="tp-other-link-copy"><b>'+escapeHtml(item.name)+'</b><small>'+escapeHtml(item.note||new URL(url).hostname.replace(/^www\./,''))+'</small></span>'+
       icon('chevron')+'</a>').join('');
   return '<div class="tp-other-root"><div class="tab-title">'+icon('layout-grid')+'<span>其他</span></div>'+
