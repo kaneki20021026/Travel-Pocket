@@ -1087,6 +1087,7 @@ function tpOtherSaveTaskText(input){
  input.value=task.text;
 }
 function tpOtherCommitTaskEdits(){
+ tpOtherSaveNewTask($('tpOtherNewTask'),false,false);
  document.querySelectorAll('#tpOtherChecklist input[data-tp-other-edit-task]').forEach(tpOtherSaveTaskText);
 }
 function tpOtherRefresh(){
@@ -1114,14 +1115,15 @@ function tpOtherSnapCategory(view){
  const target=Math.max(0,Math.min(max,Math.round(view.scrollLeft/unit)*unit));
  if(Math.abs(target-view.scrollLeft)>1)view.scrollTo({left:target,behavior:'smooth'});
 }
-function tpOtherSaveNewTask(input,refocus){
- if(!input||!input.isConnected||input.dataset.saved)return;
+function tpOtherSaveNewTask(input,refocus,refresh=true){
+ if(!input||!input.isConnected||input.dataset.saved||input.dataset.tpOtherComposing==='1')return;
  const text=input.value.trim();if(!text)return;
- input.dataset.saved='yes';
  const cl=tpOtherChecklist();
  if(cl.tasks.length>=500){toast('已達待辦事項上限');return;}
+ input.dataset.saved='yes';
  cl.tasks.push({id:tpOtherId(),category:tpOtherSelectedCategory,text,done:false});
- persist();tpOtherRefresh();
+ persist();
+ if(refresh)tpOtherRefresh();
  if(refocus)$('tpOtherNewTask')?.focus();
 }
 function tpOtherReadPhoto(file){
@@ -1193,11 +1195,15 @@ document.addEventListener('click',ev=>{
  if(row&& !ev.target.closest('input'))$('tpOtherNewTask')?.focus();
 });
 document.addEventListener('compositionstart',ev=>{
- if(ev.target.matches('input[data-tp-other-edit-task]'))ev.target.dataset.tpOtherComposing='1';
+ if(ev.target.matches('input[data-tp-other-edit-task],#tpOtherNewTask'))ev.target.dataset.tpOtherComposing='1';
 });
 document.addEventListener('compositionend',ev=>{
- if(!ev.target.matches('input[data-tp-other-edit-task]'))return;
+ if(!ev.target.matches('input[data-tp-other-edit-task],#tpOtherNewTask'))return;
  delete ev.target.dataset.tpOtherComposing;
+ if(ev.target.id==='tpOtherNewTask'){
+  if(document.activeElement!==ev.target)tpOtherSaveNewTask(ev.target,false);
+  return;
+ }
  if(document.activeElement!==ev.target)tpOtherSaveTaskText(ev.target);
 });
 document.addEventListener('keydown',ev=>{
@@ -1217,6 +1223,25 @@ document.addEventListener('focusout',ev=>{
   const input=ev.target;setTimeout(()=>tpOtherSaveNewTask(input,false),0);
  }
 });
+// iOS may dismiss the keyboard without blurring the input.
+let tpOtherKeyboardSession=null;
+document.addEventListener('focusin',ev=>{
+ if(ev.target.id!=='tpOtherNewTask')return;
+ const v=window.visualViewport;
+ tpOtherKeyboardSession={input:ev.target,base:Math.max(v?.height||0,document.documentElement.clientHeight,window.innerHeight),opened:false,width:window.innerWidth};
+});
+function tpOtherWatchKeyboard(){
+ const s=tpOtherKeyboardSession,v=window.visualViewport;
+ if(!s||!v||!s.input.isConnected||document.activeElement!==s.input||window.innerWidth!==s.width){tpOtherKeyboardSession=null;return;}
+ if(v.scale!==1)return;
+ if(s.base-v.height>150)s.opened=true;
+ if(s.opened&&s.base-v.height<70){
+  tpOtherKeyboardSession=null;
+  s.input.blur();
+  tpOtherSaveNewTask(s.input,false);
+ }
+}
+window.visualViewport?.addEventListener('resize',tpOtherWatchKeyboard);
 window.addEventListener('pagehide',tpOtherCommitTaskEdits);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)tpOtherCommitTaskEdits();});
 document.addEventListener('change',ev=>{
