@@ -1050,3 +1050,7 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 ### 32.3 下一次接續
 
 先讀 main 最新本文件、`assets/js/app.js`、`assets/js/outline-frames.js`、`index.html` 及 `sw.js`。維持兩個地圖 iframe 的身份及 browsing context，避免新增裝飾 DOM 再次干擾位置比對。修改外部資源後同步執行 `npm run assets:version`，一併提交資源、HTML 及 worker；不要清除使用者網站資料。Cloudflare 同步遷移仍屬未實作需求。
+
+
+### C4 地圖同步淡入（2026-12-07）
+首頁及附近地圖恢復分類搜尋，加入自製定位參考、180ms 淡出、背景 iframe 預載及 800ms 共用透明度淡入。保留頁面 morph 及定位刷新門檻。分類搜尋可能改變地圖中心；藍點並非原生定位。正式站實機及離線回歸測試待驗證。
