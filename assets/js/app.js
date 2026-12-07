@@ -13,7 +13,7 @@ function experimentalGoogleEmbedUrl(){
   // C4: category search with a local position-reference overlay.
   if(!loc)return '';
   const lat=loc.lat.toFixed(7),lng=loc.lng.toFixed(7);
-  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(({store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'train stations'}[category]||'附近地點')+' near '+lat+','+lng);
+  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(({store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'車站'}[category]||'附近地點'));
 }
 function safeUrl(u){try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?x.href:'';}catch{return '';}}
 function normalizeLinkUrl(raw){
@@ -126,21 +126,23 @@ function tpMapEnsurePanels(){
 }
 
 const tpC4States=new WeakMap();
+function tpC4FrameStyle(f,z){f.style.cssText='position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;border:0!important;border-radius:0!important;display:block;z-index:'+z+';margin:0;padding:0;opacity:1';}
 function tpC4Bind(frame){
  if(!frame)return null;
  const box=frame.parentElement;let st=tpC4States.get(box);if(st)return st;
  box.style.position='relative';box.style.overflow='hidden';
  if(box.classList.contains('tp-near-map')){box.style.padding='0';box.style.gap='0';box.style.borderRadius='17px';box.style.background='transparent';}
- frame.style.borderRadius='inherit';
+ box.style.height=box.classList.contains('tp-near-map')?'320px':'200px';box.style.isolation='isolate';
+ tpC4FrameStyle(frame,1);
  const dot=document.createElement('span'),guard=document.createElement('button');
  dot.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border:3px solid white;background:#4285f4;border-radius:50%;box-shadow:0 0 0 1px #4285f4,0 0 0 20px #4285f425;pointer-events:none;z-index:3;box-sizing:border-box';
  dot.title='定位參考（搜尋可能偏移）';dot.setAttribute('aria-hidden','true');
  guard.type='button';guard.setAttribute('aria-label','隱藏定位參考並操作地圖');guard.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;border:0;background:transparent;padding:0;touch-action:none';
  dot.style.opacity='0';guard.hidden=true;box.append(dot,guard);
- st={box,frame,dot,guard,phase:'loading',spare:null,timer:0,raf:0,url:frame.dataset.c4Src||frame.getAttribute('src'),pending:false};tpC4States.set(box,st);
+ st={box,frame,dot,guard,phase:'loading',spare:null,timer:0,raf:0,url:frame.dataset.c4Src||frame.getAttribute('src'),pending:false,desired:frame.dataset.c4Src||frame.getAttribute('src')};tpC4States.set(box,st);
  frame.addEventListener('load',()=>{if(st.phase!=='loading'||st.frame!==frame)return;setTimeout(()=>{if(st.phase!=='loading'||st.frame!==frame||!box.isConnected)return;st.phase='armed';dot.style.transition='opacity 800ms ease-in-out';dot.style.opacity='1';guard.hidden=false;},350);});
  if(st.url)frame.src=st.url;
- guard.addEventListener('click',()=>{if(st.phase!=='armed')return;st.phase='active';guard.hidden=true;dot.style.opacity='0';dot.style.transition='opacity 180ms ease-out';tpC4Preload(st,st.url);});
+ guard.addEventListener('click',()=>{if(st.phase!=='armed')return;st.phase='active';guard.hidden=true;dot.style.transition='opacity 180ms ease-out';dot.style.opacity='0';tpC4Preload(st,st.desired);});
  return st;
 }
 function tpC4Preload(st,url){
@@ -148,8 +150,8 @@ function tpC4Preload(st,url){
  if(st.spare?.url===url)return;
  if(st.spare){clearTimeout(st.spare.timer);clearTimeout(st.spare.settle);st.spare.frame.remove();}
  const f=st.frame.cloneNode(false);f.removeAttribute('id');f.removeAttribute('src');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.inert=true;
- f.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:inherit;z-index:0;pointer-events:none;opacity:1';
- st.frame.style.position='relative';st.frame.style.zIndex='1';
+ tpC4FrameStyle(f,0);f.style.pointerEvents='none';f.dataset.c4Src=url;
+ st.frame.style.zIndex='1';
  const e={frame:f,url,ready:false,timer:0,settle:0};st.spare=e;
  f.addEventListener('load',()=>{if(st.spare!==e)return;clearTimeout(e.settle);e.settle=setTimeout(()=>{if(st.spare!==e)return;e.ready=true;clearTimeout(e.timer);if(st.pending)tpC4Swap(st);},350);});
  e.timer=setTimeout(()=>{if(st.spare!==e)return;clearTimeout(e.settle);f.remove();st.spare=null;st.pending=false;},20000);
@@ -161,10 +163,10 @@ function tpC4Swap(st){
  const old=st.frame,next=e.frame,id=old.id;old.removeAttribute('id');if(id)next.id=id;
  st.frame=next;st.url=e.url;for(const k of ['home','nearby'])if(tpMapFrames[k]===old)tpMapFrames[k]=next;
  next.style.zIndex='2';next.style.opacity='0';old.style.pointerEvents='none';st.dot.style.transition='none';st.dot.style.opacity='0';
- let start=null;const tick=now=>{if(!st.box.isConnected){old.remove();return;}if(start===null)start=now;const t=Math.min(1,(now-start)/800),v=t*t*(3-2*t);next.style.opacity=String(v);st.dot.style.opacity=String(v);if(t<1){st.raf=requestAnimationFrame(tick);return;}old.remove();next.style.cssText='border-radius:inherit';next.inert=false;next.removeAttribute('aria-hidden');next.removeAttribute('tabindex');st.phase='armed';st.guard.hidden=false;tpC4Preload(st,st.url);};st.raf=requestAnimationFrame(tick);
+ let start=null;const tick=now=>{if(!st.box.isConnected){old.remove();return;}if(start===null)start=now;const t=Math.min(1,(now-start)/800),v=t*t*(3-2*t);next.style.opacity=String(v);st.dot.style.opacity=String(v);if(t<1){st.raf=requestAnimationFrame(tick);return;}old.remove();tpC4FrameStyle(next,1);next.inert=false;next.removeAttribute('aria-hidden');next.removeAttribute('tabindex');st.phase='armed';st.guard.hidden=false;st.pending=st.desired!==st.url;tpC4Preload(st,st.desired||st.url);};st.raf=requestAnimationFrame(tick);
 }
 function tpC4ResetOutside(target){
- for(const frame of Object.values(tpMapFrames)){const st=frame&&tpC4States.get(frame.parentElement);if(!st||st.phase!=='active'||(target&&st.box.contains(target)))continue;clearTimeout(st.timer);st.timer=setTimeout(()=>{if(st.phase!=='active'||!st.box.isConnected)return;st.pending=true;tpC4Preload(st,st.url);tpC4Swap(st);},180);}
+ for(const frame of Object.values(tpMapFrames)){const st=frame&&tpC4States.get(frame.parentElement);if(!st||st.phase!=='active'||(target&&st.box.contains(target)))continue;clearTimeout(st.timer);st.timer=setTimeout(()=>{if(st.phase!=='active'||!st.box.isConnected)return;st.pending=true;tpC4Preload(st,st.desired||st.url);tpC4Swap(st);},180);}
 }
 document.addEventListener('pointerdown',e=>tpC4ResetOutside(e.target),{capture:true,passive:true});
 window.addEventListener('scroll',()=>tpC4ResetOutside(null),{capture:true,passive:true});
@@ -174,12 +176,12 @@ function tpSyncMapPreloads(){
  const p=tpMapSharedState,moved=!!(p&&haversine(p.lat,p.lng,loc.lat,loc.lng)>=TP_MAP_MOVE_METERS);
  const due=!!(p&&Date.now()-p.updatedAt>=TP_MAP_REFRESH_MS);
  const changed=!p||p.category!==category||moved||due;
- const url=experimentalGoogleEmbedUrl();
+ const url=changed?experimentalGoogleEmbedUrl():(p.url||experimentalGoogleEmbedUrl());
  for(const id of ['home','nearby']){
   const frame=tpMapFrames[id];
-  if(!frame?.isConnected||!url)continue;const st=tpC4Bind(frame);if(st.phase==='fading')continue;if(changed&&st.url!==url){st.pending=true;tpC4Preload(st,url);tpC4Swap(st);}else if(!st.spare)tpC4Preload(st,st.url||url);
+  if(!frame?.isConnected||!url)continue;const st=tpC4Bind(frame);st.desired=url;if(st.phase==='fading')continue;if(st.url!==url){st.pending=true;tpC4Preload(st,url);tpC4Swap(st);}else{if(st.spare&&st.spare.url!==url)st.pending=false;tpC4Preload(st,url);}
  }
- if(changed)tpMapSharedState={category,lat:loc.lat,lng:loc.lng,updatedAt:Date.now()};
+ if(changed)tpMapSharedState={category,lat:loc.lat,lng:loc.lng,updatedAt:Date.now(),url};
 }
 function tpMapRenderPanels(){
  tpMapEnsurePanels();
