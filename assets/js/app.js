@@ -198,6 +198,7 @@ function tpSyncMapPreloads(){
  if(changed)tpMapSharedState={category,lat:position.lat,lng:position.lng,updatedAt:(!p||moved||due)?Date.now():p.updatedAt,url};
 }
 function tpMapRenderPanels(){
+ tpOtherCommitTaskEdits();
  tpLinkIconPreload();
  tpMapEnsurePanels();
  const screen=$('screen');
@@ -977,7 +978,7 @@ function tpOtherCardHeader(kind,iconId,name,sub,tag){
 function tpOtherToolbar(){
  const cl=tpOtherChecklist();
  const tabs=cl.categories.map(c=>tpOtherEditingCategories?
-   '<div class="tp-other-editcat" data-tp-other-drag="'+escapeHtml(c)+'"><span class="name">'+escapeHtml(c)+'</span><button type="button" class="tp-other-cat-delete" data-tp-other-action="delete-category" data-tp-other-cat="'+escapeHtml(c)+'" aria-label="刪除'+escapeHtml(c)+'">×</button></div>':
+   '<div class="tp-other-editcat'+(c===tpOtherSelectedCategory?' active':'')+'" data-tp-other-drag="'+escapeHtml(c)+'"><button type="button" class="name" data-tp-other-action="select-category" data-tp-other-cat="'+escapeHtml(c)+'" aria-pressed="'+(c===tpOtherSelectedCategory)+'">'+escapeHtml(c)+'</button><button type="button" class="tp-other-cat-delete" data-tp-other-action="delete-category" data-tp-other-cat="'+escapeHtml(c)+'" aria-label="刪除'+escapeHtml(c)+'">×</button></div>':
    '<button type="button" class="tp-other-cat'+(c===tpOtherSelectedCategory?' active':'')+'" data-tp-other-action="select-category" data-tp-other-cat="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>').join('');
  return '<div class="tp-other-toolbar"><div id="tpOtherCatViewport" class="tp-other-viewport'+(tpOtherEditingCategories?' editing':'')+'"><div class="tp-other-track">'+tabs+'</div></div>'+
  '<div class="tp-other-tools">'+(tpOtherEditingCategories?'<button type="button" class="tp-other-tool" data-tp-other-action="add-category" aria-label="新增分類">'+icon('plus')+'</button>':'')+
@@ -985,13 +986,18 @@ function tpOtherToolbar(){
 }
 function tpOtherChecklistBody(){
  const cl=tpOtherChecklist(),current=tpOtherSelectedCategory;
- const items=cl.tasks.filter(t=>t.category===current).map(t=>
-  '<div class="tp-other-task'+(t.done?' done':'')+'"><label><input type="checkbox" class="tp-other-check" data-tp-other-task="'+escapeHtml(t.id)+'"'+(t.done?' checked':'')+'><span>'+escapeHtml(t.text)+'</span></label>'+
-  '<button type="button" class="tp-other-trash" data-tp-other-action="delete-task" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="刪除事項">'+icon('trash')+'</button></div>').join('');
+ const items=cl.tasks.filter(t=>t.category===current).map(t=>{
+  const id=escapeHtml(t.id),text=escapeHtml(t.text);
+  const check='<input type="checkbox" class="tp-other-check" data-tp-other-task="'+id+'"'+(t.done?' checked':'')+(tpOtherEditingCategories?' aria-label="完成：'+text+'"':'')+'>';
+  return '<div class="tp-other-task'+(t.done?' done':'')+'">'+(tpOtherEditingCategories?
+   check+'<input type="text" class="tp-other-task-text" data-tp-other-edit-task="'+id+'" value="'+text+'" maxlength="90" enterkeyhint="done" autocomplete="off" aria-label="編輯事項">'+
+   '<button type="button" class="tp-other-trash" data-tp-other-action="delete-task" data-tp-other-id="'+id+'" aria-label="刪除事項">'+icon('trash')+'</button>':
+   '<label>'+check+'<span>'+text+'</span></label>')+'</div>';
+ }).join('');
  const add=tpOtherAddingCategory?'<form id="tpOtherCategoryForm" class="tp-other-formrow"><input name="name" required maxlength="20" placeholder="新增分類名稱"><button class="tp-other-primary" type="submit">加入</button><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-add-category">取消</button></form>':'';
  const del=tpOtherDeletingCategory?'<div class="tp-other-confirm">刪除「'+escapeHtml(tpOtherDeletingCategory)+'」？此分類的事項會保留並轉移到另一分類。<div class="tp-other-actions"><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-delete-category">取消</button><button class="tp-other-secondary tp-other-danger" type="button" data-tp-other-action="confirm-delete-category">確認刪除</button></div></div>':'';
- return tpOtherToolbar()+(tpOtherEditingCategories?'<p class="tp-other-help">輕掃瀏覽分類，長按約 0.25 秒可拖曳排序。</p>':'')+add+del+
- (tpOtherEditingCategories?'':items+
+ return tpOtherToolbar()+(tpOtherEditingCategories?'<p class="tp-other-help">輕掃瀏覽分類，點選切換，長按約 0.25 秒可拖曳排序。</p>':'')+add+del+
+ items+(tpOtherEditingCategories?'':
  '<div class="tp-other-blank" id="tpOtherBlankRow"><span class="tp-other-blank-square" aria-hidden="true"></span><input type="text" id="tpOtherNewTask" enterkeyhint="done" maxlength="90" autocomplete="off" placeholder="輸入新事項…" aria-label="輸入新事項"></div>');
 }
 function tpOtherTicketImagePicker(){
@@ -1071,8 +1077,21 @@ function tpOtherWidgets(){
  tpOtherCardHeader('list','check','旅行清單 Checklist',todo.length+' 項待完成',tpOtherCollapsedItems().category)+
  (checkOpen?'<div class="tp-other-content">'+tpOtherChecklistBody()+'</div>':'<div class="tp-other-summary">'+tpOtherSummary()+'</div>')+'</section>';
 }
+function tpOtherSaveTaskText(input){
+ if(!input||input.dataset.tpOtherComposing==='1')return;
+ const task=tpOtherChecklist().tasks.find(t=>String(t.id)===input.dataset.tpOtherEditTask);
+ if(!task)return;
+ const text=input.value.trim();
+ if(!text){input.value=task.text;return;}
+ if(text!==task.text){task.text=text;persist();}
+ input.value=task.text;
+}
+function tpOtherCommitTaskEdits(){
+ document.querySelectorAll('#tpOtherChecklist input[data-tp-other-edit-task]').forEach(tpOtherSaveTaskText);
+}
 function tpOtherRefresh(){
  if(page!=='links')return;
+ tpOtherCommitTaskEdits();
  const panel=$('screen')?.querySelector('[data-tp-view="other"]');
  if(!panel)return;
  tpLinkIconPreload();panel.innerHTML=linksPage();tpLinkIconMount(panel);
@@ -1132,10 +1151,12 @@ function tpOtherHandleClick(ev){
  const btn=ev.target.closest('[data-tp-other-action]');if(!btn||!btn.closest('.tp-other-root'))return;
  ev.preventDefault();ev.stopImmediatePropagation();
  const action=btn.dataset.tpOtherAction,cl=tpOtherChecklist(),id=btn.dataset.tpOtherId,name=btn.dataset.tpOtherCat;
+ if(action==='select-category'&&Date.now()<tpOtherBlockedClickUntil)return;
+ tpOtherCommitTaskEdits();
  switch(action){
  case 'fold-ticket':tpOtherOpen=tpOtherOpen==='ticket'?null:'ticket';break;
  case 'fold-list':tpOtherOpen=tpOtherOpen==='list'?null:'list';break;
- case 'select-category':if(Date.now()<tpOtherBlockedClickUntil)return;tpOtherSelectedCategory=name;break;
+ case 'select-category':if(!cl.categories.includes(name))return;tpOtherSelectedCategory=name;break;
  case 'toggle-categories-edit':tpOtherEditingCategories=!tpOtherEditingCategories;tpOtherAddingCategory=false;tpOtherDeletingCategory=null;tpOtherCategoryScroll=0;break;
  case 'add-category':tpOtherAddingCategory=true;tpOtherDeletingCategory=null;break;
  case 'cancel-add-category':tpOtherAddingCategory=false;break;
@@ -1150,7 +1171,7 @@ function tpOtherHandleClick(ev){
   if(tpOtherSelectedCategory===old)tpOtherSelectedCategory=to;
   tpOtherDeletingCategory=null;tpOtherCategoryScroll=0;persist();break;
  }
- case 'delete-task':cl.tasks=cl.tasks.filter(t=>t.id!==id);persist();break;
+ case 'delete-task':if(!tpOtherEditingCategories||tpOtherOpen!=='list')return;cl.tasks=cl.tasks.filter(t=>String(t.id)!==id);persist();break;
  case 'pick-ticket-image':$('tpOtherTicketImage')?.click();return;
  case 'remove-ticket-image':{
   tpOtherResetImageDraft(true);const input=$('tpOtherTicketImage');if(input)input.value='';
@@ -1171,17 +1192,35 @@ document.addEventListener('click',ev=>{
  const row=ev.target.closest('#tpOtherBlankRow');
  if(row&& !ev.target.closest('input'))$('tpOtherNewTask')?.focus();
 });
+document.addEventListener('compositionstart',ev=>{
+ if(ev.target.matches('input[data-tp-other-edit-task]'))ev.target.dataset.tpOtherComposing='1';
+});
+document.addEventListener('compositionend',ev=>{
+ if(!ev.target.matches('input[data-tp-other-edit-task]'))return;
+ delete ev.target.dataset.tpOtherComposing;
+ if(document.activeElement!==ev.target)tpOtherSaveTaskText(ev.target);
+});
 document.addEventListener('keydown',ev=>{
+ if(ev.isComposing||ev.keyCode===229||ev.target.dataset?.tpOtherComposing==='1')return;
+ if(ev.target.matches('input[data-tp-other-edit-task]')){
+  if(ev.key==='Enter'){ev.preventDefault();tpOtherSaveTaskText(ev.target);ev.target.blur();}
+  if(ev.key==='Escape'){ev.preventDefault();const task=tpOtherChecklist().tasks.find(t=>String(t.id)===ev.target.dataset.tpOtherEditTask);if(task)ev.target.value=task.text;ev.target.blur();}
+  return;
+ }
  if(ev.target.id!=='tpOtherNewTask')return;
  if(ev.key==='Enter'){ev.preventDefault();tpOtherSaveNewTask(ev.target,true);}
  if(ev.key==='Escape'){ev.target.value='';ev.target.blur();}
 });
 document.addEventListener('focusout',ev=>{
+ if(ev.target.matches('input[data-tp-other-edit-task]')){tpOtherSaveTaskText(ev.target);return;}
  if(ev.target.id==='tpOtherNewTask'&&ev.target.value.trim()){
   const input=ev.target;setTimeout(()=>tpOtherSaveNewTask(input,false),0);
  }
 });
+window.addEventListener('pagehide',tpOtherCommitTaskEdits);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tpOtherCommitTaskEdits();});
 document.addEventListener('change',ev=>{
+ if(ev.target.matches('input[data-tp-other-edit-task]')){tpOtherSaveTaskText(ev.target);return;}
  const task=ev.target.closest('input[data-tp-other-task]');
  if(task&&task.closest('.tp-other-root')){
   const t=tpOtherChecklist().tasks.find(x=>x.id===task.dataset.tpOtherTask);
