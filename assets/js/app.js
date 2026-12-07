@@ -13,7 +13,7 @@ function experimentalGoogleEmbedUrl(){
   // C4: category search with a local position-reference overlay.
   if(!loc)return '';
   const lat=loc.lat.toFixed(7),lng=loc.lng.toFixed(7);
-  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(({store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'車站'}[category]||'附近地點')+' near '+lat+','+lng);
+  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(({store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'train stations'}[category]||'附近地點')+' near '+lat+','+lng);
 }
 function safeUrl(u){try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?x.href:'';}catch{return '';}}
 function normalizeLinkUrl(raw){
@@ -130,12 +130,16 @@ function tpC4Bind(frame){
  if(!frame)return null;
  const box=frame.parentElement;let st=tpC4States.get(box);if(st)return st;
  box.style.position='relative';box.style.overflow='hidden';
+ if(box.classList.contains('tp-near-map')){box.style.padding='0';box.style.gap='0';box.style.borderRadius='17px';box.style.background='transparent';}
+ frame.style.borderRadius='inherit';
  const dot=document.createElement('span'),guard=document.createElement('button');
  dot.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border:3px solid white;background:#4285f4;border-radius:50%;box-shadow:0 0 0 1px #4285f4,0 0 0 20px #4285f425;pointer-events:none;z-index:3;box-sizing:border-box';
  dot.title='定位參考（搜尋可能偏移）';dot.setAttribute('aria-hidden','true');
  guard.type='button';guard.setAttribute('aria-label','隱藏定位參考並操作地圖');guard.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;border:0;background:transparent;padding:0;touch-action:none';
- box.append(dot,guard);
- st={box,frame,dot,guard,phase:'armed',spare:null,timer:0,raf:0,url:frame.getAttribute('src'),pending:false};tpC4States.set(box,st);
+ dot.style.opacity='0';guard.hidden=true;box.append(dot,guard);
+ st={box,frame,dot,guard,phase:'loading',spare:null,timer:0,raf:0,url:frame.dataset.c4Src||frame.getAttribute('src'),pending:false};tpC4States.set(box,st);
+ frame.addEventListener('load',()=>{if(st.phase!=='loading'||st.frame!==frame)return;setTimeout(()=>{if(st.phase!=='loading'||st.frame!==frame||!box.isConnected)return;st.phase='armed';dot.style.transition='opacity 800ms ease-in-out';dot.style.opacity='1';guard.hidden=false;},350);});
+ if(st.url)frame.src=st.url;
  guard.addEventListener('click',()=>{if(st.phase!=='armed')return;st.phase='active';guard.hidden=true;dot.style.opacity='0';dot.style.transition='opacity 180ms ease-out';tpC4Preload(st,st.url);});
  return st;
 }
@@ -144,7 +148,7 @@ function tpC4Preload(st,url){
  if(st.spare?.url===url)return;
  if(st.spare){clearTimeout(st.spare.timer);clearTimeout(st.spare.settle);st.spare.frame.remove();}
  const f=st.frame.cloneNode(false);f.removeAttribute('id');f.removeAttribute('src');f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.inert=true;
- f.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-height:none;z-index:0;pointer-events:none;opacity:1';
+ f.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-height:none;border-radius:inherit;z-index:0;pointer-events:none;opacity:1';
  st.frame.style.position='relative';st.frame.style.zIndex='1';
  const e={frame:f,url,ready:false,timer:0,settle:0};st.spare=e;
  f.addEventListener('load',()=>{if(st.spare!==e)return;clearTimeout(e.settle);e.settle=setTimeout(()=>{if(st.spare!==e)return;e.ready=true;clearTimeout(e.timer);if(st.pending)tpC4Swap(st);},350);});
@@ -157,7 +161,7 @@ function tpC4Swap(st){
  const old=st.frame,next=e.frame,id=old.id;old.removeAttribute('id');if(id)next.id=id;
  st.frame=next;st.url=e.url;for(const k of ['home','nearby'])if(tpMapFrames[k]===old)tpMapFrames[k]=next;
  next.style.zIndex='2';next.style.opacity='0';old.style.pointerEvents='none';st.dot.style.transition='none';st.dot.style.opacity='0';
- let start=null;const tick=now=>{if(!st.box.isConnected){old.remove();return;}if(start===null)start=now;const t=Math.min(1,(now-start)/800),v=t*t*(3-2*t);next.style.opacity=String(v);st.dot.style.opacity=String(v);if(t<1){st.raf=requestAnimationFrame(tick);return;}old.remove();next.style.cssText='';next.inert=false;next.removeAttribute('aria-hidden');next.removeAttribute('tabindex');st.phase='armed';st.guard.hidden=false;tpC4Preload(st,st.url);};st.raf=requestAnimationFrame(tick);
+ let start=null;const tick=now=>{if(!st.box.isConnected){old.remove();return;}if(start===null)start=now;const t=Math.min(1,(now-start)/800),v=t*t*(3-2*t);next.style.opacity=String(v);st.dot.style.opacity=String(v);if(t<1){st.raf=requestAnimationFrame(tick);return;}old.remove();next.style.cssText='border-radius:inherit';next.inert=false;next.removeAttribute('aria-hidden');next.removeAttribute('tabindex');st.phase='armed';st.guard.hidden=false;tpC4Preload(st,st.url);};st.raf=requestAnimationFrame(tick);
 }
 function tpC4ResetOutside(target){
  for(const frame of Object.values(tpMapFrames)){const st=frame&&tpC4States.get(frame.parentElement);if(!st||st.phase!=='active'||(target&&st.box.contains(target)))continue;clearTimeout(st.timer);st.timer=setTimeout(()=>{if(st.phase!=='active'||!st.box.isConnected)return;st.pending=true;tpC4Preload(st,st.url);tpC4Swap(st);},180);}
@@ -756,7 +760,7 @@ function homePage(){
  <div class="home-quick quick">${[['trip','calendar','行程'],['nearby','map','附近'],['receipts','receipt','收據'],['links','layout-grid','其他']].map(([p,ic,n])=>`<button data-page="${p}">${icon(ic)}${n}</button>`).join('')}
  <button type="button" data-action="hotelNav">${icon('hotel')}酒店</button></div>
  <section class="glass home-map-card"><div class="home-map-header"><span class="heading">${icon('map')} 附近地圖</span><div class="home-category-controls"><button class="home-category-arrow prev" type="button" data-action="cycleHomeNearbyPrev" aria-label="上一個附近地圖分類">${icon('chevron')}</button><span class="home-category">${escapeHtml(categories.find(x=>x[0]===category)?.[1]||'便利店')}</span><button class="home-category-arrow" type="button" data-action="cycleHomeNearby" aria-label="下一個附近地圖分類">${icon('chevron')}</button></div></div>
- ${loc?`<div class="tp-c4-map" style="position:relative;height:200px;border-radius:15px;overflow:hidden"><iframe class="home-map-iframe" title="Google Maps 附近預覽" loading="eager" referrerpolicy="strict-origin-when-cross-origin" src="${escapeHtml(experimentalGoogleEmbedUrl())}"></iframe></div>`:'<div class="home-map-placeholder">定位後顯示附近地圖；可於右上角設定更新定位</div>'}
+ ${loc?`<div class="tp-c4-map" style="position:relative;height:200px;border-radius:15px;overflow:hidden"><iframe class="home-map-iframe" title="Google Maps 附近預覽" loading="eager" referrerpolicy="strict-origin-when-cross-origin" data-c4-src="${escapeHtml(experimentalGoogleEmbedUrl())}"></iframe></div>`:'<div class="home-map-placeholder">定位後顯示附近地圖；可於右上角設定更新定位</div>'}
  </section>
  <a id="specialInfoLink" class="glass info-strip" href="${escapeHtml(specialInfo.url)}" target="_blank" rel="noopener noreferrer">${icon('alert')}<span class="special-info-copy"><span class="special-info-title">特別資訊</span><span class="special-info-result"><span id="specialInfoRightIcons" class="special-info-right-icons">${specialInfoRightIcons(specialInfo.text)}</span><small id="specialInfoDetail" title="${escapeHtml(specialInfo.text)}">${specialInfoMarkup(specialInfo.text)}</small></span></span><span class="special-info-right">${icon('chevron')}</span></a>
  <section class="glass home-trip-section"><div class="row between home-trip-heading"><span class="heading">${icon('calendar')} 今日行程</span><span class="home-trip-date">${escapeHtml(d.date)}</span><button class="home-trip-arrow" type="button" data-page="trip" aria-label="查看全部行程"><span>查看全部</span>${icon('chevron')}</button></div>
@@ -780,7 +784,7 @@ function nearbyPage(){
  return `<div class="tab-title">${icon('map')}<span>附近探索</span></div>
  <section class="glass">
    ${categoriesToolbar()}
-   ${loc?`<div class="nearby-map-shell google-map-shell tp-near-map tp-c4-map"><iframe id="googleMapFrame" title="Google Maps ${escapeHtml(n)}預覽" src="${escapeHtml(experimentalGoogleEmbedUrl())}" loading="eager" allow="geolocation; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'<div class="home-map-placeholder">取得定位後顯示 Google 地圖預覽</div>'}
+   ${loc?`<div class="nearby-map-shell google-map-shell tp-near-map tp-c4-map"><iframe id="googleMapFrame" title="Google Maps ${escapeHtml(n)}預覽" data-c4-src="${escapeHtml(experimentalGoogleEmbedUrl())}" loading="eager" allow="geolocation; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'<div class="home-map-placeholder">取得定位後顯示 Google 地圖預覽</div>'}
    <a class="tp-single-map-action" href="${escapeHtml(nearbyGoogleUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps 搜尋附近${escapeHtml(n)}">${icon('pin')} 在 Google Maps 搜尋附近${escapeHtml(n)}</a>
  </section>`;
 }
