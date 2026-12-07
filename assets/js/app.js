@@ -10,12 +10,10 @@ function nearbyGoogleUrl(cat=category){
 }
 // Experimental legacy Google Maps iframe endpoint: undocumented, may stop working or be frame-blocked.
 function experimentalGoogleEmbedUrl(){
-  // Legacy category preview; complete native search/location requires Google Maps itself.
+  // Scheme B: native coordinate pin; category search remains available in external Google Maps.
   if(!loc)return '';
   const lat=loc.lat.toFixed(7),lng=loc.lng.toFixed(7);
-  const terms={store:'便利店',pill:'藥妝店',toilet:'洗手間',train:'車站'};
-  const term=terms[category]||'附近地點';
-  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(term);
+  return 'https://maps.google.com/maps?output=embed&hl=zh-TW&z='+(category==='pill'?13:15)+'&ll='+encodeURIComponent(lat+','+lng)+'&q='+encodeURIComponent(lat+','+lng);
 }
 function safeUrl(u){try{const x=new URL(u);return ['https:','http:'].includes(x.protocol)?x.href:'';}catch{return '';}}
 function normalizeLinkUrl(raw){
