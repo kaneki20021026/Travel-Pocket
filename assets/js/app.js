@@ -1080,7 +1080,7 @@ function tpOtherWidgets(){
  tpOtherCardHeader('ticket','ticket','電子票券與預約資料',tickets.length+' 項預約資料','')+
  (ticketOpen?'<div class="tp-other-content">'+tpOtherTicketBody()+'</div>':'')+'</section>'+
  '<section class="tp-other-card'+(checkOpen?' tp-other-open':'')+'" id="tpOtherChecklist">'+
- tpOtherCardHeader('list','check','旅行清單 Checklist',todo.length+' 項待完成',tpOtherCollapsedItems().category)+
+ tpOtherCardHeader('list','check','旅行清單',todo.length+' 項待完成',tpOtherCollapsedItems().category)+
  (checkOpen?'<div class="tp-other-content">'+tpOtherChecklistBody()+'</div>':'<div class="tp-other-summary">'+tpOtherSummary()+'</div>')+'</section>';
 }
 function tpOtherSaveTaskText(input){
