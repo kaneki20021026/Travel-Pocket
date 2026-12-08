@@ -2967,3 +2967,16 @@ html[data-material="outline"] #screen .glass > .tp-in-card-title{border-bottom-c
 #overlay .tp-category-delete-confirm .actions .danger{background:#f9dede!important;color:#b42323!important;border-color:#efbcbc!important}
 html[data-material="outline"] #overlay .tp-category-delete-confirm .actions .danger{background:#fff!important;border-color:var(--material-line,#000)!important}
 html[data-material="outline"] #overlay .tp-category-delete-icon{border:1px solid var(--material-line,#000)}
+
+/* C: compact category creation dialog with left icon and live character count. */
+#overlay .modal:has(>.tp-category-add-confirm){box-sizing:border-box;width:100%!important;max-width:320px!important;padding:20px!important;border-radius:24px!important}
+#overlay .modal:has(>.tp-category-add-confirm)>:is(.row.between,hr){display:none!important}
+#overlay .tp-category-add-heading{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+#overlay .tp-category-add-heading h2{margin:0;font-size:19px;font-weight:800}
+#overlay .tp-category-add-icon{box-sizing:border-box;width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center;background:var(--cheap-inner,rgba(var(--theme-tint-rgb,185,223,255),.45));border:1px solid var(--cheap-edge,#fff);color:var(--cheap-ink)}
+#overlay .tp-category-add-icon svg{width:21px;height:21px;stroke-width:1.7}
+#overlay .tp-category-add-confirm .form{display:flex;flex-direction:column;gap:8px;margin:0}
+#overlay .tp-category-add-count{text-align:right;font-size:11px}
+#overlay .tp-category-add-confirm .actions{display:flex;gap:8px;margin:5px 0 0}
+#overlay .tp-category-add-confirm .actions .btn{flex:1;min-width:0;border-radius:11px;padding:11px 8px}
+html[data-material="outline"] #overlay .tp-category-add-icon{background:#fff;border-color:var(--material-line,#000)}

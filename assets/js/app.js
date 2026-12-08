@@ -1156,8 +1156,8 @@ function tpOtherSelectedImageRemove(){return tpOtherImageRemoved;}
 function tpOtherCategoryModal(name){
  const cl=tpOtherChecklist();
  if(name===undefined){
-  openModal('<h2>新增分類</h2><form id="tpOtherCategoryForm" class="form"><label for="tpOtherCategoryName">分類名稱</label><input id="tpOtherCategoryName" name="name" required maxlength="20" placeholder="輸入分類名稱" autocomplete="off" enterkeyhint="done"><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary">新增</button></div></form>');
-  $('tpOtherCategoryName')?.focus();return;
+  openModal('<div class="tp-category-add-confirm" role="dialog" aria-modal="true" aria-labelledby="tpCategoryAddTitle"><div class="tp-category-add-heading"><span class="tp-category-add-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM12 10v7m-3.5-3.5h7"/></svg></span><h2 id="tpCategoryAddTitle">新增分類</h2></div><form id="tpOtherCategoryForm" class="form"><label for="tpOtherCategoryName">分類名稱</label><input id="tpOtherCategoryName" name="name" required maxlength="20" placeholder="輸入分類名稱" autocomplete="off" enterkeyhint="done"><div class="muted tp-category-add-count" id="tpCategoryAddCount">0/20</div><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary">新增</button></div></form></div>');
+  const input=$('tpOtherCategoryName');input.addEventListener('input',()=>{$('tpCategoryAddCount').textContent=input.value.length+'/20';});input.focus();return;
  }
  if(!cl.categories.includes(name))return;
  if(cl.categories.length<2){openModal('<h2>無法刪除分類</h2><p>至少保留一個分類。</p><div class="actions"><button type="button" class="btn" data-action="close">確定</button></div>');return;}
