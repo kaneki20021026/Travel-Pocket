@@ -1000,9 +1000,7 @@ function tpOtherChecklistBody(){
    '<button type="button" class="tp-other-trash" data-tp-other-action="delete-task" data-tp-other-id="'+id+'" aria-label="刪除事項">'+icon('trash')+'</button>':
    '<label>'+check+'<span>'+text+'</span></label>')+'</div>';
  }).join('');
- const add=tpOtherAddingCategory?'<form id="tpOtherCategoryForm" class="tp-other-formrow"><input name="name" required maxlength="20" placeholder="新增分類名稱"><button class="tp-other-primary" type="submit">加入</button><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-add-category">取消</button></form>':'';
- const del=tpOtherDeletingCategory?'<div class="tp-other-confirm">刪除「'+escapeHtml(tpOtherDeletingCategory)+'」？此分類的事項會保留並轉移到另一分類。<div class="tp-other-actions"><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-delete-category">取消</button><button class="tp-other-secondary tp-other-danger" type="button" data-tp-other-action="confirm-delete-category">確認刪除</button></div></div>':'';
- return tpOtherToolbar()+(tpOtherEditingCategories?'<p class="tp-other-help">輕掃瀏覽分類，點選切換，長按約 0.25 秒可拖曳排序。</p>':'')+add+del+
+ return tpOtherToolbar()+(tpOtherEditingCategories?'<p class="tp-other-help">輕掃瀏覽分類，點選切換，長按約 0.25 秒可拖曳排序。</p>':'')+
  items+(tpOtherEditingCategories?'':
  '<div class="tp-other-blank" id="tpOtherBlankRow"><span class="tp-other-blank-square" aria-hidden="true"></span><input type="text" id="tpOtherNewTask" enterkeyhint="done" maxlength="90" autocomplete="off" placeholder="輸入新事項…" aria-label="輸入新事項"></div>');
 }
@@ -1155,6 +1153,25 @@ function tpOtherReadPhoto(file){
  }).catch(err=>{if(request===tpOtherImageRequest)toast(err.message||'圖片讀取失敗');}).finally(()=>{if(request===tpOtherImageRequest){tpOtherImageProcessing=false;tpOtherSyncTicketImagePicker();}});
 }
 function tpOtherSelectedImageRemove(){return tpOtherImageRemoved;}
+function tpOtherCategoryModal(name){
+ const cl=tpOtherChecklist();
+ if(name===undefined){
+  openModal('<h2>新增分類</h2><form id="tpOtherCategoryForm" class="form"><label for="tpOtherCategoryName">分類名稱</label><input id="tpOtherCategoryName" name="name" required maxlength="20" placeholder="輸入分類名稱" autocomplete="off" enterkeyhint="done"><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary">新增</button></div></form>');
+  $('tpOtherCategoryName')?.focus();return;
+ }
+ if(!cl.categories.includes(name))return;
+ if(cl.categories.length<2){openModal('<h2>無法刪除分類</h2><p>至少保留一個分類。</p><div class="actions"><button type="button" class="btn" data-action="close">確定</button></div>');return;}
+ const to=cl.categories.find(c=>c!==name);
+ openModal('<h2>刪除分類</h2><p>確定刪除「'+escapeHtml(name)+'」？</p><p class="muted">此分類的事項會保留並轉移至「'+escapeHtml(to)+'」。</p><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="button" id="tpOtherConfirmCategoryDelete" class="btn danger">刪除</button></div>');
+ $('tpOtherConfirmCategoryDelete').addEventListener('click',()=>{
+  const current=tpOtherChecklist(),target=current.categories.find(c=>c!==name);
+  if(!current.categories.includes(name)||!target){closeModal();return;}
+  current.tasks.forEach(t=>{if(t.category===name)t.category=target;});
+  current.categories=current.categories.filter(c=>c!==name);
+  if(tpOtherSelectedCategory===name)tpOtherSelectedCategory=target;
+  tpOtherCategoryScroll=0;persist();closeModal();tpOtherRefresh();
+ });
+}
 function tpOtherHandleClick(ev){
  const btn=ev.target.closest('[data-tp-other-action]');if(!btn||!btn.closest('.tp-other-root'))return;
  ev.preventDefault();ev.stopImmediatePropagation();
@@ -1166,9 +1183,9 @@ function tpOtherHandleClick(ev){
  case 'fold-list':tpOtherOpen=tpOtherOpen==='list'?null:'list';break;
  case 'select-category':if(!cl.categories.includes(name))return;tpOtherSelectedCategory=name;break;
  case 'toggle-categories-edit':tpOtherEditingCategories=!tpOtherEditingCategories;tpOtherAddingCategory=false;tpOtherDeletingCategory=null;tpOtherCategoryScroll=0;break;
- case 'add-category':tpOtherAddingCategory=true;tpOtherDeletingCategory=null;break;
+ case 'add-category':tpOtherCategoryModal();return;
  case 'cancel-add-category':tpOtherAddingCategory=false;break;
- case 'delete-category':tpOtherDeletingCategory=name;tpOtherAddingCategory=false;break;
+ case 'delete-category':tpOtherCategoryModal(name);return;
  case 'cancel-delete-category':tpOtherDeletingCategory=null;break;
  case 'confirm-delete-category':{
   if(cl.categories.length<2){toast('至少保留一個分類');return;}
@@ -1269,7 +1286,7 @@ document.addEventListener('submit',ev=>{
   if(cl.categories.some(c=>c.toLowerCase()===name.toLowerCase())){toast('分類名稱已存在');return;}
   cl.categories.push(name);tpOtherSelectedCategory=name;tpOtherAddingCategory=false;
   tpOtherCategoryScroll=Math.max(0,(cl.categories.length-4)*(($('tpOtherCatViewport')?.clientWidth||300)/4));
-  persist();tpOtherRefresh();return;
+  persist();closeModal();tpOtherRefresh();return;
  }
  if(ev.target.id==='tpOtherTicketForm'){
   ev.preventDefault();ev.stopImmediatePropagation();
