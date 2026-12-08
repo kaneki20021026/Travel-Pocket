@@ -2196,8 +2196,8 @@ function weatherForecastHtml(){
  const d=weather?.daily;
  if(!d?.time?.length)return '<div class="weather-forecast-empty">暫無未來幾天天氣預報</div>';
  const days=['日','一','二','三','四','五','六'];
- const header='<div class="weather-forecast-head"><span class="weather-forecast-head-label">未來 10 天天氣</span><span>UV</span><span>降雪</span><span>降雨</span><span class="weather-forecast-head-temps"><span>最高</span><i>｜</i><span>最低</span></span></div>';
- return header+'<div class="weather-forecast-list">'+d.time.slice(0,10).map((date,i)=>{
+ const header='<div class="weather-forecast-head"><span class="weather-forecast-head-label">未來 7 天天氣</span><span>UV</span><span>降雪</span><span>降雨</span><span class="weather-forecast-head-temps"><span>最高</span><i>｜</i><span>最低</span></span></div>';
+ return header+'<div class="weather-forecast-list">'+d.time.slice(0,7).map((date,i)=>{
   const code=d.weather_code?.[i],hi=d.temperature_2m_max?.[i],lo=d.temperature_2m_min?.[i],rain=d.precipitation_probability_max?.[i];
   const uv=d.uv_index_max?.[i];
   // Open-Meteo forecast does not expose a dedicated daily snowfall probability.
@@ -2230,7 +2230,7 @@ async function fetchWeather(){
   weatherBusy=true;
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
   try{
-    const u=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,precipitation,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=10&timezone=auto`;
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lng)}&current=temperature_2m,wind_speed_10m,precipitation,weather_code&hourly=precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max&forecast_days=7&timezone=auto`;
     const r=await fetch(u,{signal:ctrl.signal,cache:'no-store'});
     if(!r.ok)throw Error('HTTP '+r.status);
     const j=await r.json();
