@@ -2952,3 +2952,18 @@ html[data-material="outline"] #screen .glass > .tp-in-card-title{border-bottom-c
 #screen :is(#tpReceiptSummary,#fxv6,#receiptList,.receipt-upload-card,.tp-other-root) :is(.tp-receipt-info-icon,.tp-other-fold-icon){box-sizing:border-box!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;max-width:39px!important;max-height:39px!important;flex:0 0 39px!important;border-radius:12px;display:grid;place-items:center}
 #screen :is(#tpReceiptSummary,#fxv6,#receiptList,.receipt-upload-card,.tp-other-root) :is(.tp-receipt-info-icon,.tp-other-fold-icon) > svg{display:block;width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;max-width:21px!important;max-height:21px!important;flex:0 0 21px!important;stroke-width:1.7!important;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;transform:none!important}
 @media(max-width:360px){#screen :is(#tpReceiptSummary,#fxv6,#receiptList,.receipt-upload-card,.tp-other-root) :is(.tp-receipt-info-icon,.tp-other-fold-icon){width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}}
+
+/* B: compact centered category deletion confirmation. */
+#overlay .modal:has(>.tp-category-delete-confirm){width:100%!important;max-width:320px!important;padding:20px!important;border-radius:24px!important}
+#overlay .modal:has(>.tp-category-delete-confirm) > :is(.row.between,hr){display:none!important}
+#overlay .tp-category-delete-confirm{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
+#overlay .tp-category-delete-confirm .tp-category-delete-icon{width:46px;height:46px;border-radius:14px;background:#fbe3e3;color:#b83c3c;display:grid;place-items:center}
+#overlay .tp-category-delete-icon .icon{width:25px;height:25px;stroke-width:1.7}
+#overlay .tp-category-delete-confirm :is(h2,p){margin:0}
+#overlay .tp-category-delete-confirm h2{font-size:19px;font-weight:800}
+#overlay .tp-category-delete-confirm p{line-height:1.5;overflow-wrap:anywhere;max-width:100%}
+#overlay .tp-category-delete-confirm .actions{display:flex;width:100%;gap:8px;margin:5px 0 0}
+#overlay .tp-category-delete-confirm .actions .btn{flex:1;min-width:0;border-radius:11px;padding:11px 8px}
+#overlay .tp-category-delete-confirm .actions .danger{background:#f9dede!important;color:#b42323!important;border-color:#efbcbc!important}
+html[data-material="outline"] #overlay .tp-category-delete-confirm .actions .danger{background:#fff!important;border-color:var(--material-line,#000)!important}
+html[data-material="outline"] #overlay .tp-category-delete-icon{border:1px solid var(--material-line,#000)}

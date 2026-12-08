@@ -1162,7 +1162,7 @@ function tpOtherCategoryModal(name){
  if(!cl.categories.includes(name))return;
  if(cl.categories.length<2){openModal('<h2>無法刪除分類</h2><p>至少保留一個分類。</p><div class="actions"><button type="button" class="btn" data-action="close">確定</button></div>');return;}
  const to=cl.categories.find(c=>c!==name);
- openModal('<h2>刪除分類</h2><p>確定刪除「'+escapeHtml(name)+'」？</p><p class="muted">此分類的事項會保留並轉移至「'+escapeHtml(to)+'」。</p><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="button" id="tpOtherConfirmCategoryDelete" class="btn danger">刪除</button></div>');
+ openModal('<div class="tp-category-delete-confirm" role="alertdialog" aria-modal="true" aria-labelledby="tpCategoryDeleteTitle" aria-describedby="tpCategoryDeleteMessage"><div class="tp-category-delete-icon">'+icon('trash')+'</div><h2 id="tpCategoryDeleteTitle">刪除分類</h2><p id="tpCategoryDeleteMessage">確定刪除「'+escapeHtml(name)+'」？</p><p class="muted">此分類的事項將保留並轉移至「'+escapeHtml(to)+'」。</p><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="button" id="tpOtherConfirmCategoryDelete" class="btn danger">刪除</button></div></div>');
  $('tpOtherConfirmCategoryDelete').addEventListener('click',()=>{
   const current=tpOtherChecklist(),target=current.categories.find(c=>c!==name);
   if(!current.categories.includes(name)||!target){closeModal();return;}
