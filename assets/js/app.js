@@ -976,7 +976,7 @@ function tpOtherAllowedImage(src){return /^data:image\/(?:jpeg|png|webp|gif);bas
 function tpOtherCardHeader(kind,iconId,name,sub,tag){
  const show=tpOtherOpen===kind;
  return '<button type="button" class="tp-other-fold" data-tp-other-action="fold-'+kind+'" aria-expanded="'+show+'">'+
-   '<span class="tp-other-fold-icon">'+icon(iconId)+'</span>'+
+   '<span class="tp-other-fold-icon">'+(kind==='list'?'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="5" rx="2"/><path d="m6.5 12 1.5 1.5 3-3M13 12h4m-10.5 6L8 19.5l3-3M13 18h4"/></svg>':icon(iconId))+'</span>'+
    '<span class="tp-other-fold-copy"><b>'+name+'</b><small>'+escapeHtml(sub)+'</small></span>'+
    (tag&&!show?'<span class="tp-other-headtag">'+escapeHtml(tag)+'</span>':'')+
    '<span class="tp-other-chevron">'+icon('chevron')+'</span></button>';
