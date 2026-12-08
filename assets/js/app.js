@@ -2009,9 +2009,79 @@ function tpReceiptAmount(r){return Number.isSafeInteger(r?.amount)&&r.amount>=0?
 function tpReceiptParse(v){if(v===null||String(v).trim()==='')return null;const n=Number(v);if(!Number.isSafeInteger(n)||n<0||n>99999999)throw Error('請輸入有效日圓金額');return n;}
 function tpReceiptYen(n){return '¥'+n.toLocaleString('en-US');}
 function tpReceiptHkd(n){return tpFx.rate>0?'HK$'+tpFxMoney.format(n*tpFx.rate):'匯率暫不可用';}
-function tpReceiptSummaryHtml(){tpReceiptLoaded=false;return '<div class="glass tp-receipt-layout-b" id="tpReceiptSummary"><div class="row"><div class="tp-receipt-info-icon"><svg class="icon" viewBox="0 0 24 24" stroke-width="1.7"><path d="M20 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M22 11h-5a2 2 0 0 0 0 4h5"/></svg></div><div class="grow"><div class="tp-receipt-compact-title">收據總金額</div><div class="rs-muted" id="tpRsCount">載入中…</div></div><div class="rs-right rs-summary-money"><button type="button" class="fxv6-toggle rs-toggle" aria-expanded="false" aria-controls="tpRsDetails" aria-label="展開或收合金額細項" onclick="tpReceiptToggle()">'+icon('chevron')+'</button><div class="rs-total" id="tpRsTotal">—</div><div class="rs-muted" id="tpRsHkd">—</div></div></div><div id="tpRsDetails" hidden><div id="tpRsRows"></div><div class="rs-foot"><span id="tpRsFoot"></span><span>按參考匯率換算</span></div></div></div>';}
-function tpReceiptToggle(){const d=$('tpRsDetails');if(!d||!tpReceiptLoaded)return;tpReceiptExpanded=d.hidden;d.hidden=!tpReceiptExpanded;document.querySelector('#tpReceiptSummary .rs-toggle').setAttribute('aria-expanded',String(tpReceiptExpanded));}
-function tpReceiptSummaryPaint(){if(!$('tpRsTotal')||!tpReceiptLoaded)return;const rows=receiptCache,filled=rows.filter(r=>tpReceiptAmount(r)!==null),total=filled.reduce((n,r)=>n+tpReceiptAmount(r),0);$('tpRsTotal').textContent=tpReceiptYen(total);$('tpRsHkd').textContent=tpFx.rate>0?'約 '+tpReceiptHkd(total):'匯率暫不可用';$('tpRsCount').textContent=filled.length+' 張已記錄金額';$('tpRsFoot').textContent='共 '+filled.length+' 筆消費'+(rows.length>filled.length?' · '+(rows.length-filled.length)+' 筆未填':'');$('tpRsRows').innerHTML=rows.map(r=>{const a=tpReceiptAmount(r);return '<div class="rs-row"><div class="grow"><div class="rs-name">'+escapeHtml(r.shop||'未命名收據')+'</div><div class="rs-muted" style="margin-top:3px">'+escapeHtml(new Date(r.date).toLocaleString('zh-HK'))+'</div></div><div class="rs-right">'+(a===null?'<span class="rs-muted">未填金額</span>':'<div class="rs-num">'+tpReceiptYen(a)+'</div><div class="rs-muted" style="margin-top:3px">'+tpReceiptHkd(a)+'</div>')+'</div></div>';}).join('')||'<div class="empty">尚未有消費記錄</div>';$('tpRsDetails').hidden=!tpReceiptExpanded;document.querySelector('#tpReceiptSummary .rs-toggle').setAttribute('aria-expanded',String(tpReceiptExpanded));}
+const tpReceiptSelected=new Set();
+let tpReceiptFitObserver=null,tpReceiptFitTarget=null;
+function tpReceiptSummaryHtml(){
+ tpReceiptLoaded=false;
+ return '<div class="glass tp-receipt-layout-b" id="tpReceiptSummary"><div class="row rs-head"><div class="tp-receipt-info-icon"><svg class="icon" viewBox="0 0 24 24" stroke-width="1.7"><path d="M20 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5M22 11h-5a2 2 0 0 0 0 4h5"/></svg></div><div class="grow"><div class="tp-receipt-compact-title" id="tpRsTitle">收據總金額</div><div class="rs-muted" id="tpRsCount">載入中…</div></div><button type="button" class="fxv6-toggle rs-toggle" aria-expanded="false" aria-controls="tpRsDetails" aria-label="展開或收合金額細項" onclick="tpReceiptToggle()">'+icon('chevron')+'</button></div><div class="rs-amountrow"><div class="rs-total" id="tpRsTotal" aria-live="polite">—</div><div class="rs-muted" id="tpRsHkd">—</div></div><div id="tpRsDetails" hidden><div id="tpRsRows"></div><div class="rs-foot"><span id="tpRsFoot">按參考匯率換算</span><button type="button" id="tpRsReset" class="rs-reset" hidden aria-label="重設已選消費" onclick="tpReceiptReset()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/></svg>重設</button></div></div></div>';
+}
+function tpReceiptSummaryYen(n){return '<span class="rs-yen">¥</span>'+n.toLocaleString('en-US');}
+function tpReceiptSummaryHkd(n){return tpFx.rate>0?'約 '+tpReceiptHkd(n).replace('HK$','HK$ '):'匯率暫不可用';}
+function tpReceiptSummaryState(rows){
+ const filled=rows.filter(r=>tpReceiptAmount(r)!==null);
+ const valid=new Set(filled.map(r=>r.id));
+ for(const id of tpReceiptSelected)if(!valid.has(id))tpReceiptSelected.delete(id);
+ const active=tpReceiptSelected.size>0;
+ const chosen=active?filled.filter(r=>tpReceiptSelected.has(r.id)):filled;
+ return {filled,active,chosen,total:chosen.reduce((n,r)=>n+tpReceiptAmount(r),0)};
+}
+function tpReceiptSummaryFit(){
+ const row=document.querySelector('#tpReceiptSummary .rs-amountrow'),total=$('tpRsTotal'),hkd=$('tpRsHkd');
+ if(!row||!total||!hkd||!row.clientWidth)return;
+ const shrink=(el,size,min)=>{if(!el.clientWidth)return;el.style.fontSize=size+'px';while(el.scrollWidth>el.clientWidth+1&&size>min){size-=.5;el.style.fontSize=size+'px';}};
+ let hs=12;hkd.style.fontSize=hs+'px';
+ while(hkd.offsetWidth>row.clientWidth*.47&&hs>9){hs-=.5;hkd.style.fontSize=hs+'px';}
+ shrink(total,42,10);
+ document.querySelectorAll('#tpRsRows .rs-num').forEach(el=>shrink(el,22,10));
+ document.querySelectorAll('#tpRsRows .rs-detail-hkd').forEach(el=>shrink(el,11,9));
+}
+function tpReceiptObserveFit(){
+ const target=$('tpReceiptSummary');
+ if(!target)return;
+ if(typeof ResizeObserver!=='undefined'&&tpReceiptFitTarget!==target){
+  if(!tpReceiptFitObserver)tpReceiptFitObserver=new ResizeObserver(tpReceiptSummaryFit);
+  tpReceiptFitObserver.disconnect();tpReceiptFitObserver.observe(target);tpReceiptFitTarget=target;
+ }
+ tpReceiptSummaryFit();
+}
+function tpReceiptToggle(){
+ const d=$('tpRsDetails');if(!d||!tpReceiptLoaded)return;
+ tpReceiptExpanded=d.hidden;d.hidden=!tpReceiptExpanded;
+ document.querySelector('#tpReceiptSummary .rs-toggle').setAttribute('aria-expanded',String(tpReceiptExpanded));
+ tpReceiptSummaryFit();
+}
+function tpReceiptSelect(i){
+ if(!tpReceiptLoaded||!tpReceiptExpanded)return;
+ const r=receiptCache[i];if(!r||tpReceiptAmount(r)===null)return;
+ if(tpReceiptSelected.has(r.id))tpReceiptSelected.delete(r.id);else tpReceiptSelected.add(r.id);
+ tpReceiptSummaryPaint();
+}
+function tpReceiptReset(){
+ if(!tpReceiptLoaded)return;
+ tpReceiptSelected.clear();tpReceiptSummaryPaint();
+}
+function tpReceiptSummaryPaint(){
+ if(!$('tpRsTotal')||!tpReceiptLoaded)return;
+ const rows=receiptCache,{filled,active,chosen,total}=tpReceiptSummaryState(rows);
+ const focus=document.activeElement?.closest?.('#tpRsRows button[data-rs-index]')?.dataset.rsIndex;
+ $('tpRsTitle').textContent=active?'已選消費總金額':'收據總金額';
+ $('tpRsTotal').innerHTML=tpReceiptSummaryYen(total);
+ $('tpRsHkd').textContent=tpReceiptSummaryHkd(total);
+ $('tpRsCount').textContent=(active?'已選 ':'')+chosen.length+' 筆消費';
+ $('tpRsFoot').textContent='按參考匯率換算'+(rows.length>filled.length?' · '+(rows.length-filled.length)+' 筆未填':'');
+ $('tpRsReset').hidden=!active;
+ $('tpRsRows').innerHTML=rows.map((r,i)=>{
+  const amount=tpReceiptAmount(r),selected=amount!==null&&tpReceiptSelected.has(r.id);
+  const left=amount===null?'<div class="rs-muted">未填金額</div>':'<div class="rs-num">'+tpReceiptSummaryYen(amount)+'</div><div class="rs-muted rs-detail-hkd">'+tpReceiptSummaryHkd(amount)+'</div>';
+  const right='<div class="rs-detail-name"><div class="rs-name">'+escapeHtml(r.shop||'未命名收據')+'</div><div class="rs-muted rs-date">'+escapeHtml(new Date(r.date).toLocaleString('zh-HK'))+'</div></div>';
+  const body='<div class="rs-detail-amount">'+left+'</div>'+right;
+  return amount===null?'<div class="rs-row rs-unfilled">'+body+'</div>':'<button type="button" class="rs-row'+(selected?' selected':'')+'" data-rs-index="'+i+'" aria-pressed="'+selected+'" onclick="tpReceiptSelect('+i+')">'+body+'</button>';
+ }).join('')||'<div class="empty">尚未有消費記錄</div>';
+ $('tpRsDetails').hidden=!tpReceiptExpanded;
+ document.querySelector('#tpReceiptSummary .rs-toggle').setAttribute('aria-expanded',String(tpReceiptExpanded));
+ if(focus!==undefined&&tpReceiptExpanded)document.querySelector('#tpRsRows button[data-rs-index="'+focus+'"]')?.focus({preventScroll:true});
+ tpReceiptObserveFit();
+}
 function tpReceiptAmountField(r){if(cloudMode())return '<div class="muted">雲端金額儲存尚未啟用</div>';return '<label>收據金額（JPY，選填）</label><input name="amount" type="number" min="0" max="99999999" step="1" inputmode="numeric" value="'+(tpReceiptAmount(r)??'')+'" placeholder="輸入日圓金額"><div class="muted" data-receipt-convert></div>';}
 function tpReceiptBindAmount(){const input=document.querySelector('#overlay input[name=amount]');if(!input)return;const paint=()=>{const n=Number(input.value);document.querySelector('#overlay [data-receipt-convert]').textContent=input.value!==''&&Number.isFinite(n)&&n>=0?tpReceiptHkd(n):'可稍後補填金額';};input.addEventListener('input',paint);paint();}
 function receiptForm(blob,filename){if(!blob)return;window.pendingReceipt=blob;openModal(`<h2>新增收據</h2><div class="muted">${escapeHtml(filename)} · ${tpReceiptSize(blob)}</div><img class="preview" id="receiptPreview" alt="收據照片預覽"><form id="receiptForm" class="form"><label>商店名稱（選填）</label><input name="shop" placeholder="例如：Don Quijote">${tpReceiptAmountField(null)}<label>備註（選填）</label><input name="note" placeholder="例如：免稅購物"><div class="actions"><button type="submit" class="btn primary">${icon('cloud')} 儲存收據</button></div></form>`);tpReceiptBindAmount();const u=URL.createObjectURL(blob);$('receiptPreview').src=u;$('receiptPreview').onload=()=>URL.revokeObjectURL(u);}let receiptThumbUrls=[];
