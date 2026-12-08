@@ -2975,3 +2975,10 @@ html[data-material="outline"] #overlay .tp-category-delete-icon{border:1px solid
 #screen .tp-other-inline-category button{box-sizing:border-box;display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;padding:0;border:0;border-radius:6px;background:var(--theme-action,var(--cheap-ink));color:#fff}
 #screen .tp-other-inline-category button svg{width:16px;height:16px}
 html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;border-color:var(--material-line,#000)}
+
+/* B: home card title icons use the shared receipt icon geometry and material. */
+#screen :is(.home-map-header,.home-trip-heading,.tp-flight-top) :is(.heading,.tp-flight-title):has(>.tp-home-title-icon){display:flex;align-items:center;gap:7px;min-width:0}
+#screen .tp-home-special-icon{display:flex;align-items:center;flex:none;order:0}
+#screen .tp-home-title-icon{box-sizing:border-box!important;width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;max-width:39px!important;max-height:39px!important;flex:0 0 39px!important;border-radius:12px;display:grid!important;place-items:center;margin:0!important}
+#screen .tp-home-title-icon>svg{display:block;width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;max-width:21px!important;max-height:21px!important;stroke-width:1.7!important;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;transform:none!important;margin:0!important}
+@media(max-width:360px){#screen .tp-home-title-icon{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}#screen :is(.home-map-header,.home-trip-heading,.tp-flight-top) :is(.heading,.tp-flight-title):has(>.tp-home-title-icon){gap:5px}}
