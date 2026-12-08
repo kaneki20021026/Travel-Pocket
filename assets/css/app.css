@@ -2904,3 +2904,11 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
 #screen #receiptList .tp-receipt-list-line b,#screen #receiptList .tp-receipt-list-line .tp-receipt-note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
 #screen #receiptList .tp-receipt-list-line .tp-date-meta{flex:none;white-space:nowrap;font-size:10px;line-height:1.35;margin:0}
 #screen #receiptList .tp-receipt-list-line .tp-receipt-note{font-size:12px;line-height:1.35}
+
+/* Receipt list: date and note share the second line, amount centered at right. */
+#screen #receiptList .tp-receipt-list-heading{display:flex;align-items:center;gap:8px}
+#screen #receiptList .tp-receipt-list-heading .icon{width:21px;height:21px;flex:none}
+#screen #receiptList .tp-receipt-list-line{justify-content:flex-start;gap:4px}
+#screen #receiptList .tp-receipt-list-meta{height:16px;line-height:16px}
+#screen #receiptList .tp-receipt-list-meta .tp-receipt-note{font-size:10px;line-height:1.35;flex:0 1 auto}
+#screen #receiptList .tp-receipt-list-meta .tp-receipt-meta-dot{flex:none}
