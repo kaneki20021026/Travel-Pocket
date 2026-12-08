@@ -808,7 +808,7 @@ function nearbyPage(){
 }
 function receiptPage(){return `<div class="tab-title">${icon('receipt')}<span>收據夾</span></div><section class="fxv6" id="fxv6"><div class="fxv6-card"><div class="fxv6-head"><div class="fxv6-title"><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg>日圓匯率</div><span id="fxv6-rate" class="fxv6-rate">匯率載入中…</span><button id="fxv6-toggle" class="fxv6-toggle" type="button" aria-expanded="false" aria-label="展開計算機">${icon('chevron')}</button></div><div class="fxv6-grid"><div id="fxv6-jpybox" class="fxv6-field"><label for="fxv6-jpy">日圓 JPY</label><div class="fxv6-inputrow"><input id="fxv6-jpy" value="10,000" readonly inputmode="none" autocomplete="off"><button id="fxv6-jpyclear" class="fxv6-clear" type="button" aria-label="清除日圓"><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div><span id="fxv6-arrow" class="fxv6-arrow">→</span><div id="fxv6-hkdbox" class="fxv6-field"><label for="fxv6-hkd">港幣 HKD</label><div class="fxv6-inputrow"><input id="fxv6-hkd" value="—" inputmode="none" autocomplete="off" readonly><button id="fxv6-hkdclear" class="fxv6-clear" type="button" aria-label="清除港幣" hidden><svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div></div></div><div id="fxv6-pad" class="fxv6-pad" hidden><div id="fxv6-expr" class="fxv6-expr">日圓計算機</div><div class="fxv6-keys"><button class="fxv6-key utility" data-fx-key="back" type="button">⌫</button><button class="fxv6-key utility" data-fx-key="AC" type="button">AC</button><button class="fxv6-key utility" data-fx-key="%" type="button">%</button><button class="fxv6-key op" data-fx-key="/" type="button">÷</button><button class="fxv6-key " data-fx-key="7" type="button">7</button><button class="fxv6-key " data-fx-key="8" type="button">8</button><button class="fxv6-key " data-fx-key="9" type="button">9</button><button class="fxv6-key op" data-fx-key="*" type="button">×</button><button class="fxv6-key " data-fx-key="4" type="button">4</button><button class="fxv6-key " data-fx-key="5" type="button">5</button><button class="fxv6-key " data-fx-key="6" type="button">6</button><button class="fxv6-key op" data-fx-key="-" type="button">−</button><button class="fxv6-key " data-fx-key="1" type="button">1</button><button class="fxv6-key " data-fx-key="2" type="button">2</button><button class="fxv6-key " data-fx-key="3" type="button">3</button><button class="fxv6-key op" data-fx-key="+" type="button">+</button><button class="fxv6-key switch" data-fx-key="switch" type="button" aria-label="切換貨幣"><svg viewBox="0 0 24 24"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4"/></svg></button><button class="fxv6-key " data-fx-key="0" type="button">0</button><button class="fxv6-key " data-fx-key="." type="button">.</button><button class="fxv6-key equals" data-fx-key="=" type="button">=</button></div><div class="fxv6-note">雙向箭嘴切換日圓／港幣 · 計算結果自動換算</div></div><div class="fxv6-foot"><span id="fxv6-status">正在取得參考匯率…</span><span id="fxv6-direction">JPY → HKD</span></div></div></section>${tpReceiptSummaryHtml()}<div class="glass receipt-upload-card tp-receipt-compact tp-receipt-layout-b"><div class="tp-receipt-compact-intro"><div class="tp-receipt-info"><div class="tp-receipt-info-icon">${icon('receipt')}</div><div class="tp-receipt-info-text"><div class="tp-receipt-compact-title">新增收據</div><div class="tp-receipt-subtitle">拍攝或上傳購物單據</div></div></div><div class="tp-receipt-compact-count"><strong id="tp-receipt-count">—</strong> 張已儲存</div></div><div class="actions receipt-upload-actions">${button(icon('camera')+'<span>直接拍照</span>','capture','primary')}${button(icon('image')+'<span>從相簿選擇</span>','gallery')}</div></div><div id="receiptList" class="glass"><div class="heading tp-receipt-list-heading">我的收據</div><div id="receiptListItems"><div class="empty">載入中…</div></div></div>`;}
 
-const tpFx={source:'JPY',raw:'10000',rate:null,date:'',status:'loading',acc:null,op:null,waiting:false,finished:false,history:'',error:'',percentLabel:'',firstEntry:true,selectionMade:true};
+const tpFx={source:'JPY',raw:'10000',rate:null,date:'',status:'loading',acc:null,op:null,waiting:false,finished:false,history:'',error:'',percentLabel:'',firstEntry:true,selectionMade:false};
 const tpFxMoney=new Intl.NumberFormat('en-HK',{minimumFractionDigits:2,maximumFractionDigits:2}),tpFxNum=new Intl.NumberFormat('en-HK',{maximumFractionDigits:8});
 function tpFxFormat(s){if(!s)return '';const neg=s.startsWith('-'),p=(neg?s.slice(1):s).split('.');return (neg?'-':'')+p[0].replace(/\B(?=(\d{3})+(?!\d))/g,',')+(p.length>1?'.'+p.slice(1).join(''):'');}
 function tpFxClean(s){s=String(s).replace(/[,\s¥]/g,'').replace(/[^0-9.\-]/g,'');const neg=s.startsWith('-'),p=s.replace(/-/g,'').split('.');return (neg?'-':'')+p[0].slice(0,13)+(p.length>1?'.'+p.slice(1).join('').slice(0,8):'');}
@@ -852,17 +852,24 @@ function tpFxPress(k){
  tpFxRender();
 }
 function tpFxExpand(open){
- const pad=$('fxv6-pad');pad.hidden=!open;$('fxv6-toggle').setAttribute('aria-expanded',String(open));$('fxv6-toggle').setAttribute('aria-label',open?'收起計算機':'展開計算機');
+ const pad=$('fxv6-pad');if(!pad)return;
+ pad.hidden=!open;$('fxv6-toggle').setAttribute('aria-expanded',String(open));$('fxv6-toggle').setAttribute('aria-label',open?'收起計算機':'展開計算機');
+ tpFx.selectionMade=open;tpFxRender();
 }
+document.addEventListener('click',e=>{
+ const card=$('fxv6'),pad=$('fxv6-pad');
+ if(card&&pad&&!card.contains(e.target)&&(!pad.hidden||tpFx.selectionMade))tpFxExpand(false);
+},true);
 function tpFxInit(){
  if(!$('fxv6'))return;
+ tpFx.selectionMade=!$('fxv6-pad').hidden;
  for(const cur of ['JPY','HKD']){
   const id=cur.toLowerCase(),box=$('fxv6-'+id+'box'),input=$('fxv6-'+id),clear=$('fxv6-'+id+'clear');
-  const select=()=>{const wasOpen=!$('fxv6-pad').hidden;if(tpFx.source!==cur){tpFxSwitch();tpFx.selectionMade=true;}else{tpFx.selectionMade=wasOpen?!tpFx.selectionMade:true;}tpFxExpand(true);tpFxRender();};
+  const select=()=>{if(tpFx.source!==cur)tpFxSwitch();tpFxExpand(true);};
   box.addEventListener('click',e=>{if(e.target.closest('.fxv6-clear'))return;select();});
   input.addEventListener('pointerdown',e=>{e.preventDefault();});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});
-  clear.addEventListener('click',e=>{e.stopPropagation();if(tpFx.source!==cur)return;tpFx.raw='';tpFxReset();tpFx.firstEntry=false;tpFxExpand(true);tpFxRender();});
+  clear.addEventListener('click',e=>{e.stopPropagation();if(tpFx.source!==cur)return;tpFx.raw='';tpFxReset();tpFx.firstEntry=false;tpFxExpand(true);});
  }
  $('fxv6-toggle').addEventListener('click',()=>tpFxExpand($('fxv6-pad').hidden));
  $('fxv6-pad').addEventListener('click',e=>{const b=e.target.closest('button[data-fx-key]');if(b)tpFxPress(b.dataset.fxKey);});
