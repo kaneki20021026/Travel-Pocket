@@ -791,7 +791,7 @@ function tripPage(){
  const dateValue=new Date(String(d.date||'')+'T12:00:00Z');
  const validDate=Number.isFinite(dateValue.getTime());
  const dayLabel=validDate?(dateValue.getUTCMonth()+1)+'月'+dateValue.getUTCDate()+'日 · '+['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][dateValue.getUTCDay()]:(d.date||'每日行程');
- return `<section class="glass tp-trip-day-glass" aria-label="每日行程及日期列"><div class="tab-title tp-trip-page-title tp-in-card-title">${icon('calendar')}<span>每日行程</span></div>
+ return `<section class="glass tp-trip-day-glass" aria-label="每日行程及日期列"><div class="tab-title tp-trip-page-title tp-in-card-title tp-receipt-layout-b"><span class="tp-receipt-info-icon" aria-hidden="true">${icon('calendar')}</span><div class="tp-receipt-info-text"><div class="tp-receipt-compact-title">每日行程</div><div class="tp-receipt-subtitle" style="font-weight:500">旅行日程與景點安排</div></div></div>
   <div class="trip-day-picker"><button type="button" class="trip-today-button" id="tripHourToggle" aria-label="切換12／24小時制" title="切換12／24小時制">${tpTripClockSvg()}</button><div class="trip-day-calendar"><div class="trip-days" id="tripDateScroller">${data.days.map((x,i)=>{const date=new Date(String(x.date||"")+"T12:00:00");const valid=!Number.isNaN(date.getTime());const weekday=valid?['SUN','MON','TUE','WED','THU','FRI','SAT'][date.getDay()]:'DAY';const weekend=valid&&(date.getDay()===0||date.getDay()===6);return `<button type="button" class="trip-date-choice ${day===i?'active':''} ${weekend?'weekend':''}" data-day="${i}" aria-label="Day ${i+1}，${escapeHtml(x.date||'')}" aria-pressed="${day===i}"><span class="trip-weekday">${weekday}</span><span class="trip-date-number">${escapeHtml(valid?String(date.getDate()).padStart(2,'0'):'--')}</span></button>`}).join('')}</div></div></div>
   <div class="tp-trip-day-heading"><strong>${escapeHtml(dayLabel)}</strong><span>${(d.stops||[]).length} 個地點</span></div>
   ${(d.stops||[]).length?itineraryTimeline(d.stops,'trip-stop',true):'<div class="tp-trip-day-empty">這一天尚未有行程，請到右上角設定新增。</div>'}
@@ -799,7 +799,7 @@ function tripPage(){
 }
 function nearbyPage(){
  const n=categories.find(x=>x[0]===category)?.[1]||'便利店';
- return `<section class="glass tp-nearby-page-glass"><div class="tab-title tp-in-card-title">${icon('map')}<span>附近探索</span></div>
+ return `<section class="glass tp-nearby-page-glass"><div class="tab-title tp-in-card-title tp-receipt-layout-b"><span class="tp-receipt-info-icon" aria-hidden="true">${icon('map')}</span><div class="tp-receipt-info-text"><div class="tp-receipt-compact-title">附近探索</div><div class="tp-receipt-subtitle" style="font-weight:500">探索附近的商店與景點</div></div></div>
    ${categoriesToolbar()}
    ${loc?`<div class="nearby-map-shell google-map-shell tp-near-map tp-c4-map"><iframe id="googleMapFrame" title="Google Maps ${escapeHtml(n)}預覽" data-c4-src="${escapeHtml(experimentalGoogleEmbedUrl())}" loading="eager" allow="geolocation; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`:'<div class="home-map-placeholder">取得定位後顯示 Google 地圖預覽</div>'}
    <a class="tp-single-map-action" href="${escapeHtml(nearbyGoogleUrl())}" target="_blank" rel="noopener noreferrer" aria-label="Google Maps 搜尋附近${escapeHtml(n)}">${icon('pin')} 在 Google Maps 搜尋附近${escapeHtml(n)}</a>

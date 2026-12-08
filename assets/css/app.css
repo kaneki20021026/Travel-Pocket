@@ -2935,3 +2935,10 @@ html[data-material="outline"][data-cheap-theme="white"]{--rs-outline-selected:#e
 /* Page titles inside their existing cards. */
 #screen .glass > .tp-in-card-title{margin:0 0 12px;gap:8px;font-size:var(--cheap-text-heading);font-weight:800}
 #screen .tp-trip-day-glass > .tp-in-card-title{margin-left:3px}
+
+/* C: shared framed icon, subtitle and inset divider for itinerary and nearby. */
+#screen .glass > .tp-in-card-title{margin:0 2px 13px;gap:10px;padding-bottom:12px;border-bottom:1px solid rgba(var(--theme-ink-rgb,23,62,98),.20)}
+#screen .tp-in-card-title .tp-receipt-info-icon{box-sizing:border-box;width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center}
+#screen .tp-in-card-title .tp-receipt-info-icon svg{display:block;width:21px;height:21px;stroke-width:1.7;fill:none;stroke:currentColor}
+html[data-material="outline"] #screen .glass > .tp-in-card-title{border-bottom-color:rgba(0,0,0,.25)}
+@media(max-width:360px){#screen .tp-in-card-title .tp-receipt-info-icon{width:34px;height:34px;flex-basis:34px}#screen .glass > .tp-in-card-title{gap:6px}}
