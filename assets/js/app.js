@@ -2073,7 +2073,7 @@ function tpReceiptSummaryPaint(){
  $('tpRsRows').innerHTML=rows.map((r,i)=>{
   const amount=tpReceiptAmount(r),selected=amount!==null&&tpReceiptSelected.has(r.id);
   const left=amount===null?'<div class="rs-muted">未填金額</div>':'<div class="rs-num">'+tpReceiptSummaryYen(amount)+'</div><div class="rs-muted rs-detail-hkd">'+tpReceiptSummaryHkd(amount)+'</div>';
-  const right='<div class="rs-detail-name"><div class="rs-name">'+escapeHtml(r.shop||'未命名收據')+'</div><div class="rs-muted rs-date">'+escapeHtml(new Date(r.date).toLocaleString('zh-HK'))+'</div></div>';
+  const right='<div class="rs-detail-name"><div class="rs-name">'+escapeHtml(r.shop||'未命名收據')+'</div></div>';
   const body='<div class="rs-detail-amount">'+left+'</div>'+right;
   return amount===null?'<div class="rs-row rs-unfilled">'+body+'</div>':'<button type="button" class="rs-row'+(selected?' selected':'')+'" data-rs-index="'+i+'" aria-pressed="'+selected+'" onclick="tpReceiptSelect('+i+')">'+body+'</button>';
  }).join('')||'<div class="empty">尚未有消費記錄</div>';
