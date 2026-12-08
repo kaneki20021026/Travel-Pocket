@@ -986,8 +986,8 @@ function tpOtherToolbar(){
  const tabs=cl.categories.map(c=>tpOtherEditingCategories?
    '<div class="tp-other-editcat'+(c===tpOtherSelectedCategory?' active':'')+'" data-tp-other-drag="'+escapeHtml(c)+'"><button type="button" class="name" data-tp-other-action="select-category" data-tp-other-cat="'+escapeHtml(c)+'" aria-pressed="'+(c===tpOtherSelectedCategory)+'">'+escapeHtml(c)+'</button><button type="button" class="tp-other-cat-delete" data-tp-other-action="delete-category" data-tp-other-cat="'+escapeHtml(c)+'" aria-label="刪除'+escapeHtml(c)+'"><svg class="tp-other-cat-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>':
    '<button type="button" class="tp-other-cat'+(c===tpOtherSelectedCategory?' active':'')+'" data-tp-other-action="select-category" data-tp-other-cat="'+escapeHtml(c)+'">'+escapeHtml(c)+'</button>').join('');
- return '<div class="tp-other-toolbar"><div id="tpOtherCatViewport" class="tp-other-viewport'+(tpOtherEditingCategories?' editing':'')+'"><div class="tp-other-track">'+tabs+'</div></div>'+
- '<div class="tp-other-tools">'+(tpOtherEditingCategories?'<button type="button" class="tp-other-tool" data-tp-other-action="add-category" aria-label="新增分類">'+icon('plus')+'</button>':'')+
+ return '<div class="tp-other-toolbar"><div id="tpOtherCatViewport" class="tp-other-viewport'+(tpOtherEditingCategories?' editing':'')+'"><div class="tp-other-track">'+tabs+(tpOtherEditingCategories&&tpOtherAddingCategory?'<form id="tpOtherCategoryForm" class="tp-other-inline-category"><input name="name" required maxlength="20" placeholder="分類名稱" aria-label="分類名稱" autocomplete="off" enterkeyhint="done"><button type="submit" aria-label="確認新增"><svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12L10 17L19 7"/></svg></button></form>':'')+'</div></div>'+
+ '<div class="tp-other-tools">'+(tpOtherEditingCategories&&!tpOtherAddingCategory?'<button type="button" class="tp-other-tool" data-tp-other-action="add-category" aria-label="新增分類">'+icon('plus')+'</button>':'')+
  '<button type="button" class="tp-other-tool'+(tpOtherEditingCategories?' active':'')+'" data-tp-other-action="toggle-categories-edit" aria-label="'+(tpOtherEditingCategories?'完成編輯':'編輯分類')+'">'+(tpOtherEditingCategories?'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12L10 17L19 7"/></svg>':icon('edit'))+'</button></div></div>';
 }
 function tpOtherChecklistBody(){
@@ -1110,10 +1110,10 @@ function tpOtherBindCategory(view){
   clearTimeout(tpOtherSnapTimer);
   tpOtherSnapTimer=setTimeout(()=>tpOtherSnapCategory(view),180);
  },{passive:true});
- for(const kind of ['contextmenu','selectstart','dragstart'])view.addEventListener(kind,e=>{if(tpOtherEditingCategories)e.preventDefault();});
+ for(const kind of ['contextmenu','selectstart','dragstart'])view.addEventListener(kind,e=>{if(tpOtherEditingCategories&&!e.target.closest('.tp-other-inline-category'))e.preventDefault();});
 }
 function tpOtherSnapCategory(view){
- if(!view.isConnected||tpOtherGesture)return;
+ if(!view.isConnected||tpOtherGesture||tpOtherAddingCategory)return;
  const unit=view.clientWidth/4;if(!unit)return;
  const max=Math.max(0,view.scrollWidth-view.clientWidth);
  const target=Math.max(0,Math.min(max,Math.round(view.scrollLeft/unit)*unit));
@@ -1155,10 +1155,7 @@ function tpOtherReadPhoto(file){
 function tpOtherSelectedImageRemove(){return tpOtherImageRemoved;}
 function tpOtherCategoryModal(name){
  const cl=tpOtherChecklist();
- if(name===undefined){
-  openModal('<div class="tp-category-add-confirm" role="dialog" aria-modal="true" aria-labelledby="tpCategoryAddTitle"><div class="tp-category-add-heading"><span class="tp-category-add-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7zM12 10v7m-3.5-3.5h7"/></svg></span><h2 id="tpCategoryAddTitle">新增分類</h2></div><form id="tpOtherCategoryForm" class="form"><label for="tpOtherCategoryName">分類名稱</label><input id="tpOtherCategoryName" name="name" required maxlength="20" placeholder="輸入分類名稱" autocomplete="off" enterkeyhint="done"><div class="muted tp-category-add-count" id="tpCategoryAddCount">0/20</div><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="submit" class="btn primary">新增</button></div></form></div>');
-  const input=$('tpOtherCategoryName');input.addEventListener('input',()=>{$('tpCategoryAddCount').textContent=input.value.length+'/20';});input.focus();return;
- }
+
  if(!cl.categories.includes(name))return;
  if(cl.categories.length<2){openModal('<h2>無法刪除分類</h2><p>至少保留一個分類。</p><div class="actions"><button type="button" class="btn" data-action="close">確定</button></div>');return;}
  const to=cl.categories.find(c=>c!==name);
@@ -1183,7 +1180,7 @@ function tpOtherHandleClick(ev){
  case 'fold-list':tpOtherOpen=tpOtherOpen==='list'?null:'list';break;
  case 'select-category':if(!cl.categories.includes(name))return;tpOtherSelectedCategory=name;break;
  case 'toggle-categories-edit':tpOtherEditingCategories=!tpOtherEditingCategories;tpOtherAddingCategory=false;tpOtherDeletingCategory=null;tpOtherCategoryScroll=0;break;
- case 'add-category':tpOtherCategoryModal();return;
+ case 'add-category':if(cl.categories.length>=40){toast('最多可新增 40 個分類');return;}tpOtherAddingCategory=true;break;
  case 'cancel-add-category':tpOtherAddingCategory=false;break;
  case 'delete-category':tpOtherCategoryModal(name);return;
  case 'cancel-delete-category':tpOtherDeletingCategory=null;break;
@@ -1210,7 +1207,7 @@ function tpOtherHandleClick(ev){
  default:return;
  }
  tpOtherRefresh();
- if(action==='add-category')$('tpOtherCategoryForm')?.querySelector('input')?.focus();
+ if(action==='add-category'){const view=$('tpOtherCatViewport'),input=$('tpOtherCategoryForm')?.querySelector('input');if(view)view.scrollLeft=view.scrollWidth;input?.focus({preventScroll:true});}
 }
 document.addEventListener('click',tpOtherHandleClick,true);
 document.addEventListener('click',ev=>{
@@ -1286,7 +1283,7 @@ document.addEventListener('submit',ev=>{
   if(cl.categories.some(c=>c.toLowerCase()===name.toLowerCase())){toast('分類名稱已存在');return;}
   cl.categories.push(name);tpOtherSelectedCategory=name;tpOtherAddingCategory=false;
   tpOtherCategoryScroll=Math.max(0,(cl.categories.length-4)*(($('tpOtherCatViewport')?.clientWidth||300)/4));
-  persist();closeModal();tpOtherRefresh();return;
+  persist();tpOtherRefresh();const view=$('tpOtherCatViewport');if(view)view.scrollLeft=view.scrollWidth;return;
  }
  if(ev.target.id==='tpOtherTicketForm'){
   ev.preventDefault();ev.stopImmediatePropagation();
