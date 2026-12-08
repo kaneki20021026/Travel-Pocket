@@ -882,7 +882,7 @@ html.tp-home-screen .app{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!i
 #tpRsDetails .rs-reset{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:28px;padding:4px 0 4px 8px;border:0;background:transparent;color:var(--cheap-ink);box-shadow:none;font-size:12px;font-weight:700;white-space:nowrap}
 #tpRsDetails .rs-reset .icon{width:15px;height:15px;stroke-width:1.8}
 html[data-material="outline"] #screen #tpRsDetails .rs-row{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
-html[data-material="outline"] #screen #tpRsDetails .rs-row.selected{background:#eee!important;border:var(--material-width,1px) solid var(--material-line,#000)!important;padding:calc(7px - var(--material-width,1px)) calc(7px - var(--material-width,1px))}
+html[data-material="outline"] #screen #tpRsDetails .rs-row.selected{background:var(--rs-outline-selected,#e3f2ff)!important;border:var(--material-width,1px) solid var(--material-line,#000)!important;padding:calc(7px - var(--material-width,1px)) calc(7px - var(--material-width,1px))}
 html[data-material="outline"] #screen #tpRsDetails .rs-reset{background:transparent!important;border:0!important;box-shadow:none!important}
 
 #screen #receiptList .tp-receipt-amount{font-size:15px;font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;flex-shrink:0}
@@ -2923,3 +2923,11 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
 #screen #fxv6 .tp-receipt-info-icon{box-sizing:border-box;width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center}
 #screen #fxv6 .tp-receipt-info-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform:none}
 @media(max-width:360px){#screen #fxv6 .fxv6-title{gap:6px}#screen #fxv6 .tp-receipt-info-icon{width:34px;height:34px;flex-basis:34px}}
+
+/* B: selected receipt rows use a soft theme tint in outline mode only. */
+html[data-material="outline"][data-cheap-theme="blue"]{--rs-outline-selected:#e3f2ff}
+html[data-material="outline"][data-cheap-theme="pink"]{--rs-outline-selected:#faddea}
+html[data-material="outline"][data-cheap-theme="yellow"]{--rs-outline-selected:#fbf1d1}
+html[data-material="outline"][data-cheap-theme="green"]{--rs-outline-selected:#d5efc4}
+html[data-material="outline"][data-cheap-theme="black"]{--rs-outline-selected:#c9cacc}
+html[data-material="outline"][data-cheap-theme="white"]{--rs-outline-selected:#e2e5e9}
