@@ -2048,6 +2048,7 @@ function tpReceiptToggle(){
  const d=$('tpRsDetails');if(!d||!tpReceiptLoaded)return;
  tpReceiptExpanded=d.hidden;d.hidden=!tpReceiptExpanded;
  document.querySelector('#tpReceiptSummary .rs-toggle').setAttribute('aria-expanded',String(tpReceiptExpanded));
+ if(!tpReceiptExpanded&&tpReceiptSelected.size)tpReceiptReset();
  tpReceiptSummaryFit();
 }
 function tpReceiptSelect(i){
