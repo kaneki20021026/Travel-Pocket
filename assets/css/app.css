@@ -2917,3 +2917,9 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
 #screen .receipt-upload-card.tp-receipt-layout-b .tp-receipt-info-icon svg{transform:none}
 #screen #receiptList .tp-receipt-list-heading{gap:10px;margin-left:0;margin-right:0}
 #screen :is(#receiptList,.receipt-upload-card) .tp-receipt-info-icon svg{display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* B1 exchange icon: reuse receipt icon tile and material rules. */
+#screen #fxv6 .fxv6-title{gap:10px}
+#screen #fxv6 .tp-receipt-info-icon{box-sizing:border-box;width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center}
+#screen #fxv6 .tp-receipt-info-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transform:none}
+@media(max-width:360px){#screen #fxv6 .fxv6-title{gap:6px}#screen #fxv6 .tp-receipt-info-icon{width:34px;height:34px;flex-basis:34px}}
