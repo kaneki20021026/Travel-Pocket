@@ -2947,3 +2947,10 @@ html[data-material="outline"] #screen .glass > .tp-in-card-title{border-bottom-c
 #screen section.glass.tp-nearby-page-glass{padding-inline:11px!important}
 #screen .tp-nearby-page-glass > .tp-in-card-title{margin-left:3px}
 @media(max-width:390px){#screen section.glass.tp-nearby-page-glass{padding-inline:8px!important}}
+
+/* C: independent compact page headers; align Other card icons with receipts. */
+#screen .glass.tp-page-mini-heading{display:flex;align-items:center;gap:10px;padding:9px 11px!important;margin:0 0 12px;border-radius:17px!important}
+#screen .tp-page-mini-heading .tp-receipt-compact-title{font-size:17px}
+#screen :is(.tp-page-mini-heading .tp-receipt-info-icon,.tp-other-root .tp-other-fold-icon){box-sizing:border-box;width:39px;height:39px;flex:0 0 39px;border-radius:12px;display:grid;place-items:center}
+#screen :is(.tp-page-mini-heading .tp-receipt-info-icon,.tp-other-root .tp-other-fold-icon) svg{display:block;width:21px;height:21px;stroke-width:1.7;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:360px){#screen :is(.tp-page-mini-heading .tp-receipt-info-icon,.tp-other-root .tp-other-fold-icon){width:34px;height:34px;flex-basis:34px}#screen .glass.tp-page-mini-heading{gap:6px}}
