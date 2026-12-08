@@ -1,6 +1,6 @@
 // Keep these URLs in sync with index.html; the version is the file's SHA-256 prefix.
 const SHELL_ASSETS = [
-  './assets/css/app.css?v=03f07bd1a6ed',
+  './assets/css/app.css?v=9c4c795c360f',
   './assets/js/home-screen.js?v=d3a264e9b0aa',
   './assets/js/app.js?v=e84bca56c6ed',
   './assets/js/outline-frames.js?v=2d81192c5c7d'
