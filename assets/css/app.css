@@ -2989,3 +2989,11 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #screen :is(.home-trip-heading,.tp-flight-top) .tp-home-title-text>.tp-receipt-compact-title{white-space:nowrap}
 #screen :is(.home-trip-heading,.tp-flight-top) .tp-home-title-text>:is(.home-trip-date,.tp-flight-title-date){flex:none;display:block;font-size:var(--cheap-text-small,11px);font-weight:500;line-height:1.3;margin:0!important;color:var(--cheap-muted);white-space:nowrap;overflow:visible}
 #screen .home-trip-heading .home-trip-arrow{margin-left:auto}
+
+/* Match map subtitle to the other home two-line titles; lock itinerary/nearby icon dimensions. */
+#screen .home-map-header .tp-home-title-text{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+#screen .home-map-header .tp-home-title-text>.tp-receipt-compact-title{white-space:nowrap}
+#screen .home-map-header .tp-home-title-text>.tp-receipt-subtitle{font-size:var(--cheap-text-small,11px);font-weight:500;line-height:1.3;color:var(--cheap-muted);white-space:nowrap}
+#screen .tp-in-card-title .tp-receipt-info-icon{width:39px!important;height:39px!important;min-width:39px!important;min-height:39px!important;max-width:39px!important;max-height:39px!important;flex:0 0 39px!important}
+#screen .tp-in-card-title .tp-receipt-info-icon>svg{width:21px!important;height:21px!important;min-width:21px!important;min-height:21px!important;max-width:21px!important;max-height:21px!important;stroke-width:1.7!important;stroke-linecap:round;stroke-linejoin:round;transform:none!important}
+@media(max-width:360px){#screen .tp-in-card-title .tp-receipt-info-icon{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important}}
