@@ -861,7 +861,7 @@ html.tp-home-screen .app{padding-top:calc(env(safe-area-inset-top,0px) + 26px)!i
 #screen #tpReceiptSummary>.rs-head{position:relative;padding:0;min-height:39px}
 #tpReceiptSummary .rs-toggle{flex:0 0 24px;margin-left:auto;box-shadow:none;min-height:0}
 #tpReceiptSummary .rs-amountrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;height:48px;margin-top:9px}
-#tpReceiptSummary .rs-total{min-width:0;font-size:42px;font-weight:850;line-height:1.08;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}
+#tpReceiptSummary .rs-total{min-width:0;padding-left:3px;box-sizing:border-box;font-size:42px;font-weight:850;line-height:1.08;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left}
 #tpReceiptSummary .rs-total .rs-yen{font-size:.65em;letter-spacing:0;margin-right:3px}
 #tpReceiptSummary .rs-muted,#tpReceiptSummary .rs-foot{font-size:11px;color:var(--cheap-muted)}
 #tpReceiptSummary #tpRsCount{height:20px;line-height:20px}
