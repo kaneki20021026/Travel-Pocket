@@ -2942,3 +2942,8 @@ html[data-material="outline"][data-cheap-theme="white"]{--rs-outline-selected:#e
 #screen .tp-in-card-title .tp-receipt-info-icon svg{display:block;width:21px;height:21px;stroke-width:1.7;fill:none;stroke:currentColor}
 html[data-material="outline"] #screen .glass > .tp-in-card-title{border-bottom-color:rgba(0,0,0,.25)}
 @media(max-width:360px){#screen .tp-in-card-title .tp-receipt-info-icon{width:34px;height:34px;flex-basis:34px}#screen .glass > .tp-in-card-title{gap:6px}}
+
+/* Match nearby card horizontal inset to daily itinerary. */
+#screen section.glass.tp-nearby-page-glass{padding-inline:11px!important}
+#screen .tp-nearby-page-glass > .tp-in-card-title{margin-left:3px}
+@media(max-width:390px){#screen section.glass.tp-nearby-page-glass{padding-inline:8px!important}}
