@@ -2897,3 +2897,10 @@ html[data-material="glass"] #screen :is(#tpOtherTickets,#tpOtherChecklist).tp-ot
 #screen .tp-other-root .tp-other-task-text:focus{box-shadow:0 1px 0 var(--cheap-ink)}
 #screen .tp-other-root .tp-other-editcat .name{display:block;width:100%;min-width:0;height:100%;padding:0 14px 0 4px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #screen .tp-other-root .tp-other-editcat.active .name{background:var(--theme-action,var(--cheap-ink));color:#fff}
+
+/* Receipt list: two fixed text lines, independent of note length. */
+#screen #receiptList .tp-receipt-list-info{min-width:0;display:flex;flex-direction:column;gap:4px}
+#screen #receiptList .tp-receipt-list-line{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;height:20px;line-height:20px}
+#screen #receiptList .tp-receipt-list-line b,#screen #receiptList .tp-receipt-list-line .tp-receipt-note{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0}
+#screen #receiptList .tp-receipt-list-line .tp-date-meta{flex:none;white-space:nowrap;font-size:10px;line-height:1.35;margin:0}
+#screen #receiptList .tp-receipt-list-line .tp-receipt-note{font-size:12px;line-height:1.35}
