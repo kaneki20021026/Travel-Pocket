@@ -3035,3 +3035,7 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #overlay .tp-rs-category-options span{display:flex;align-items:center;justify-content:center;min-height:36px;padding:6px 2px;border:1px solid currentColor;border-radius:10px;font-size:13px;white-space:nowrap;pointer-events:none}
 #overlay .tp-rs-category-options input:checked+span{background:var(--rs-outline-selected,#d7eaff);color:#173e62;font-weight:750;box-shadow:inset 0 0 0 1px currentColor}
 #overlay .tp-rs-category-options input:focus-visible+span{outline:2px solid currentColor;outline-offset:2px}
+
+#overlay .tp-rs-category-options span{gap:4px}
+#overlay .tp-rs-category-options span svg{display:block;width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:360px){#overlay .tp-rs-category-options span{gap:3px;font-size:12px}#overlay .tp-rs-category-options span svg{width:14px;height:14px;flex-basis:14px}}
