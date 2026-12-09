@@ -1377,3 +1377,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 2026-12-09 — Ticket text colour
 - Use the active theme ink at full opacity for ticket headings, metadata, attachment labels, PDF page text and form fields/placeholders. Preserve destructive controls, attachment contents, layout and behaviour. Update CSS shell version. Browser/device verification pending.
+
+### 2026-12-09 — Ticket toolbar buttons
+- Override shared 44px minimum height for ticket add/edit/done only; use 34px square, 11px radius, matching neutral surface and 19px theme-colour icons in both materials. No JS or data changes. Device verification pending.
