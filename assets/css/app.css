@@ -3069,3 +3069,8 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpReceiptSummary #tpRsRefund{grid-column:2;grid-row:1;align-self:center;text-align:right;font-size:24px;line-height:1.1}
 #tpReceiptSummary #tpRsRefundHkd{grid-column:2;grid-row:2;text-align:right;transform:translateY(-6.8px);color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
 #tpRsDetails .rs-num,#tpReceiptSummary #tpRsDetails .rs-detail-hkd{font-weight:600}
+
+/* Shift all three refund lines down 1px without changing spacing. */
+#tpReceiptSummary .rs-taxlabel{transform:translateY(-20.9px)}
+#tpReceiptSummary #tpRsRefund{transform:translateY(1px)}
+#tpReceiptSummary #tpRsRefundHkd{transform:translateY(-5.8px)}
