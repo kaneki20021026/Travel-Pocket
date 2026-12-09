@@ -184,6 +184,23 @@ function tpC4ResetOutside(target){
 document.addEventListener('pointerdown',e=>tpC4ResetOutside(e.target),{capture:true,passive:true});
 window.addEventListener('scroll',()=>tpC4ResetOutside(null),{capture:true,passive:true});
 
+// Size the nearby map against the actual fixed dock, without replacing its iframe.
+let tpNearbyFitRaf=0;
+function tpNearbyFit(){
+ cancelAnimationFrame(tpNearbyFitRaf);
+ tpNearbyFitRaf=requestAnimationFrame(()=>{
+  const card=document.querySelector('#screen [data-tp-view="nearby"]:not([hidden]) .tp-nearby-page-glass');
+  const box=card?.querySelector('.tp-near-map'),dock=document.querySelector('.nav');
+  if(!box||!dock||!box.getClientRects().length)return;
+  const cr=card.getBoundingClientRect(),br=box.getBoundingClientRect(),dr=dock.getBoundingClientRect();
+  const viewportBottom=window.visualViewport?window.visualViewport.offsetTop+window.visualViewport.height:window.innerHeight;
+  const target=Math.min(dr.top,viewportBottom)-24;
+  const height=Math.max(240,Math.floor(br.height+target-cr.bottom-Math.max(0,window.scrollY)));
+  if(Math.abs(br.height-height)>=1)box.style.height=height+'px';
+ });
+}
+window.addEventListener('resize',tpNearbyFit,{passive:true});
+window.visualViewport?.addEventListener('resize',tpNearbyFit,{passive:true});
 function tpSyncMapPreloads(){
  if(!loc)return;
  const p=tpMapSharedState,moved=!!(p&&haversine(p.lat,p.lng,loc.lat,loc.lng)>=TP_MAP_MOVE_METERS);
@@ -197,6 +214,7 @@ function tpSyncMapPreloads(){
   if(!frame?.isConnected||!url)continue;const st=tpC4Bind(frame);st.desired=url;st.warmUrls=warmUrls;for(const e of [...st.cache.values()])if(!warmUrls.includes(e.url))tpC4Drop(st,e);if(st.phase==='fading')continue;if(st.url!==url){st.pending=true;tpC4Preload(st,url);tpC4Swap(st);}else{st.pending=false;if(st.dirty)tpC4Preload(st,url);}tpC4Warm(st);
  }
  if(changed)tpMapSharedState={category,lat:position.lat,lng:position.lng,updatedAt:(!p||moved||due)?Date.now():p.updatedAt,url};
+ tpNearbyFit();
 }
 function tpMapRenderPanels(){
  tpOtherCommitTaskEdits();
