@@ -3099,3 +3099,6 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpTicketPdfPreview canvas{display:block;width:100%;height:auto;background:#fff;border-radius:8px}
 #tpTicketPdfPreview .tp-ticket-pdf-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin:8px 0;font-size:12px}
 #tpTicketPdfPreview .tp-ticket-pdf-nav button{width:36px;height:32px;font-size:20px;padding:0}
+
+/* Important declarations in the material layer outrank unlayered important rules. */
+@layer cheap-material{html[data-material="outline"] #overlay .tp-ticket-modal,html[data-material="outline"] #overlay .tp-ticket-modal #tpOtherTicketForm{border:0!important;outline:none!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}}
