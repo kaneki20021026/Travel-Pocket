@@ -138,6 +138,7 @@ function tpC4Bind(frame){
  dot.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border:3px solid white;background:#4285f4;border-radius:50%;box-shadow:0 0 0 1px #4285f4,0 0 0 20px #4285f425;pointer-events:none;z-index:3;box-sizing:border-box';
  dot.title='定位參考（搜尋可能偏移）';dot.setAttribute('aria-hidden','true');
  guard.type='button';guard.setAttribute('aria-label','隱藏定位參考並操作地圖');guard.style.cssText='position:absolute;inset:0;width:100%;height:100%;z-index:4;border:0;background:transparent;padding:0;touch-action:none';
+ if(frame.classList.contains('home-map-iframe')){guard.style.left='25px';guard.style.right='25px';guard.style.width='calc(100% - 50px)';}
  dot.style.opacity='0';guard.hidden=true;box.append(dot,guard);
  st={box,frame,dot,guard,phase:'loading',spare:null,cache:new Map(),warmTimer:0,timer:0,raf:0,url:frame.dataset.c4Src||frame.getAttribute('src'),pending:false,desired:frame.dataset.c4Src||frame.getAttribute('src')};tpC4States.set(box,st);
  frame.addEventListener('load',()=>{if(st.phase!=='loading'||st.frame!==frame)return;setTimeout(()=>{if(st.phase!=='loading'||st.frame!==frame||!box.isConnected)return;st.phase='armed';dot.style.transition='none';dot.style.opacity='1';guard.hidden=false;tpC4Warm(st);},350);});
