@@ -1374,3 +1374,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 ### 2026-12-09 — Ticket A layout
 - Rounded checklist-style rows, add before edit, edit-only actions, hide inline detail during editing, tap image/PDF canvas for content-only viewer.
 - Crop buttons reserved and disabled; no crop metadata or attachment changes yet. Device and visual regression testing pending.
+
+### 2026-12-09 — Ticket text colour
+- Use the active theme ink at full opacity for ticket headings, metadata, attachment labels, PDF page text and form fields/placeholders. Preserve destructive controls, attachment contents, layout and behaviour. Update CSS shell version. Browser/device verification pending.
