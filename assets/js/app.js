@@ -2060,7 +2060,7 @@ function tpReceiptSummaryFit(){
  const shrink=(el,size,min)=>{if(!el.clientWidth)return;el.style.fontSize=size+'px';while(el.scrollWidth>el.clientWidth+1&&size>min){size-=.5;el.style.fontSize=size+'px';}};
  let hs=12;hkd.style.fontSize=hs+'px';
  while(hkd.offsetWidth>row.clientWidth*.47&&hs>9){hs-=.5;hkd.style.fontSize=hs+'px';}
- shrink(total,42,10);
+ shrink(total,39,10);
  document.querySelectorAll('#tpRsRows .rs-num').forEach(el=>shrink(el,22,10));
  document.querySelectorAll('#tpRsRows .rs-detail-hkd').forEach(el=>shrink(el,11,9));
 }
