@@ -3048,3 +3048,12 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpReceiptSummary #tpRsRefund{font-size:19px;font-weight:800;line-height:1.1;letter-spacing:-.5px;white-space:nowrap}
 #tpReceiptSummary #tpRsRefundHkd{font-size:10px;font-weight:600;line-height:16px;white-space:nowrap}
 #tpReceiptSummary #tpRsHkd{font-size:12px;font-weight:650;line-height:16px;margin-top:4px}
+
+/* Receipt summary: swapped totals, D detail order, solid theme text. */
+#tpReceiptSummary .rs-amountrow{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+#tpReceiptSummary .rs-totalstack{grid-column:1;grid-row:1;text-align:left}
+#tpReceiptSummary .rs-total{text-align:left}
+#tpReceiptSummary .rs-stats{grid-column:2;grid-row:1;text-align:right}
+#tpReceiptSummary .rs-taxline{align-items:flex-end}
+#tpReceiptSummary :is(.rs-muted,.rs-foot,.rs-category-meta,.rs-name,.rs-num,.rs-taxlabel,.rs-taxline,.rs-detail-hkd){color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+#tpReceiptSummary :is(.rs-muted,.rs-category-meta,.rs-detail-hkd){font-weight:600}
