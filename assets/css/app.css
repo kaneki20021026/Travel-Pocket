@@ -3057,3 +3057,5 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpReceiptSummary .rs-taxline{align-items:flex-end}
 #tpReceiptSummary :is(.rs-muted,.rs-foot,.rs-category-meta,.rs-name,.rs-num,.rs-taxlabel,.rs-taxline,.rs-detail-hkd){color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
 #tpReceiptSummary :is(.rs-muted,.rs-category-meta,.rs-detail-hkd){font-weight:600}
+
+#tpReceiptSummary #tpRsHkd{text-align:left}
