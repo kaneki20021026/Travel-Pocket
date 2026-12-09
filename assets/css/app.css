@@ -3068,4 +3068,4 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpReceiptSummary .rs-taxlabel{grid-column:2;grid-row:1;align-self:center;text-align:right;transform:translateY(-21.9px);white-space:nowrap}
 #tpReceiptSummary #tpRsRefund{grid-column:2;grid-row:1;align-self:center;text-align:right;font-size:24px;line-height:1.1}
 #tpReceiptSummary #tpRsRefundHkd{grid-column:2;grid-row:2;text-align:right;transform:translateY(-6.8px);color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
-#tpRsDetails .rs-num,#tpReceiptSummary #tpRsDetails .rs-detail-hkd{font-weight:400}
+#tpRsDetails .rs-num,#tpReceiptSummary #tpRsDetails .rs-detail-hkd{font-weight:600}
