@@ -3006,3 +3006,23 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #screen .home-timeline .trip-timeline-time>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1.1;text-align:center}
 #screen .home-timeline .trip-timeline-time .tp-trip-period{display:block;margin:0;font-size:9px;line-height:1.1;font-weight:500;letter-spacing:0}
 @media(max-width:360px){#screen .home-trip-section .home-timeline{--tp-time-width:34px!important}#screen .home-timeline .trip-timeline-time{padding-inline:1px!important;font-size:10px}}
+
+/* R1 + C receipt summary */
+#tpReceiptSummary .rs-amountrow{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);height:auto;min-height:85px;gap:8px;padding:8px 3px}
+#tpReceiptSummary .rs-totalstack{min-width:0;text-align:right}
+#tpReceiptSummary .rs-total{text-align:right;padding:0}
+#tpReceiptSummary #tpRsHkd{margin-top:5px}
+#tpReceiptSummary .rs-stats{min-width:0;font-size:11px;line-height:1.4}
+#tpReceiptSummary .rs-taxlabel{margin-top:6px}
+#tpReceiptSummary .rs-taxline{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+#tpReceiptSummary #tpRsRefund{font-size:18px;letter-spacing:-.5px}
+#tpReceiptSummary #tpRsRefundHkd{font-size:10px}
+#tpReceiptSummary .rs-muted,#tpReceiptSummary .rs-foot{color:inherit}
+#tpRsDetails .rs-row{display:grid;grid-template-columns:32px minmax(0,1fr) minmax(0,auto);gap:8px;align-items:center}
+#tpRsDetails .rs-detail-name{text-align:left;min-width:0}
+#tpRsDetails .rs-detail-amount{text-align:right;padding:0;max-width:130px}
+#tpRsDetails .rs-category-meta{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#tpRsDetails .rs-category-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;border:1px solid currentColor}
+#tpRsDetails .rs-category-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#overlay .tp-rs-taxcheck{display:flex;align-items:center;gap:8px}
+#overlay .tp-rs-taxcheck input{width:18px;height:18px;flex:none}
