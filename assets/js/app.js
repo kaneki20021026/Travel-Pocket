@@ -1075,15 +1075,12 @@ function tpOtherCollapsedItems(){
  const category=tpOtherSelectedCategory;
  const tasks=cl.tasks.filter(t=>t.category===category);
  const pending=tasks.filter(t=>!t.done);
- if(!pending.length)return {category,items:tasks.slice(-2)};
- if(pending.length>=2)return {category,items:pending.slice(0,2)};
- // Keep the last completed item before the remaining pending item visible.
+ if(!pending.length)return {category,items:tasks.slice(-3)};
+ if(pending.length>=3)return {category,items:pending.slice(0,3)};
  const index=tasks.indexOf(pending[0]);
- const previous=tasks.slice(0,index).filter(t=>t.done).pop();
- const next=tasks.slice(index+1).find(t=>t.done);
- const companion=previous||next;
- const items=companion?(previous?[companion,pending[0]]:[pending[0],companion]):[pending[0]];
- return {category,items};
+ const companions=[...tasks.slice(0,index).filter(t=>t.done).reverse(),...tasks.slice(index+1).filter(t=>t.done)].slice(0,3-pending.length);
+ const chosen=new Set([...pending,...companions]);
+ return {category,items:tasks.filter(t=>chosen.has(t))};
 }
 function tpOtherSummary(){
  const {items}=tpOtherCollapsedItems();
