@@ -3059,3 +3059,13 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpReceiptSummary :is(.rs-muted,.rs-category-meta,.rs-detail-hkd){font-weight:600}
 
 #tpReceiptSummary #tpRsHkd{text-align:left}
+
+/* Receipt summary: compact centered JPY, refund HKD 2px below JPY line. */
+#tpReceiptSummary .rs-amountrow{grid-template-rows:44px 16px;column-gap:8px;row-gap:0;align-items:center;padding:12px 2px 2px}
+#tpReceiptSummary .rs-totalstack,#tpReceiptSummary .rs-stats,#tpReceiptSummary .rs-taxline{display:contents}
+#tpReceiptSummary #tpRsTotal{grid-column:1;grid-row:1;align-self:center;line-height:1.1}
+#tpReceiptSummary #tpRsHkd{grid-column:1;grid-row:2;margin:0;text-align:left}
+#tpReceiptSummary .rs-taxlabel{grid-column:2;grid-row:1;align-self:center;text-align:right;transform:translateY(-21.9px);white-space:nowrap}
+#tpReceiptSummary #tpRsRefund{grid-column:2;grid-row:1;align-self:center;text-align:right;font-size:24px;line-height:1.1}
+#tpReceiptSummary #tpRsRefundHkd{grid-column:2;grid-row:2;text-align:right;transform:translateY(-6.8px);color:inherit!important;opacity:1!important;-webkit-text-fill-color:currentColor!important}
+#tpRsDetails .rs-num,#tpReceiptSummary #tpRsDetails .rs-detail-hkd{font-weight:400}
