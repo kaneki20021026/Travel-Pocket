@@ -1374,6 +1374,3 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 ### 2026-12-09 — Ticket A layout
 - Rounded checklist-style rows, add before edit, edit-only actions, hide inline detail during editing, tap image/PDF canvas for content-only viewer.
 - Crop buttons reserved and disabled; no crop metadata or attachment changes yet. Device and visual regression testing pending.
-
-### 2026-12-09 — Ticket screenshot alignment
-- Align ticket rows, attachment heading, expand control and page navigation to supplied screenshot; add remains left of edit/done. Remove disabled crop controls, retain attachment removal and original PDF/image storage. PDF canvas retains original page aspect ratio; no crop implementation. Device/browser regression verification pending.

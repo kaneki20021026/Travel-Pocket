@@ -3122,24 +3122,3 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 .tp-ticket-fullscreen{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
 .tp-ticket-fullscreen img{display:block;max-width:100%;max-height:100%;object-fit:contain;background:white}
 @layer cheap-material{html[data-material="outline"] #tpOtherTickets .tp-ticket-row-wrap{border:1px solid var(--material-line,#000)!important}html[data-material="outline"] #tpOtherTickets :is(.tp-other-ticket-row,.tp-ticket-mini){border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important}html[data-material="outline"] #overlay .tp-ticket-modal .tp-other-ticket-form{border:0!important;outline:none!important;box-shadow:none!important}}
-
-/* Ticket screenshot alignment, scoped to tickets. */
-#tpOtherTickets .tp-ticket-row-wrap{min-height:59px;padding:9px 7px;gap:5px;margin-bottom:7px;border-radius:11px}
-#tpOtherTickets .tp-other-ticket-row{gap:8px}
-#tpOtherTickets .tp-other-ticket-text b{font-size:14px;font-weight:650}
-#tpOtherTickets .tp-other-ticket-text small{font-size:11px;font-weight:500}
-#tpOtherTickets .tp-ticket-tag{font-size:11px;font-weight:650}
-#tpOtherTickets .tp-other-tickets-head button,#tpOtherTickets .tp-ticket-expand{width:34px;height:34px;flex:0 0 34px;border-radius:11px;padding:0;display:grid;place-items:center}
-#tpOtherTickets .tp-ticket-mini{width:34px;height:34px;flex:0 0 34px;border:0!important;background:transparent!important;box-shadow:none!important;outline:none!important}
-#tpOtherTickets .tp-ticket-mini .icon{width:19px;height:19px}
-#tpOtherTickets .tp-ticket-selected-chevron{transform:rotate(90deg)}
-#tpOtherTickets .tp-other-ticket-detail{border:0;border-top:1px solid var(--cheap-field-border);border-radius:0;padding:12px 0 0;margin-top:12px;background:transparent;box-shadow:none}
-#tpOtherTickets .tp-ticket-detail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
-#tpOtherTickets .tp-ticket-detail-head b{font-size:14px;font-weight:650;flex:1;min-width:0}
-#tpOtherTickets .tp-ticket-expand .icon{width:19px;height:19px}
-#tpOtherTickets #tpTicketPdfPreview canvas,#tpOtherTickets .tp-ticket-image-full img{border:1px solid var(--cheap-field-border);border-radius:11px;box-sizing:border-box}
-#tpOtherTickets .tp-other-ticket-detail>small{display:block;text-align:center;margin-top:8px;font-size:11px}
-#tpOtherTickets .tp-ticket-pdf-nav button{border-radius:11px}
-#overlay .tp-ticket-modal .tp-other-ticket-upload-actions{display:flex;justify-content:flex-end;margin-top:8px}
-#overlay .tp-ticket-modal .tp-other-ticket-upload-remove{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--cheap-danger,#a83f53)!important;font-size:12px}
-@layer cheap-material{html[data-material="outline"] #tpOtherTickets .tp-other-ticket-detail{border:0!important;border-top:1px solid var(--material-line,#000)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}html[data-material="outline"] #tpOtherTickets :is(#tpTicketPdfPreview canvas,.tp-ticket-image-full img){border:1px solid var(--material-line,#000)!important}html[data-material="outline"] #tpOtherTickets .tp-ticket-row-wrap:has(.selected){background:#eff5f9!important}html[data-material="outline"] #overlay .tp-ticket-modal .tp-other-ticket-upload-remove{border:0!important;background:transparent!important;box-shadow:none!important}}
