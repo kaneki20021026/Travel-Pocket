@@ -1020,7 +1020,7 @@ function tpOtherChecklistBody(){
    '<label>'+check+'<span>'+text+'</span></label>')+'</div>';
  }).join('');
  return tpOtherToolbar()+(tpOtherEditingCategories?'<p class="tp-other-help">輕掃瀏覽分類，點選切換，長按約 0.25 秒可拖曳排序。</p>':'')+
- items+(tpOtherEditingCategories?'':
+ items+(!tpOtherEditingCategories?'':
  '<div class="tp-other-blank" id="tpOtherBlankRow"><span class="tp-other-blank-square" aria-hidden="true"></span><input type="text" id="tpOtherNewTask" enterkeyhint="done" maxlength="90" autocomplete="off" placeholder="輸入新事項…" aria-label="輸入新事項"></div>');
 }
 function tpOtherTicketImagePicker(){
@@ -1072,10 +1072,10 @@ function tpOtherTicketBody(){
 }
 function tpOtherCollapsedItems(){
  const cl=tpOtherChecklist();
- const category=cl.categories.find(c=>cl.tasks.some(t=>t.category===c&&!t.done));
- if(!category)return {category:'全部完成',items:[]};
+ const category=tpOtherSelectedCategory;
  const tasks=cl.tasks.filter(t=>t.category===category);
  const pending=tasks.filter(t=>!t.done);
+ if(!pending.length)return {category,items:tasks.slice(-2)};
  if(pending.length>=2)return {category,items:pending.slice(0,2)};
  // Keep the last completed item before the remaining pending item visible.
  const index=tasks.indexOf(pending[0]);
@@ -1088,10 +1088,10 @@ function tpOtherCollapsedItems(){
 function tpOtherSummary(){
  const {items}=tpOtherCollapsedItems();
  return items.length?items.map(t=>
- '<label class="tp-other-quick'+(t.done?' done':'')+'"><input class="tp-other-check" type="checkbox" data-tp-other-task="'+escapeHtml(t.id)+'"'+(t.done?' checked':'')+'><span>'+escapeHtml(t.text)+'</span><small>'+(t.done?'已完成':'待完成')+'</small></label>').join(''):'<div class="tp-other-quick"><span>所有事項已完成 ✓</span></div>';
+ '<label class="tp-other-quick'+(t.done?' done':'')+'"><input class="tp-other-check" type="checkbox" data-tp-other-task="'+escapeHtml(t.id)+'"'+(t.done?' checked':'')+'><span>'+escapeHtml(t.text)+'</span><small>'+(t.done?'已完成':'待完成')+'</small></label>').join(''):'<div class="tp-other-quick"><span>此分類尚未新增事項</span></div>';
 }
 function tpOtherWidgets(){
- const todo=tpOtherPending(),tickets=tpOtherTickets();
+ const todo=tpOtherPending().filter(t=>t.category===tpOtherSelectedCategory),tickets=tpOtherTickets();
  const ticketOpen=tpOtherOpen==='ticket',checkOpen=tpOtherOpen==='list';
  return '<section class="tp-other-card'+(ticketOpen?' tp-other-open':'')+'" id="tpOtherTickets">'+
  tpOtherCardHeader('ticket','ticket','電子票券與預約資料',tickets.length+' 項預約資料','')+
