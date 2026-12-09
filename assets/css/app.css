@@ -3000,3 +3000,9 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 
 /* Add one pixel between home headings and their content. */
 #screen :is(.home-map-header,.home-trip-section>.home-trip-heading){padding-bottom:1px}
+
+/* Home itinerary time column matches its heading icon; stack 12-hour period. */
+#screen .home-trip-section .home-timeline{--tp-time-width:39px!important}
+#screen .home-timeline .trip-timeline-time>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;white-space:nowrap;line-height:1.1;text-align:center}
+#screen .home-timeline .trip-timeline-time .tp-trip-period{display:block;margin:0;font-size:9px;line-height:1.1;font-weight:500;letter-spacing:0}
+@media(max-width:360px){#screen .home-trip-section .home-timeline{--tp-time-width:34px!important}#screen .home-timeline .trip-timeline-time{padding-inline:1px!important;font-size:10px}}
