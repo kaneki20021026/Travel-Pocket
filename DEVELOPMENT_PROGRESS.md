@@ -1380,3 +1380,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 2026-12-09 — Ticket toolbar buttons
 - Override shared 44px minimum height for ticket add/edit/done only; use 34px square, 11px radius, matching neutral surface and 19px theme-colour icons in both materials. No JS or data changes. Device verification pending.
+
+### 2026-12-09 — Remove unused ticket crop controls
+- Remove disabled display-range controls from attachment picker and ticket edit rows. Preserve remove/replace attachment and preview/fullscreen logic; style attachment removal in modal. Update shell versions. Device verification pending.

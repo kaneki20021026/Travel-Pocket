@@ -3115,8 +3115,8 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #tpOtherTickets .tp-ticket-mini .icon{width:17px;height:17px}
 #tpOtherTickets .tp-ticket-delete .icon{color:#c83b3b!important;stroke:#c83b3b!important}
 #tpOtherTickets .tp-ticket-crop:disabled,#overlay .tp-ticket-crop:disabled{opacity:.45!important;cursor:default}
-#overlay .tp-ticket-crop{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--cheap-field-border);border-radius:10px;padding:8px;background:transparent;color:inherit;font-size:12px}
-#overlay .tp-ticket-crop .icon{width:17px;height:17px}
+
+
 #tpOtherTickets .tp-other-tickets-head .active{background:rgba(var(--theme-tint-rgb,231,241,250),1)}
 #tpTicketPdfPreview canvas{cursor:zoom-in}
 .tp-ticket-fullscreen{position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.86);display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box}
@@ -3132,3 +3132,7 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #screen #tpOtherTickets .tp-other-tickets-head > button:is(.tp-other-primary,.tp-other-secondary){box-sizing:border-box;display:grid;place-items:center;flex:0 0 34px;width:34px;min-width:34px;max-width:34px;height:34px;min-height:34px;max-height:34px;padding:0;border-radius:11px;line-height:1;background:rgba(var(--theme-surface-rgb,255,255,255),.851);color:rgba(var(--theme-ink-rgb,23,62,98),1);border:1px solid var(--cheap-field-border);box-shadow:none}
 #screen #tpOtherTickets .tp-other-tickets-head > button .icon{width:19px;height:19px;display:block;margin:0;color:inherit}
 @layer cheap-material{html[data-material="outline"] #screen #tpOtherTickets .tp-other-tickets-head > button:is(.tp-other-primary,.tp-other-secondary){background:#fff!important;color:rgba(var(--theme-ink-rgb,23,62,98),1)!important;border:var(--material-width,1px) solid var(--material-line,#000)!important;outline:none!important;box-shadow:none!important}}
+
+/* Attachment removal in ticket modal, without placeholder crop control. */
+#overlay .tp-ticket-modal .tp-other-ticket-upload-actions{display:flex;justify-content:flex-end;margin-top:5px}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-remove{padding:5px 0;border:0;background:transparent;box-shadow:none;color:var(--cheap-danger);font-size:11px;line-height:18px;cursor:pointer}
