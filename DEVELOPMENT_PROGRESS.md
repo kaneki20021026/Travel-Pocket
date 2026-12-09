@@ -1367,3 +1367,5 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 ### 電子票券 UI 與 PDF（2026-12-09）
 - 清單式排版，新增及編輯使用 modal，編輯模式顯示修改與刪除確認；選取票券在下方顯示附件。
 - PDF 原檔使用獨立 IndexedDB，原有圖片儲存不變；原生 iframe 預覽及開啟完整 PDF。PDF.js、多頁 iOS 實機驗證及 JSON 備份包含 PDF 尚未完成；舊 PDF blob 暫保留避免誤刪。
+
+- 票券 modal 位於 #screen 外，補上 #overlay 專用樣式，移除表單重複外框；新增、編輯、完成使用既有 SVG icon。PDF.js 4.10.38 CDN 分頁 canvas 預覽，失敗時保留原生預覽及完整 PDF 連結。首次載入需網絡，尚未驗證 iOS 或離線渲染。

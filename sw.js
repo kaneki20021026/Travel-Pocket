@@ -1,8 +1,8 @@
 // Keep these URLs in sync with index.html; the version is the file's SHA-256 prefix.
 const SHELL_ASSETS = [
-  './assets/css/app.css?v=8d476670643a',
+  './assets/css/app.css?v=c5093840b9db',
   './assets/js/home-screen.js?v=d3a264e9b0aa',
-  './assets/js/app.js?v=b62a24fdbab4',
+  './assets/js/app.js?v=d3536168de8c',
   './assets/js/outline-frames.js?v=2d81192c5c7d'
 ];
 const CACHE = 'cheapcom-shell:' + self.registration.scope + ':split-v1:' + SHELL_ASSETS.join('|');

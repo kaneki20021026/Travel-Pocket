@@ -975,7 +975,29 @@ let tpOtherSelectedTicket=null,tpOtherTicketFormOpen=false,tpOtherEditingTicket=
 const tpTicketDb=(()=>{let p;return()=>p||(p=new Promise((resolve,reject)=>{const q=indexedDB.open('travel-pocket-ticket-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('pdf');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);}));})();
 async function tpTicketFile(method,key,blob){const db=await tpTicketDb();return new Promise((resolve,reject)=>{const tx=db.transaction('pdf',method==='get'?'readonly':'readwrite'),store=tx.objectStore('pdf'),q=method==='put'?store.put(blob,key):store[method](key);tx.oncomplete=()=>resolve(q.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
 let tpTicketPdfUrl='';
-async function tpTicketMountPdf(key){const el=$('tpTicketPdfPreview');if(!el||el.dataset.key!==key)return;try{const blob=await tpTicketFile('get',key);if(!el.isConnected||el!==$('tpTicketPdfPreview'))return;if(!blob)throw Error();if(tpTicketPdfUrl)URL.revokeObjectURL(tpTicketPdfUrl);tpTicketPdfUrl=URL.createObjectURL(blob);const frame=document.createElement('iframe');frame.src=tpTicketPdfUrl;frame.title='PDF 票券';el.replaceChildren(frame);const a=document.createElement('a');a.href=tpTicketPdfUrl;a.target='_blank';a.rel='noopener';a.className='tp-other-secondary';a.textContent='開啟完整 PDF';el.append(a);}catch{if(el.isConnected)el.textContent='無法讀取 PDF，請重新加入附件。';}}
+let tpTicketPdfLibrary;
+async function tpTicketMountPdf(key){
+ const el=$('tpTicketPdfPreview');if(!el||el.dataset.key!==key)return;
+ try{
+ const blob=await tpTicketFile('get',key);if(!el.isConnected||el!==$('tpTicketPdfPreview'))return;if(!blob)throw Error();
+ if(tpTicketPdfUrl)URL.revokeObjectURL(tpTicketPdfUrl);tpTicketPdfUrl=URL.createObjectURL(blob);
+ const link=document.createElement('a');link.href=tpTicketPdfUrl;link.target='_blank';link.rel='noopener';link.className='tp-other-secondary';link.textContent='開啟完整 PDF';
+ el.replaceChildren();const status=document.createElement('div');status.textContent='載入 PDF…';el.append(status,link);
+ try{
+ const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+ const lib=await (tpTicketPdfLibrary||(tpTicketPdfLibrary=import(base+'build/pdf.mjs').catch(e=>{tpTicketPdfLibrary=null;throw e;})));
+ lib.GlobalWorkerOptions.workerSrc=base+'build/pdf.worker.mjs';
+ const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/'}).promise;
+ if(!el.isConnected){doc.destroy();return;}
+ const canvas=document.createElement('canvas'),nav=document.createElement('div'),prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
+ nav.className='tp-ticket-pdf-nav';prev.type=next.type='button';prev.className=next.className='tp-other-secondary';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','上一頁');next.setAttribute('aria-label','下一頁');nav.append(prev,count,next);el.replaceChildren(canvas,nav,link);
+ let page=1,busy=false;
+ async function render(){if(busy||!el.isConnected)return;busy=true;prev.disabled=next.disabled=true;try{const p=await doc.getPage(page),v=p.getViewport({scale:1}),scale=Math.min(3,Math.max(1,el.clientWidth/v.width* Math.min(2,devicePixelRatio||1))),view=p.getViewport({scale});canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await p.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;count.textContent=page+' / '+doc.numPages;}catch{count.textContent='頁面讀取失敗';}finally{busy=false;prev.disabled=page<=1;next.disabled=page>=doc.numPages;}}
+ prev.onclick=()=>{if(!busy&&page>1){page--;render();}};next.onclick=()=>{if(!busy&&page<doc.numPages){page++;render();}};await render();
+ const observer=new MutationObserver(()=>{if(!el.isConnected){observer.disconnect();doc.destroy();}});observer.observe(document.body,{childList:true,subtree:true});
+ }catch{if(el.isConnected){status.textContent='PDF 分頁載入失敗，可開啟完整 PDF。';const frame=document.createElement('iframe');frame.src=link.href;frame.title='PDF 票券';el.insertBefore(frame,link);}}
+ }catch{if(el.isConnected)el.textContent='無法讀取 PDF，請重新加入附件。';}
+}
 function tpTicketOpenForm(id){tpOtherEditingTicket=id||null;tpOtherResetImageDraft();openModal('<div class="tp-other-root tp-ticket-modal">'+tpOtherTicketForm()+'</div>');}
 
 let tpOtherImageData='',tpOtherImageProcessing=false,tpOtherGesture=null,tpOtherSnapTimer=null,tpOtherBlockedClickUntil=0;
@@ -1065,10 +1087,10 @@ function tpOtherTicketForm(){
 }
 function tpOtherTicketBody(){
  const list=tpOtherTickets(),selected=list.find(t=>t.id===tpOtherSelectedTicket);
- const rows=list.map(t=>'<div class="tp-ticket-row-wrap"><button type="button" class="tp-other-ticket-row'+(t.id===tpOtherSelectedTicket?' selected':'')+'" data-tp-other-action="select-ticket" data-tp-other-id="'+escapeHtml(t.id)+'"><span class="tp-other-ticket-icon">'+icon(t.type==='酒店'?'hotel':t.type==='交通'?'train':'ticket')+'</span><span class="tp-other-ticket-text"><b>'+escapeHtml(t.name)+'</b><small>'+escapeHtml((t.type||'其他')+(t.note?' · '+t.note:''))+'</small></span><small class="tp-ticket-tag">'+(t.pdfKey?'PDF':t.image?'圖片':'')+'</small>'+(!tpOtherTicketEditMode?icon('chevron'):'')+'</button>'+(tpOtherTicketEditMode?'<button type="button" class="tp-other-secondary tp-ticket-mini" data-tp-other-action="edit-ticket" data-tp-other-id="'+escapeHtml(t.id)+'">編輯</button><button type="button" class="tp-other-secondary tp-ticket-mini" data-tp-other-action="delete-ticket" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="刪除">'+icon('trash')+'</button>':'')+'</div>').join('');
+ const rows=list.map(t=>'<div class="tp-ticket-row-wrap"><button type="button" class="tp-other-ticket-row'+(t.id===tpOtherSelectedTicket?' selected':'')+'" data-tp-other-action="select-ticket" data-tp-other-id="'+escapeHtml(t.id)+'"><span class="tp-other-ticket-icon">'+icon(t.type==='酒店'?'hotel':t.type==='交通'?'train':'ticket')+'</span><span class="tp-other-ticket-text"><b>'+escapeHtml(t.name)+'</b><small>'+escapeHtml((t.type||'其他')+(t.note?' · '+t.note:''))+'</small></span><small class="tp-ticket-tag">'+(t.pdfKey?'PDF':t.image?'圖片':'')+'</small>'+(!tpOtherTicketEditMode?icon('chevron'):'')+'</button>'+(tpOtherTicketEditMode?'<button type="button" class="tp-other-secondary tp-ticket-mini" data-tp-other-action="edit-ticket" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="編輯票券">'+icon('edit')+'</button><button type="button" class="tp-other-secondary tp-ticket-mini" data-tp-other-action="delete-ticket" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="刪除">'+icon('trash')+'</button>':'')+'</div>').join('');
  const src=selected?tpOtherAllowedImage(selected.image):'';
  if(selected?.pdfKey)queueMicrotask(()=>tpTicketMountPdf(selected.pdfKey));
- return '<div class="tp-other-tickets-head"><b>我的票券</b><button type="button" class="tp-other-secondary" data-tp-other-action="toggle-ticket-edit">'+(tpOtherTicketEditMode?'完成':'編輯')+'</button><button class="tp-other-primary" type="button" data-tp-other-action="new-ticket">＋ 新增</button></div>'+ (rows||'<div class="tp-other-empty">尚未新增票券或預約資料。</div>')+(selected?'<div class="tp-other-ticket-detail"><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml((selected.type||'其他')+(selected.note?' · '+selected.note:''))+'</p>'+(selected.pdfKey?'<div id="tpTicketPdfPreview" data-key="'+escapeHtml(selected.pdfKey)+'">讀取 PDF…</div><small>'+escapeHtml(selected.pdfName||'PDF')+'</small>':src?'<button type="button" class="tp-ticket-image-full" data-tp-other-action="full-ticket"><img src="'+escapeHtml(src)+'" alt="票券／QR Code 圖片"></button>':'<div class="tp-other-empty">尚未加入附件</div>')+'</div>':'');
+ return '<div class="tp-other-tickets-head"><b>我的票券</b><button type="button" class="tp-other-secondary" data-tp-other-action="toggle-ticket-edit" aria-label="切換編輯模式">'+icon(tpOtherTicketEditMode?'check':'edit')+'</button><button class="tp-other-primary" type="button" data-tp-other-action="new-ticket" aria-label="新增票券">'+icon('plus')+'</button></div>'+ (rows||'<div class="tp-other-empty">尚未新增票券或預約資料。</div>')+(selected?'<div class="tp-other-ticket-detail"><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml((selected.type||'其他')+(selected.note?' · '+selected.note:''))+'</p>'+(selected.pdfKey?'<div id="tpTicketPdfPreview" data-key="'+escapeHtml(selected.pdfKey)+'">讀取 PDF…</div><small>'+escapeHtml(selected.pdfName||'PDF')+'</small>':src?'<button type="button" class="tp-ticket-image-full" data-tp-other-action="full-ticket"><img src="'+escapeHtml(src)+'" alt="票券／QR Code 圖片"></button>':'<div class="tp-other-empty">尚未加入附件</div>')+'</div>':'');
 }
 function tpOtherCollapsedItems(){
  const cl=tpOtherChecklist();

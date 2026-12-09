@@ -3077,3 +3077,25 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 
 /* Ticket list editing and inline attachments */
 #tpOtherTickets .tp-other-tickets-head{display:flex;gap:6px;align-items:center}#tpOtherTickets .tp-other-tickets-head b{flex:1}#tpOtherTickets .tp-ticket-row-wrap{display:flex;align-items:center;gap:5px}#tpOtherTickets .tp-other-ticket-row{flex:1;min-width:0}#tpOtherTickets .tp-other-ticket-text{min-width:0;flex:1}#tpOtherTickets .tp-other-ticket-text small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tpOtherTickets .tp-ticket-tag{font-size:10px;white-space:nowrap;color:inherit;opacity:1}#tpOtherTickets .tp-ticket-mini{flex-shrink:0;padding:5px;font-size:11px}#tpOtherTickets .tp-ticket-mini .icon{width:16px;height:16px}#tpTicketPdfPreview iframe{display:block;width:100%;height:340px;border:0;background:white;border-radius:10px}#tpTicketPdfPreview a{display:block;text-align:center;margin-top:8px}#tpOtherTickets .tp-ticket-image-full{display:block;width:100%;padding:0;border:0;background:transparent}#tpOtherTickets .tp-ticket-image-full img{width:100%;height:auto;object-fit:contain}.tp-ticket-modal .tp-other-ticket-form{margin:0;padding:0;border:0}.tp-ticket-modal .tp-other-ticket-form input:not([type=file]),.tp-ticket-modal .tp-other-ticket-form select,.tp-ticket-modal .tp-other-ticket-form textarea{width:100%;box-sizing:border-box}
+
+/* Modal is outside #screen: apply ticket form styles directly, without nested card border. */
+#overlay .tp-ticket-modal .tp-other-ticket-form{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important;padding:0!important;margin:0!important}
+#overlay .tp-ticket-modal .tp-other-ticket-form>b{display:block;font-size:17px;font-weight:700;margin:0 0 14px;color:var(--cheap-ink)}
+#overlay .tp-ticket-modal .tp-other-ticket-form label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px;color:var(--cheap-ink)}
+#overlay .tp-ticket-modal .tp-other-ticket-form :is(input:not([type=file]),select,textarea){width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--cheap-field-border);border-radius:11px;padding:10px 12px;font-size:16px;color:var(--cheap-ink);background:rgba(var(--theme-surface-rgb,255,255,255),1)}
+#overlay .tp-ticket-modal .tp-other-ticket-form textarea{min-height:72px}
+#overlay .tp-ticket-modal #tpOtherTicketImage{display:none!important}
+#overlay .tp-ticket-modal .tp-other-ticket-upload{display:flex;align-items:center;gap:10px;width:100%;min-width:0;min-height:64px;padding:10px;border:1px solid var(--cheap-field-border);border-radius:11px;background:rgba(var(--theme-surface-rgb,255,255,255),1);color:var(--cheap-ink);text-align:left}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-tile{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border-radius:10px;overflow:hidden;background:rgba(var(--theme-tint-rgb,231,241,250),1)}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-tile img{width:100%;height:100%;object-fit:cover}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-copy{flex:1;min-width:0}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-copy b{display:block;font-size:13px;line-height:18px}
+#overlay .tp-ticket-modal .tp-other-ticket-upload-copy small{display:block;font-size:11px;line-height:15px;margin-top:3px;overflow-wrap:anywhere;color:inherit}
+#overlay .tp-ticket-modal .tp-other-ticket-upload>.icon{width:17px;height:17px;flex:0 0 17px}
+#overlay .tp-ticket-modal .tp-other-actions{display:flex;gap:8px;margin-top:16px}
+#overlay .tp-ticket-modal .tp-other-actions button{flex:1;min-height:40px;border-radius:11px}
+#tpOtherTickets .tp-other-tickets-head button,#tpOtherTickets .tp-ticket-mini{display:grid;place-items:center;width:34px;height:34px;padding:0;border-radius:10px;flex:0 0 34px}
+#tpOtherTickets .tp-other-tickets-head button .icon{width:18px;height:18px}
+#tpTicketPdfPreview canvas{display:block;width:100%;height:auto;background:#fff;border-radius:8px}
+#tpTicketPdfPreview .tp-ticket-pdf-nav{display:flex;justify-content:center;align-items:center;gap:16px;margin:8px 0;font-size:12px}
+#tpTicketPdfPreview .tp-ticket-pdf-nav button{width:36px;height:32px;font-size:20px;padding:0}
