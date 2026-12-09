@@ -3039,3 +3039,12 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #overlay .tp-rs-category-options span{gap:4px}
 #overlay .tp-rs-category-options span svg{display:block;width:16px;height:16px;flex:0 0 16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:360px){#overlay .tp-rs-category-options span{gap:3px;font-size:12px}#overlay .tp-rs-category-options span svg{width:14px;height:14px;flex-basis:14px}}
+
+/* B2 receipt summary: compact bottom-aligned currency groups */
+#tpReceiptSummary .rs-amountrow{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:end;min-height:0;height:auto;gap:8px;margin-top:0;padding:9px 2px 2px}
+#tpReceiptSummary .rs-stats{display:flex;flex-direction:column;gap:3px}
+#tpReceiptSummary .rs-taxlabel{margin:0;font-size:11px;line-height:1.4}
+#tpReceiptSummary .rs-taxline{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex-wrap:nowrap}
+#tpReceiptSummary #tpRsRefund{font-size:19px;font-weight:800;line-height:1.1;letter-spacing:-.5px;white-space:nowrap}
+#tpReceiptSummary #tpRsRefundHkd{font-size:10px;font-weight:600;line-height:16px;white-space:nowrap}
+#tpReceiptSummary #tpRsHkd{font-size:12px;font-weight:650;line-height:16px;margin-top:4px}
