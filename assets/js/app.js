@@ -1392,8 +1392,7 @@ function tpOtherTicketBody(){
  const original=pdf?'<a id="tpTicketOpenOriginal" class="tp-other-secondary" target="_blank" rel="noopener" aria-label="開啟完整 PDF" title="開啟完整 PDF" hidden>'+tpTicketOriginalIcon()+'</a>':'';
  if(pdf||image)queueMicrotask(()=>tpTicketMountPreview(selected));
  return toolbar+rows+'<div class="tp-other-ticket-detail"><div class="tp-ticket-detail-head"><div><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml(info)+'</p></div>'+original+'</div>'+
-  (pdf||image?'<div id="tpTicketPdfPreview" data-ticket-id="'+escapeHtml(selected.id)+'" data-key="'+escapeHtml(pdf||'')+'">讀取附件…</div>':'<div class="tp-other-empty">尚未加入附件</div>')+
-  (pdf?'<small>'+escapeHtml(selected.pdfName||'PDF')+'</small>':'')+'</div>';
+  (pdf||image?'<div id="tpTicketPdfPreview" data-ticket-id="'+escapeHtml(selected.id)+'" data-key="'+escapeHtml(pdf||'')+'">讀取附件…</div>':'<div class="tp-other-empty">尚未加入附件</div>')+'</div>';
 }
 function tpOtherCollapsedItems(){
  const cl=tpOtherChecklist();
