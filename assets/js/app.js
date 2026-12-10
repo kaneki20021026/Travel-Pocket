@@ -1157,6 +1157,7 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save,fu
  const pdfViewer=!editing&&Boolean(attachment.pdf);
  const nativeUrl=pdfViewer?URL.createObjectURL(attachment.pdf):'';
  dialog.id='tpTicketAttachmentDialog';dialog.className='tp-ticket-attachment-dialog';
+ dialog.toggleAttribute('data-square-pdf-preview',pdfViewer&&!fullPdf);
  dialog.setAttribute('aria-labelledby','tpTicketAttachmentTitle');dialog.setAttribute('aria-describedby','tpTicketGestureHint');
  dialog.innerHTML='<div class="tp-ticket-dialog-head"><h2 id="tpTicketAttachmentTitle">'+escapeHtml(editing?'調整顯示範圍':title)+'</h2><div class="tp-ticket-dialog-tools">'+
   (nativeUrl?'<a class="tp-ticket-dialog-original" href="'+escapeHtml(nativeUrl)+'" target="_blank" rel="noopener" aria-label="在瀏覽器開啟原始 PDF" title="在瀏覽器開啟原始 PDF">'+tpTicketOriginalIcon()+'</a>':'')+
@@ -1187,7 +1188,7 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save,fu
   const base=baseArea();
   const area=editing?base:tpTicketRangeBox(base.w,base.h,camera);
   if(!editing){area.x+=base.x;area.y+=base.y;}
-  dialog.toggleAttribute('data-tall-pdf',pdfViewer&&(original||!ranges[page])&&frame.height>frame.width);
+  dialog.toggleAttribute('data-tall-pdf',pdfViewer&&fullPdf&&(original||!ranges[page])&&frame.height>frame.width);
   tpTicketPaint(canvas,frame,area,Math.max(768,Math.ceil(dialog.clientWidth*Math.min(devicePixelRatio||1,2))));
   canvas.dataset.square=String((editing?current().shape:!original&&ranges[page]?.shape)==='square');
   if(editing){
@@ -1391,7 +1392,7 @@ function tpOtherTicketBody(){
  const info=[selected.type||'其他',selected.note].filter(Boolean).join(' · ');
  const original=pdf?'<a id="tpTicketOpenOriginal" class="tp-other-secondary" target="_blank" rel="noopener" aria-label="開啟完整 PDF" title="開啟完整 PDF" hidden>'+tpTicketOriginalIcon()+'</a>':'';
  if(pdf||image)queueMicrotask(()=>tpTicketMountPreview(selected));
- return toolbar+rows+'<div class="tp-other-ticket-detail"><div class="tp-ticket-detail-head"><div><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml(info)+'</p></div>'+original+'</div>'+
+ return toolbar+rows+'<div class="tp-other-ticket-detail"'+(pdf?' data-pdf-preview':'')+'><div class="tp-ticket-detail-head"><div><b>'+escapeHtml(selected.name)+'</b>'+(pdf?'<span class="tp-ticket-inline-type"> · '+escapeHtml(selected.type||'其他')+'</span>'+(selected.note?'<p>'+escapeHtml(selected.note)+'</p>':''):'<p>'+escapeHtml(info)+'</p>')+'</div>'+original+'</div>'+
   (pdf||image?'<div id="tpTicketPdfPreview" data-ticket-id="'+escapeHtml(selected.id)+'" data-key="'+escapeHtml(pdf||'')+'">讀取附件…</div>':'<div class="tp-other-empty">尚未加入附件</div>')+'</div>';
 }
 function tpOtherCollapsedItems(){
