@@ -3222,3 +3222,11 @@ html[data-material="glass"] #screen #tpOtherTickets .tp-ticket-row-wrap .tp-othe
 #screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full{isolation:isolate}
 #screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:1px solid var(--cheap-field-border);border-radius:inherit;pointer-events:none;z-index:2}
 html[data-material="outline"] #screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full::after{border-color:var(--material-line,#000)}
+
+/* Compact card PDF controls; keep full-view dialog controls unchanged. */
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketOpenOriginal{border:0!important;background:transparent!important;box-shadow:none!important}
+@layer cheap-material{html[data-material="outline"] #screen #tpOtherTickets [data-pdf-preview] #tpTicketOpenOriginal{border:0!important;outline:none!important;background:transparent!important;box-shadow:none!important}}
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketOpenOriginal>.tp-pixel-frame-svg{display:none!important}
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-pdf-nav{margin:4px 0 0;gap:12px}
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-pdf-nav>button{height:32px;min-height:32px}
+#screen #tpOtherTickets .tp-other-ticket-detail[data-pdf-preview]{padding-bottom:4px}
