@@ -1383,3 +1383,22 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 2026-12-10 — Ticket done icon and deletion confirmation
 - Explicit SVG checkmark for done button; scoped confirmation modal with trash icon, ticket name, irreversible warning and equal cancel/delete buttons. Preserve deletion logic and attachment controls. Device verification pending.
+
+## 71. 電子票券與預約資料：續開發交接（2026-12-10）
+
+### 目前基準與已提交功能
+- 基準功能提交 7b4f9c5；本節為文件交接，不改網站程式。票券清單 A 方案、玻璃／線框主題、modal 新增及編輯、編輯模式操作、選取附件預覽、PDF.js canvas 翻頁與完整 PDF fallback、圖片／canvas 點擊放大均已存在於程式，實機驗收仍待完成。
+- 新增在左、編輯／完成在右，34×34px、11px 圓角、19px SVG；完成使用明確 SVG ✓。票券文字跟隨主題色、100% 不透明度。刪除確認包含垃圾桶圖案、票券名稱、不可復原提示、等寬取消／刪除按鈕。
+- 18e25ac 的截圖對齊修改已由 a8c0b3d 還原；bebb15f 的移除裁切按鈕及移除附件樣式修改已由 8c1978a 還原。不要把這兩次被撤銷的修改視為現行功能。現行裁切按鈕仍為 disabled，未實作。
+
+### 尚未實作／待確認
+- 核心：PDF／圖片自訂顯示範圍。新增及編輯時可進入編輯器，支援拖曳、雙指縮放、即時預覽（例如只顯示 QR Code）、儲存範圍、重新編輯及一鍵還原。保留原始附件，不作破壞性裁切；刷新後保留設定。PDF 多頁的裁切設定粒度及放大畫面顯示原件或裁切內容需先確認，不自行決定。既有 PDF IndexedDB、圖片資料格式與舊票券相容。
+- PDF JSON 備份包含原檔尚未完成；PDF.js CDN 首次需網絡，iOS 多頁及離線渲染未驗證。附件手勢縮放支援需確認；不將示範預覽視為正式功能。
+- UI 待驗收：新增／編輯 modal、移除附件與調整顯示範圍按鈕、編輯列 Icon、附件放大（參考收據純內容）、PDF 翻頁、兩種材質、✓ 與刪除確認。文字不使用灰色，破壞性操作保留紅色；避免共用 CSS 的 min-height、#screen/#overlay specificity 及 cheap-material layer 覆蓋。
+
+### 續開發流程與驗收
+1. 先讀 main 最新程式、README、STYLE（如存在）及本文件，核對現行實作及快取版本；不要依據已撤銷提交開發。
+2. UI 先以 /html 可操作預覽比較，手機優先，玻璃／線框可切換，保留原有 UI/UX。使用者確認方案後才提交 GitHub。若舊預覽完整內容不可取得，明確說明，不自行宣稱完全還原。
+3. 完成附件範圍編輯器及非破壞性設定儲存，驗證舊資料、取消不寫入、替換附件、重新編輯、還原、刷新及離線。先確認 PDF 多頁範圍策略與備份相容性。
+4. 測試 iPhone／窄屏、玻璃／線框、新增／編輯／刪除、圖片／PDF 翻頁與放大、離線及刷新。區分已提交與已實機驗證；不改其他卡片、地圖預載、收據、清單、倒數或資料儲存行為。
+5. 修改資源時同步 index.html 與 sw.js 的 SHA-256 版本，更新本文件；純文件修改不變更快取。
