@@ -972,33 +972,277 @@ const tpOtherInitialChecklist=()=>({
 let tpOtherOpen=null,tpOtherSelectedCategory='行李',tpOtherEditingCategories=false;
 let tpOtherAddingCategory=false,tpOtherDeletingCategory=null,tpOtherCategoryScroll=0;
 let tpOtherSelectedTicket=null,tpOtherTicketFormOpen=false,tpOtherEditingTicket=null,tpOtherTicketEditMode=false,tpOtherPdfDraft=null;
+let tpOtherTicketPage=1,tpOtherRangeDraft=null;
 const tpTicketDb=(()=>{let p;return()=>p||(p=new Promise((resolve,reject)=>{const q=indexedDB.open('travel-pocket-ticket-files',1);q.onupgradeneeded=()=>q.result.createObjectStore('pdf');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);}));})();
 async function tpTicketFile(method,key,blob){const db=await tpTicketDb();return new Promise((resolve,reject)=>{const tx=db.transaction('pdf',method==='get'?'readonly':'readwrite'),store=tx.objectStore('pdf'),q=method==='put'?store.put(blob,key):store[method](key);tx.oncomplete=()=>resolve(q.result);tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
-let tpTicketPdfUrl='';
+const TP_TICKET_PDF_BASE='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+const tpTicketCropIcon=()=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>';
+const tpTicketOriginalIcon=()=>'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m7-1v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h5"/></svg>';
+const tpTicketClamp=(n,min,max)=>Math.min(max,Math.max(min,n));
+const tpTicketFullRange=()=>({x:.5,y:.5,zoom:1,shape:'source'});
 let tpTicketPdfLibrary;
-async function tpTicketMountPdf(key){
- const el=$('tpTicketPdfPreview');if(!el||el.dataset.key!==key)return;
- try{
- const blob=await tpTicketFile('get',key);if(!el.isConnected||el!==$('tpTicketPdfPreview'))return;if(!blob)throw Error();
- if(tpTicketPdfUrl)URL.revokeObjectURL(tpTicketPdfUrl);tpTicketPdfUrl=URL.createObjectURL(blob);
- const link=document.createElement('a');link.href=tpTicketPdfUrl;link.target='_blank';link.rel='noopener';link.className='tp-other-secondary';link.textContent='開啟完整 PDF';
- el.replaceChildren();const status=document.createElement('div');status.textContent='載入 PDF…';el.append(status,link);
- try{
- const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
- const lib=await (tpTicketPdfLibrary||(tpTicketPdfLibrary=import(base+'build/pdf.mjs').catch(e=>{tpTicketPdfLibrary=null;throw e;})));
- lib.GlobalWorkerOptions.workerSrc=base+'build/pdf.worker.mjs';
- const doc=await lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,cMapUrl:base+'cmaps/',cMapPacked:true,standardFontDataUrl:base+'standard_fonts/'}).promise;
- if(!el.isConnected){doc.destroy();return;}
- const canvas=document.createElement('canvas'),nav=document.createElement('div'),prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');
- nav.className='tp-ticket-pdf-nav';prev.type=next.type='button';prev.className=next.className='tp-other-secondary';prev.textContent='‹';next.textContent='›';prev.setAttribute('aria-label','上一頁');next.setAttribute('aria-label','下一頁');nav.append(prev,count,next);el.replaceChildren(canvas,nav,link);
- let page=1,busy=false;
- async function render(){if(busy||!el.isConnected)return;busy=true;prev.disabled=next.disabled=true;try{const p=await doc.getPage(page),v=p.getViewport({scale:1}),scale=Math.min(3,Math.max(1,el.clientWidth/v.width* Math.min(2,devicePixelRatio||1))),view=p.getViewport({scale});canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await p.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;canvas.onclick=()=>{if(!busy)tpTicketFull(canvas.toDataURL('image/png'));};count.textContent=page+' / '+doc.numPages;}catch{count.textContent='頁面讀取失敗';}finally{busy=false;prev.disabled=page<=1;next.disabled=page>=doc.numPages;}}
- prev.onclick=()=>{if(!busy&&page>1){page--;render();}};next.onclick=()=>{if(!busy&&page<doc.numPages){page++;render();}};await render();
- const observer=new MutationObserver(()=>{if(!el.isConnected){observer.disconnect();doc.destroy();}});observer.observe(document.body,{childList:true,subtree:true});
- }catch{if(el.isConnected){status.textContent='PDF 分頁載入失敗，可開啟完整 PDF。';const frame=document.createElement('iframe');frame.src=link.href;frame.title='PDF 票券';el.insertBefore(frame,link);}}
- }catch{if(el.isConnected)el.textContent='無法讀取 PDF，請重新加入附件。';}
+
+function tpTicketRanges(ranges){
+ const result={};
+ if(!ranges||typeof ranges!=='object')return result;
+ for(const [page,range] of Object.entries(ranges)){
+  if(!/^[1-9]\d*$/.test(page)||!range||![range.x,range.y,range.zoom].every(Number.isFinite))continue;
+  const shape=range.shape==='square'?'square':'source',zoom=tpTicketClamp(range.zoom,1,5);
+  if(shape==='source'&&zoom===1)continue;
+  result[page]={x:tpTicketClamp(range.x,0,1),y:tpTicketClamp(range.y,0,1),zoom,shape};
+ }
+ return result;
 }
-function tpTicketFull(src){const layer=document.createElement('div');layer.className='tp-ticket-fullscreen';layer.setAttribute('role','dialog');layer.setAttribute('aria-label','票券附件');const img=document.createElement('img');img.src=src;img.alt='票券附件';layer.append(img);layer.onclick=()=>layer.remove();document.body.append(layer);}
+
+function tpTicketRangeBox(width,height,range){
+ const side=Math.min(width,height);
+ const w=(range.shape==='square'?side:width)/range.zoom;
+ const h=(range.shape==='square'?side:height)/range.zoom;
+ return {x:tpTicketClamp(range.x*width-w/2,0,width-w),y:tpTicketClamp(range.y*height-h/2,0,height-h),w,h};
+}
+
+function tpTicketPaint(canvas,frame,area,limit=2200){
+ const scale=Math.min(1,limit/Math.max(area.w,area.h));
+ const width=Math.max(1,Math.round(area.w*scale)),height=Math.max(1,Math.round(area.h*scale));
+ if(canvas.width!==width)canvas.width=width;
+ if(canvas.height!==height)canvas.height=height;
+ canvas.getContext('2d').drawImage(frame.source,area.x,area.y,area.w,area.h,0,0,canvas.width,canvas.height);
+}
+
+async function tpTicketPdfBlob(attachment){
+ const blob=attachment.pdf||await tpTicketFile('get',attachment.pdfKey);
+ if(!blob)throw Error('找不到 PDF');
+ return blob;
+}
+
+async function tpTicketOpenSource(attachment){
+ if(attachment.image){
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=attachment.image;});
+  const frame={source:image,width:image.naturalWidth,height:image.naturalHeight};
+  return {pages:1,read:async()=>frame,close(){}};
+ }
+ const blob=await tpTicketPdfBlob(attachment);
+ const library=await (tpTicketPdfLibrary||(tpTicketPdfLibrary=import(TP_TICKET_PDF_BASE+'build/pdf.mjs').catch(error=>{
+  tpTicketPdfLibrary=null;throw error;
+ })));
+ library.GlobalWorkerOptions.workerSrc=TP_TICKET_PDF_BASE+'build/pdf.worker.mjs';
+ const task=library.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,
+  cMapUrl:TP_TICKET_PDF_BASE+'cmaps/',cMapPacked:true,standardFontDataUrl:TP_TICKET_PDF_BASE+'standard_fonts/'});
+ let document;
+ try{document=await task.promise;}catch(error){await task.destroy().catch(()=>{});throw error;}
+ return {
+  pages:document.numPages,
+  async read(number){
+   const page=await document.getPage(number);
+   const size=page.getViewport({scale:1});
+   const viewport=page.getViewport({scale:2200/Math.max(size.width,size.height)});
+   const canvas=window.document.createElement('canvas');
+   canvas.width=Math.max(1,Math.ceil(viewport.width));canvas.height=Math.max(1,Math.ceil(viewport.height));
+   try{await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;}
+   finally{page.cleanup();}
+   return {source:canvas,width:canvas.width,height:canvas.height};
+  },
+  close(){task.destroy().catch(()=>{});}
+ };
+}
+
+function tpTicketPages(go){
+ const node=document.createElement('div');
+ node.className='tp-ticket-pdf-nav';
+ node.innerHTML='<button type="button" aria-label="上一頁"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><span aria-live="polite"></span><button type="button" aria-label="下一頁"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
+ const [previous,count,next]=node.children;
+ previous.onclick=()=>go(-1);next.onclick=()=>go(1);
+ return {node,update(page,total,busy){node.hidden=total<2;count.textContent=page+' / '+total;
+  previous.disabled=busy||page<=1;next.disabled=busy||page>=total;}};
+}
+
+async function tpTicketMountPreview(ticket){
+ const el=$('tpTicketPdfPreview');
+ if(!el||el.dataset.ticketId!==ticket.id)return;
+ const original=$('tpTicketOpenOriginal');
+ const ranges=tpTicketRanges(ticket.attachmentRanges);
+ let source,url,open=true,pdf;
+ const observer=new MutationObserver(()=>{
+  if(el.isConnected)return;
+  open=false;observer.disconnect();source?.close();if(url)URL.revokeObjectURL(url);
+ });
+ observer.observe(el.closest('#screen'),{childList:true,subtree:true});
+ try{
+  if(ticket.pdfKey){
+   pdf=await tpTicketPdfBlob(ticket);
+   if(!open)return;
+   url=URL.createObjectURL(pdf);original.href=url;original.hidden=false;
+  }
+  const loaded=await tpTicketOpenSource({pdf,image:pdf?'':tpOtherAllowedImage(ticket.image)});
+  if(!open){loaded.close();return;}
+  source=loaded;
+  const button=document.createElement('button'),canvas=document.createElement('canvas'),status=document.createElement('p');
+  button.type='button';button.className='tp-ticket-image-full';button.setAttribute('aria-label','放大附件');button.hidden=true;button.append(canvas);
+  status.className='tp-ticket-status';status.setAttribute('role','status');status.textContent='載入附件…';
+  let page=tpTicketClamp(tpOtherTicketPage,1,source.pages),busy=false;
+  const pager=tpTicketPages(delta=>show(page+delta));
+  el.replaceChildren(button,pager.node,status);
+  button.onclick=()=>tpTicketAttachmentDialog({attachment:{pdf,image:pdf?'':tpOtherAllowedImage(ticket.image)},title:ticket.name,ranges,page});
+  async function show(number){
+   if(busy||number<1||number>source.pages)return;
+   busy=true;button.disabled=true;pager.update(page,source.pages,true);
+   try{
+    const frame=await source.read(number);
+    if(!open)return;
+    tpTicketPaint(canvas,frame,tpTicketRangeBox(frame.width,frame.height,ranges[number]||tpTicketFullRange()));
+    canvas.dataset.range=ranges[number]?'saved':'original';button.hidden=false;
+    page=number;tpOtherTicketPage=page;status.hidden=true;
+   }catch{
+    if(open){status.hidden=false;status.textContent='無法顯示此頁附件。';}
+   }finally{
+    busy=false;button.disabled=!canvas.dataset.range;pager.update(page,source.pages,false);
+   }
+  }
+  await show(page);
+ }catch{
+  if(!open)return;
+  el.textContent=url?'PDF 分頁載入失敗，可開啟完整 PDF。':'無法讀取票券附件，請重新加入附件。';
+  if(url){const frame=document.createElement('iframe');frame.src=url;frame.title='PDF 票券';el.append(frame);}
+ }
+}
+
+function tpTicketCameraMove(width,height,range,zoom,shape,fromX=.5,fromY=.5,toX=fromX,toY=fromY){
+ const before=tpTicketRangeBox(width,height,range),next={...range,zoom:tpTicketClamp(zoom,1,5),shape};
+ const after=tpTicketRangeBox(width,height,next);
+ const x=tpTicketClamp(before.x+fromX*before.w-toX*after.w,0,width-after.w);
+ const y=tpTicketClamp(before.y+fromY*before.h-toY*after.h,0,height-after.h);
+ return {...next,x:(x+after.w/2)/width,y:(y+after.h/2)/height};
+}
+
+function tpTicketGestures(canvas,read,apply){
+ const pointers=new Map();
+ function position(){
+  const [a,b]=pointers.values();
+  return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2,distance:Math.hypot(a.x-b.x,a.y-b.y)}:{...a,distance:0};
+ }
+ function move(from,to,factor){
+  const state=read(),bounds=canvas.getBoundingClientRect();
+  if(!state||!bounds.width||!bounds.height)return;
+  const x=tpTicketClamp((from.x-bounds.left)/bounds.width,0,1),y=tpTicketClamp((from.y-bounds.top)/bounds.height,0,1);
+  apply(tpTicketCameraMove(state.width,state.height,state.range,state.range.zoom*factor,state.range.shape,
+   x,y,x+(to.x-from.x)/bounds.width,y+(to.y-from.y)/bounds.height));
+ }
+ canvas.onpointerdown=event=>{
+  if(event.button!==0||pointers.size>=2||!read())return;
+  pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  canvas.setPointerCapture(event.pointerId);
+ };
+ canvas.onpointermove=event=>{
+  if(!pointers.has(event.pointerId))return;
+  const from=position();pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  const to=position();move(from,to,from.distance?to.distance/from.distance:1);
+ };
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=event=>pointers.delete(event.pointerId);
+ canvas.addEventListener('wheel',event=>{
+  if(!event.ctrlKey&&!event.metaKey)return;
+  event.preventDefault();const point={x:event.clientX,y:event.clientY};
+  move(point,point,Math.exp(-event.deltaY*.008));
+ },{passive:false});
+}
+
+function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
+ if($('tpTicketAttachmentDialog'))return;
+ const editing=typeof save==='function',ranges=tpTicketRanges(stored),dialog=document.createElement('dialog');
+ dialog.id='tpTicketAttachmentDialog';dialog.className='tp-ticket-attachment-dialog';
+ dialog.setAttribute('aria-labelledby','tpTicketAttachmentTitle');dialog.setAttribute('aria-describedby','tpTicketGestureHint');
+ dialog.innerHTML='<div class="tp-ticket-dialog-head"><h2 id="tpTicketAttachmentTitle">'+escapeHtml(editing?'調整顯示範圍':title)+'</h2><button type="button" class="tp-ticket-dialog-close" aria-label="關閉" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+
+  '<p class="tp-ticket-status" role="status">載入附件…</p><div class="tp-ticket-dialog-content" hidden><div class="tp-ticket-canvas-frame"><canvas aria-label="附件即時預覽"></canvas></div><div class="tp-ticket-dialog-pages"></div>'+
+  (editing?'<div class="tp-ticket-range-options"><button type="button" data-shape="source">原比例</button><button type="button" data-shape="square">正方形</button></div><div class="tp-ticket-range-position"><button type="button" class="tp-ticket-range-map" aria-label="在原件縮圖定位顯示範圍"><canvas aria-hidden="true"></canvas></button><p id="tpTicketGestureHint">雙指縮放，拖曳或點選原件縮圖定位。<span class="tp-ticket-sr">鍵盤可按加減號縮放，方向鍵移動。</span></p></div><div class="tp-ticket-range-actions"><button type="button" data-reset-range>還原原始範圍</button><button type="button" data-save-range>儲存顯示範圍</button></div>'
+   :'<div class="tp-ticket-range-options" data-view-options hidden><button type="button" data-original="false">已設定範圍</button><button type="button" data-original="true">原始附件</button></div><p id="tpTicketGestureHint">雙指縮放，拖曳移動。<span class="tp-ticket-sr">鍵盤可按加減號縮放，方向鍵移動。</span></p>')+'</div>';
+ const find=selector=>dialog.querySelector(selector);
+ const content=find('.tp-ticket-dialog-content'),canvas=find('.tp-ticket-canvas-frame canvas'),status=find('.tp-ticket-status');
+ const pager=tpTicketPages(delta=>loadPage(page+delta));
+ find('.tp-ticket-dialog-pages').append(pager.node);
+ const trigger=document.activeElement;
+ let source,frame,original=false,closed=false,busy=false,camera=tpTicketFullRange();
+ const current=()=>ranges[page]||tpTicketFullRange();
+ const baseArea=()=>tpTicketRangeBox(frame.width,frame.height,original?tpTicketFullRange():current());
+ function motion(){
+  if(!frame||busy)return null;
+  if(editing)return {width:frame.width,height:frame.height,range:current()};
+  const base=baseArea();return {width:base.w,height:base.h,range:camera};
+ }
+ function apply(range){if(editing)ranges[page]=range;else camera=range;paint();}
+ function paint(){
+  const base=baseArea();
+  const area=editing?base:tpTicketRangeBox(base.w,base.h,camera);
+  if(!editing){area.x+=base.x;area.y+=base.y;}
+  tpTicketPaint(canvas,frame,area,Math.max(768,Math.ceil(dialog.clientWidth*Math.min(devicePixelRatio||1,2))));
+  canvas.dataset.square=String((editing?current().shape:!original&&ranges[page]?.shape)==='square');
+  if(editing){
+   const map=find('.tp-ticket-range-map canvas');
+   const scale=Math.min(270/frame.width,180/frame.height);
+   map.width=Math.max(1,Math.round(frame.width*scale));map.height=Math.max(1,Math.round(frame.height*scale));
+   const context=map.getContext('2d'),sx=map.width/frame.width,sy=map.height/frame.height;
+   context.drawImage(frame.source,0,0,map.width,map.height);
+   context.strokeStyle=getComputedStyle(dialog).color;context.lineWidth=5;
+   context.strokeRect(base.x*sx,base.y*sy,base.w*sx,base.h*sy);
+   dialog.querySelectorAll('[data-shape]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shape===current().shape)));
+  }else{
+   find('[data-view-options]').hidden=!ranges[page];
+   dialog.querySelectorAll('[data-original]').forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.original==='true')===original)));
+  }
+ }
+ async function loadPage(number){
+  if(busy||number<1||number>source.pages)return;
+  busy=true;pager.update(page,source.pages,true);
+  try{
+   const next=await source.read(number);
+   if(closed)return;
+   frame=next;page=number;camera=tpTicketFullRange();content.hidden=false;
+   status.hidden=true;paint();
+  }catch{if(!closed){status.textContent='無法讀取此頁附件。';status.hidden=false;}}
+  finally{busy=false;pager.update(page,source.pages,false);}
+ }
+ find('.tp-ticket-dialog-close').onclick=()=>dialog.close();
+ dialog.addEventListener('close',()=>{
+  closed=true;source?.close();dialog.remove();
+  if(trigger?.isConnected)trigger.focus({preventScroll:true});
+ });
+ dialog.addEventListener('click',event=>{
+  if(event.target===dialog){
+   const bounds=dialog.getBoundingClientRect();
+   if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
+  }
+  const state=motion();if(!state)return;
+  const button=event.target.closest('button');if(!button)return;
+  if(button.hasAttribute('data-reset-range')){delete ranges[page];paint();return;}
+  if(button.hasAttribute('data-save-range')){if(save(tpTicketRanges(ranges),page)!==false)dialog.close();return;}
+  if(button.dataset.shape){apply(tpTicketCameraMove(state.width,state.height,state.range,state.range.zoom,button.dataset.shape));return;}
+  if(button.dataset.original!==undefined){original=button.dataset.original==='true';camera=tpTicketFullRange();paint();return;}
+  if(button.classList.contains('tp-ticket-range-map')){
+   const bounds=button.firstElementChild.getBoundingClientRect();
+   apply({...state.range,x:event.detail?tpTicketClamp((event.clientX-bounds.left)/bounds.width,0,1):.5,
+    y:event.detail?tpTicketClamp((event.clientY-bounds.top)/bounds.height,0,1):.5});
+  }
+ });
+ dialog.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.stopPropagation();return;}
+  if(event.ctrlKey||event.metaKey||event.altKey)return;
+  const state=motion();if(!state)return;
+  const {width,height,range}=state;
+  if(['+','=','-'].includes(event.key)){
+   event.preventDefault();apply(tpTicketCameraMove(width,height,range,range.zoom+(event.key==='-'?-.25:.25),range.shape));return;
+  }
+  const direction={ArrowLeft:[.08,0],ArrowRight:[-.08,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[event.key];
+  if(direction){event.preventDefault();apply(tpTicketCameraMove(width,height,range,range.zoom,range.shape,.5,.5,.5+direction[0],.5+direction[1]));}
+ });
+ tpTicketGestures(canvas,motion,apply);
+ document.body.append(dialog);dialog.showModal();
+ tpTicketOpenSource(attachment).then(loaded=>{
+  if(closed){loaded.close();return;}
+  source=loaded;page=tpTicketClamp(page,1,source.pages);loadPage(page);
+ }).catch(()=>{
+  if(!closed)status.textContent=attachment.image?'無法讀取圖片。':'無法載入 PDF 分頁。首次使用需要連線。';
+ });
+}
+
 function tpTicketOpenForm(id){tpOtherEditingTicket=id||null;tpOtherResetImageDraft();openModal('<div class="tp-other-root tp-ticket-modal">'+tpOtherTicketForm()+'</div>');}
 
 let tpOtherImageData='',tpOtherImageProcessing=false,tpOtherGesture=null,tpOtherSnapTimer=null,tpOtherBlockedClickUntil=0;
@@ -1052,16 +1296,44 @@ function tpOtherChecklistBody(){
  items+(!tpOtherEditingCategories?'':
  '<div class="tp-other-blank" id="tpOtherBlankRow"><span class="tp-other-blank-square" aria-hidden="true"></span><input type="text" id="tpOtherNewTask" enterkeyhint="done" maxlength="90" autocomplete="off" placeholder="輸入新事項…" aria-label="輸入新事項"></div>');
 }
+function tpOtherTicketAttachment(old,form=false){
+ if(form){
+  if(tpOtherImageRemoved)return {};
+  if(tpOtherPdfDraft)return {pdf:tpOtherPdfDraft};
+  if(tpOtherImageData)return {image:tpOtherAllowedImage(tpOtherImageData)};
+ }
+ return old?.pdfKey?{pdfKey:old.pdfKey}:{image:tpOtherAllowedImage(old?.image)};
+}
+function tpOtherSaveTickets(tickets){
+ localStorage.setItem('tp-data-v1',JSON.stringify({...data,travelTickets:tickets}));
+ data.travelTickets=tickets;
+}
+function tpOtherTicketRangeEditor(id,form){
+ const ticket=tpOtherTickets().find(item=>item.id===(form?tpOtherEditingTicket:id));
+ const attachment=tpOtherTicketAttachment(ticket,form);
+ if(!attachment.image&&!attachment.pdf&&!attachment.pdfKey)return;
+ const ranges=form?(tpOtherRangeDraft??ticket?.attachmentRanges):ticket.attachmentRanges;
+ const page=!form&&id===tpOtherSelectedTicket?tpOtherTicketPage:1;
+ tpTicketAttachmentDialog({attachment,ranges,page,save:(next,selectedPage)=>{
+  if(form){tpOtherRangeDraft=next;tpOtherSyncTicketImagePicker();return;}
+  const item={...ticket};
+  if(Object.keys(next).length)item.attachmentRanges=next;else delete item.attachmentRanges;
+  try{tpOtherSaveTickets(tpOtherTickets().map(record=>record.id===id?item:record));}
+  catch{toast('顯示範圍儲存失敗，請重試');return false;}
+  tpOtherSelectedTicket=id;tpOtherTicketPage=selectedPage;tpOtherRefresh();toast('已儲存顯示範圍');
+ }});
+}
 function tpOtherTicketImagePicker(){
- const old=tpOtherTickets().find(x=>x.id===tpOtherEditingTicket);
- const src=tpOtherAllowedImage(tpOtherImageData)||(!tpOtherImageRemoved?tpOtherAllowedImage(old?.image):'');
- const pdf=tpOtherPdfDraft||(!tpOtherImageRemoved&&!tpOtherImageData&&old?.pdfKey?{name:old.pdfName}:null);
- const title=pdf?'已選擇 PDF':tpOtherImageProcessing?'圖片處理中…':src?'已選擇圖片':'選擇 PDF 或圖片';
- const subtitle=pdf?pdf.name:tpOtherImageProcessing?'正在讀取圖片':src?(tpOtherImageFilename||'已有圖片，可選擇更換'):'票券截圖、QR Code 或確認書';
- return '<button type="button" class="tp-other-ticket-upload" data-tp-other-action="pick-ticket-image" aria-label="'+(src?'更換票券圖片':'選擇票券圖片')+'">'+
+ const old=tpOtherTickets().find(item=>item.id===tpOtherEditingTicket);
+ const attachment=tpOtherTicketAttachment(old,true);
+ const src=attachment.image,pdf=attachment.pdf||attachment.pdfKey;
+ const title=tpOtherImageProcessing?'附件處理中…':pdf?'已選擇 PDF':src?'已選擇圖片':'選擇 PDF 或圖片';
+ const subtitle=tpOtherImageProcessing?'正在讀取附件':pdf?(attachment.pdf?.name||old?.pdfName||'PDF'):src?(tpOtherImageFilename||'已有圖片，可選擇更換'):'票券截圖、QR Code 或確認書';
+ const adjusted=Object.keys(tpTicketRanges(tpOtherRangeDraft??old?.attachmentRanges)).length>0;
+ return '<button type="button" class="tp-other-ticket-upload" data-tp-other-action="pick-ticket-image" aria-label="選擇或更換票券附件">'+
  '<span class="tp-other-ticket-upload-tile">'+(src?'<img src="'+escapeHtml(src)+'" alt="票券圖片預覽">':icon('image'))+'</span>'+
  '<span class="tp-other-ticket-upload-copy" aria-live="polite"><b>'+title+'</b><small>'+escapeHtml(subtitle)+'</small></span>'+icon('chevron')+'</button>'+
- (src||pdf||tpOtherImageProcessing?'<div class="tp-other-ticket-upload-actions"><button type="button" class="tp-other-ticket-upload-remove" data-tp-other-action="remove-ticket-image">移除附件</button><button type="button" class="tp-ticket-crop" disabled aria-label="調整顯示範圍（尚未開放）"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg> 調整顯示範圍</button></div>':'');
+ (src||pdf||tpOtherImageProcessing?'<div class="tp-other-ticket-upload-actions"><button type="button" class="tp-other-ticket-upload-remove" data-tp-other-action="remove-ticket-image">移除附件</button><button type="button" class="tp-ticket-crop" data-tp-other-action="range-ticket-form"'+(tpOtherImageProcessing?' disabled':'')+'>'+tpTicketCropIcon()+' 調整顯示範圍</button>'+(adjusted?'<span class="tp-ticket-range-mark">已設定</span>':'')+'</div>':'');
 }
 function tpOtherSyncTicketImagePicker(){
  const picker=$('tpOtherTicketImagePicker');
@@ -1071,7 +1343,7 @@ function tpOtherSyncTicketImagePicker(){
  if(focused)picker.querySelector('.tp-other-ticket-upload')?.focus({preventScroll:true});
 }
 function tpOtherResetImageDraft(removed=false){
- tpOtherImageRequest++;tpOtherPdfDraft=null;
+ tpOtherImageRequest++;tpOtherPdfDraft=null;tpOtherRangeDraft=removed?{}:null;
  tpOtherImageData='';tpOtherImageFilename='';tpOtherImageRemoved=removed;tpOtherImageProcessing=false;
 }
 function tpOtherTicketForm(){
@@ -1087,11 +1359,27 @@ function tpOtherTicketForm(){
  '<div class="tp-other-actions"><button class="tp-other-secondary" type="button" data-tp-other-action="cancel-ticket">取消</button><button class="tp-other-primary" type="submit">儲存</button></div></form>';
 }
 function tpOtherTicketBody(){
- const list=tpOtherTickets(),selected=tpOtherTicketEditMode?null:list.find(t=>t.id===tpOtherSelectedTicket);
- const rows=list.map(t=>'<div class="tp-ticket-row-wrap"><button type="button" class="tp-other-ticket-row'+(t.id===tpOtherSelectedTicket?' selected':'')+'" data-tp-other-action="select-ticket" data-tp-other-id="'+escapeHtml(t.id)+'"><span class="tp-other-ticket-icon">'+icon(t.type==='酒店'?'hotel':t.type==='交通'?'train':'ticket')+'</span><span class="tp-other-ticket-text"><b>'+escapeHtml(t.name)+'</b><small>'+escapeHtml((t.type||'其他')+(t.note?' · '+t.note:'')+(tpOtherTicketEditMode?(t.pdfKey?' · PDF':t.image?' · 圖片':''):''))+'</small></span>'+(!tpOtherTicketEditMode?'<small class="tp-ticket-tag">'+(t.pdfKey?'PDF':t.image?'圖片':'')+'</small>'+icon('chevron'):'')+'</button>'+(tpOtherTicketEditMode?((t.pdfKey||t.image)?'<button type="button" class="tp-ticket-mini tp-ticket-crop" disabled aria-label="調整顯示範圍（尚未開放）" title="尚未開放"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg></button>':'')+'<button type="button" class="tp-ticket-mini" data-tp-other-action="edit-ticket" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="編輯票券">'+icon('edit')+'</button><button type="button" class="tp-ticket-mini tp-ticket-delete" data-tp-other-action="delete-ticket" data-tp-other-id="'+escapeHtml(t.id)+'" aria-label="刪除">'+icon('trash')+'</button>':'')+'</div>').join('');
- const src=selected?tpOtherAllowedImage(selected.image):'';
- if(selected?.pdfKey)queueMicrotask(()=>tpTicketMountPdf(selected.pdfKey));
- return '<div class="tp-other-tickets-head"><b>'+ (tpOtherTicketEditMode?'編輯票券':'我的票券')+'</b><button class="tp-other-primary" type="button" data-tp-other-action="new-ticket" aria-label="新增票券">'+icon('plus')+'</button><button type="button" class="tp-other-secondary'+(tpOtherTicketEditMode?' active':'')+'" data-tp-other-action="toggle-ticket-edit" aria-label="'+(tpOtherTicketEditMode?'完成編輯':'編輯票券')+'">'+(tpOtherTicketEditMode?'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>':icon('edit'))+'</button></div>'+ (rows||'<div class="tp-other-empty">尚未新增票券或預約資料。</div>')+(selected?'<div class="tp-other-ticket-detail"><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml((selected.type||'其他')+(selected.note?' · '+selected.note:''))+'</p>'+(selected.pdfKey?'<div id="tpTicketPdfPreview" data-key="'+escapeHtml(selected.pdfKey)+'">讀取 PDF…</div><small>'+escapeHtml(selected.pdfName||'PDF')+'</small>':src?'<button type="button" class="tp-ticket-image-full" data-tp-other-action="full-ticket"><img src="'+escapeHtml(src)+'" alt="票券／QR Code 圖片"></button>':'<div class="tp-other-empty">尚未加入附件</div>')+'</div>':'');
+ const list=tpOtherTickets(),selected=tpOtherTicketEditMode?null:list.find(ticket=>ticket.id===tpOtherSelectedTicket);
+ const rows=list.map(ticket=>{
+  const id=escapeHtml(ticket.id),label=ticket.pdfKey?'PDF':tpOtherAllowedImage(ticket.image)?'圖片':'';
+  const type=ticket.type||'其他';
+  const info=[type,ticket.note,tpOtherTicketEditMode&&label].filter(Boolean).join(' · ');
+  const row='<button type="button" class="tp-other-ticket-row'+(ticket.id===tpOtherSelectedTicket?' selected':'')+'" data-tp-other-action="select-ticket" data-tp-other-id="'+id+'"><span class="tp-other-ticket-icon">'+icon(type==='酒店'?'hotel':type==='交通'?'train':'ticket')+'</span><span class="tp-other-ticket-text"><b>'+escapeHtml(ticket.name)+'</b><small>'+escapeHtml(info)+'</small></span>'+(!tpOtherTicketEditMode?'<small class="tp-ticket-tag">'+label+'</small>'+icon('chevron'):'')+'</button>';
+  const actions=tpOtherTicketEditMode?((label?'<button type="button" class="tp-ticket-mini tp-ticket-crop" data-tp-other-action="range-ticket" data-tp-other-id="'+id+'" aria-label="調整顯示範圍">'+tpTicketCropIcon()+'</button>':'')+
+   '<button type="button" class="tp-ticket-mini" data-tp-other-action="edit-ticket" data-tp-other-id="'+id+'" aria-label="編輯票券">'+icon('edit')+'</button><button type="button" class="tp-ticket-mini tp-ticket-delete" data-tp-other-action="delete-ticket" data-tp-other-id="'+id+'" aria-label="刪除">'+icon('trash')+'</button>'):'';
+  return '<div class="tp-ticket-row-wrap">'+row+actions+'</div>';
+ }).join('');
+ const check='<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>';
+ const toolbar='<div class="tp-other-tickets-head"><b>'+(tpOtherTicketEditMode?'編輯票券':'我的票券')+'</b><button class="tp-other-primary" type="button" data-tp-other-action="new-ticket" aria-label="新增票券">'+icon('plus')+'</button><button type="button" class="tp-other-secondary'+(tpOtherTicketEditMode?' active':'')+'" data-tp-other-action="toggle-ticket-edit" aria-label="'+(tpOtherTicketEditMode?'完成編輯':'編輯票券')+'">'+(tpOtherTicketEditMode?check:icon('edit'))+'</button></div>';
+ const empty='<div class="tp-other-empty">尚未新增票券或預約資料。</div>';
+ if(!selected)return toolbar+(rows||empty);
+ const pdf=selected.pdfKey,image=tpOtherAllowedImage(selected.image);
+ const info=[selected.type||'其他',selected.note].filter(Boolean).join(' · ');
+ const original=pdf?'<a id="tpTicketOpenOriginal" class="tp-other-secondary" target="_blank" rel="noopener" aria-label="開啟完整 PDF" title="開啟完整 PDF" hidden>'+tpTicketOriginalIcon()+'</a>':'';
+ if(pdf||image)queueMicrotask(()=>tpTicketMountPreview(selected));
+ return toolbar+rows+'<div class="tp-other-ticket-detail"><div class="tp-ticket-detail-head"><div><b>'+escapeHtml(selected.name)+'</b><p>'+escapeHtml(info)+'</p></div>'+original+'</div>'+
+  (pdf||image?'<div id="tpTicketPdfPreview" data-ticket-id="'+escapeHtml(selected.id)+'" data-key="'+escapeHtml(pdf||'')+'">讀取附件…</div>':'<div class="tp-other-empty">尚未加入附件</div>')+
+  (pdf?'<small>'+escapeHtml(selected.pdfName||'PDF')+'</small>':'')+'</div>';
 }
 function tpOtherCollapsedItems(){
  const cl=tpOtherChecklist();
@@ -1171,7 +1459,7 @@ function tpOtherSaveNewTask(input,refocus,refresh=true){
 }
 function tpOtherReadPhoto(file){
  if(!file)return;
- if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const request=++tpOtherImageRequest;tpOtherImageProcessing=true;tpOtherSyncTicketImagePicker();file.slice(0,5).text().then(header=>{if(request!==tpOtherImageRequest)return;if(header!=='%PDF-')throw Error('無效的 PDF 文件');tpOtherPdfDraft=file;tpOtherImageData='';tpOtherImageRemoved=false;}).catch(e=>{if(request===tpOtherImageRequest)toast(e.message);}).finally(()=>{if(request===tpOtherImageRequest){tpOtherImageProcessing=false;tpOtherSyncTicketImagePicker();}});return;}
+ if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){const request=++tpOtherImageRequest;tpOtherImageProcessing=true;tpOtherSyncTicketImagePicker();file.slice(0,5).text().then(header=>{if(request!==tpOtherImageRequest)return;if(header!=='%PDF-')throw Error('無效的 PDF 文件');tpOtherPdfDraft=file;tpOtherImageData='';tpOtherImageRemoved=false;tpOtherRangeDraft={};}).catch(e=>{if(request===tpOtherImageRequest)toast(e.message);}).finally(()=>{if(request===tpOtherImageRequest){tpOtherImageProcessing=false;tpOtherSyncTicketImagePicker();}});return;}
  if(!file.type.startsWith('image/')){toast('請選擇 PDF 或圖片');return;}
  if(file.size>20*1024*1024){toast('圖片需要小於 20 MB');return;}
  const request=++tpOtherImageRequest;
@@ -1189,7 +1477,7 @@ function tpOtherReadPhoto(file){
   const value=String(await done(blob));
   if(!tpOtherAllowedImage(value)||value.length>2000000)throw Error('圖片儲存容量不足，請換較小的圖片');
   if(request!==tpOtherImageRequest)return;
-  tpOtherPdfDraft=null;tpOtherImageData=value;tpOtherImageFilename=file.name||'票券圖片';tpOtherImageRemoved=false;
+  tpOtherPdfDraft=null;tpOtherImageData=value;tpOtherImageFilename=file.name||'票券圖片';tpOtherImageRemoved=false;tpOtherRangeDraft={};
  }).catch(err=>{if(request===tpOtherImageRequest)toast(err.message||'圖片讀取失敗');}).finally(()=>{if(request===tpOtherImageRequest){tpOtherImageProcessing=false;tpOtherSyncTicketImagePicker();}});
 }
 function tpOtherSelectedImageRemove(){return tpOtherImageRemoved;}
@@ -1239,12 +1527,13 @@ function tpOtherHandleClick(ev){
   tpOtherResetImageDraft(true);const input=$('tpOtherTicketImage');if(input)input.value='';
   tpOtherSyncTicketImagePicker();return;
  }
+ case 'range-ticket-form':if(!tpOtherImageProcessing)tpOtherTicketRangeEditor(null,true);return;
+ case 'range-ticket':if(tpOtherTicketEditMode)tpOtherTicketRangeEditor(id,false);return;
  case 'toggle-ticket-edit':tpOtherTicketEditMode=!tpOtherTicketEditMode;break;
  case 'new-ticket':tpTicketOpenForm(null);return;
  case 'cancel-ticket':tpOtherEditingTicket=null;tpOtherResetImageDraft();closeModal();return;
- case 'select-ticket':if(tpOtherTicketEditMode){tpTicketOpenForm(id);return;}tpOtherSelectedTicket=tpOtherSelectedTicket===id?null:id;tpOtherTicketFormOpen=false;tpOtherResetImageDraft();break;
+ case 'select-ticket':if(tpOtherTicketEditMode){tpTicketOpenForm(id);return;}tpOtherSelectedTicket=tpOtherSelectedTicket===id?null:id;tpOtherTicketPage=1;tpOtherTicketFormOpen=false;tpOtherResetImageDraft();break;
  case 'edit-ticket':if(tpOtherTicketEditMode)tpTicketOpenForm(id);return;
- case 'full-ticket':{const t=tpOtherTickets().find(x=>x.id===tpOtherSelectedTicket),src=tpOtherAllowedImage(t?.image);if(src)tpTicketFull(src);return;}
  case 'delete-ticket':{if(!tpOtherTicketEditMode)return;const t=tpOtherTickets().find(x=>x.id===id);if(!t)return;openModal('<div class="tp-ticket-delete-confirm"><div class="tp-ticket-delete-heading"><span class="tp-ticket-delete-symbol">'+icon('trash')+'</span><h2>刪除票券</h2></div><p>確定刪除「<b>'+escapeHtml(t.name)+'</b>」？</p><p class="tp-ticket-delete-note">刪除後將無法復原。</p><div class="actions"><button type="button" class="btn" data-action="close">取消</button><button type="button" class="btn danger" id="tpTicketDeleteConfirm">刪除</button></div></div>');$('tpTicketDeleteConfirm').onclick=()=>{data.travelTickets=tpOtherTickets().filter(x=>x.id!==id);if(tpOtherSelectedTicket===id)tpOtherSelectedTicket=null;persist();closeModal();tpOtherRefresh();};return;}
  default:return;
  }
@@ -1330,18 +1619,39 @@ document.addEventListener('submit',ev=>{
  if(ev.target.id==='tpOtherTicketForm'){
   ev.preventDefault();ev.stopImmediatePropagation();
   if(tpOtherImageProcessing)return;
-  const form=ev.target,f=new FormData(form),name=String(f.get('name')||'').trim();if(!name)return;
-  const list=tpOtherTickets(),old=list.find(t=>t.id===tpOtherEditingTicket);if(!old&&list.length>=100){toast('已達票券上限');return;}
-  const item={...(old||{id:tpOtherId(),image:''}),name,type:String(f.get('type')||'酒店'),note:String(f.get('note')||'').trim()};
-  const pdf=tpOtherPdfDraft,image=tpOtherImageData,removed=tpOtherImageRemoved;
-  if(pdf||image||removed){delete item.pdfKey;delete item.pdfName;item.image=image||'';}
-  const submit=form.querySelector('[type=submit]');submit.disabled=true;
-  (async()=>{try{if(pdf){item.pdfKey=tpOtherId();item.pdfName=pdf.name;await tpTicketFile('put',item.pdfKey,pdf);}
-  if(!form.isConnected)return;
-  const previous=data.travelTickets;data.travelTickets=old?list.map(t=>t.id===old.id?item:t):[item,...list];
-  try{localStorage.setItem('tp-data-v1',JSON.stringify(data));}catch(e){data.travelTickets=previous;throw e;}
-  tpOtherSelectedTicket=item.id;tpOtherEditingTicket=null;tpOtherResetImageDraft();closeModal();tpOtherRefresh();toast('票券已儲存');
-  }catch(e){toast('附件或票券儲存失敗，請重試');if(form.isConnected)submit.disabled=false;}})();
+  const form=ev.target,submit=form.querySelector('[type=submit]');
+  if(submit.disabled)return;
+  const fields=new FormData(form),name=String(fields.get('name')||'').trim();if(!name)return;
+  const list=tpOtherTickets(),old=list.find(ticket=>ticket.id===tpOtherEditingTicket);
+  if(!old&&list.length>=100){toast('已達票券上限');return;}
+  const item={...(old||{id:tpOtherId(),image:''}),name,type:String(fields.get('type')||'酒店'),note:String(fields.get('note')||'').trim()};
+  const pdf=tpOtherPdfDraft,image=tpOtherImageData,removed=tpOtherImageRemoved,ranges=tpOtherRangeDraft;
+  if(pdf||image||removed){delete item.pdfKey;delete item.pdfName;item.image=image||'';delete item.attachmentRanges;}
+  if(ranges){
+   if(!removed&&Object.keys(ranges).length)item.attachmentRanges=ranges;
+   else delete item.attachmentRanges;
+  }
+  submit.disabled=true;
+  (async()=>{
+   let newPdfKey,committed=false;
+   try{
+    if(pdf){
+     const blob=new Blob([await pdf.arrayBuffer()],{type:'application/pdf'});
+     if(!form.isConnected)return;
+     newPdfKey=tpOtherId();await tpTicketFile('put',newPdfKey,blob);item.pdfKey=newPdfKey;item.pdfName=pdf.name;
+    }
+    if(!form.isConnected)return;
+    const latest=tpOtherTickets();
+    tpOtherSaveTickets(old?latest.map(ticket=>ticket.id===old.id?item:ticket):[item,...latest]);
+    committed=true;
+    tpOtherSelectedTicket=item.id;if(item.id!==old?.id||pdf||image||removed)tpOtherTicketPage=1;
+    tpOtherEditingTicket=null;tpOtherTicketEditMode=false;tpOtherResetImageDraft();closeModal();tpOtherRefresh();toast('票券已儲存');
+   }catch{
+    if(form.isConnected){toast('附件或票券儲存失敗，請重試');submit.disabled=false;}
+   }finally{
+    if(newPdfKey&&!committed)tpTicketFile('delete',newPdfKey).catch(()=>{});
+   }
+  })();
 
  }
 },true);
