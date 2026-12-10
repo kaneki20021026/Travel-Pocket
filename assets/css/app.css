@@ -3132,3 +3132,16 @@ html[data-material="outline"] #screen .tp-other-inline-category{background:#fff;
 #screen #tpOtherTickets .tp-other-tickets-head > button:is(.tp-other-primary,.tp-other-secondary){box-sizing:border-box;display:grid;place-items:center;flex:0 0 34px;width:34px;min-width:34px;max-width:34px;height:34px;min-height:34px;max-height:34px;padding:0;border-radius:11px;line-height:1;background:rgba(var(--theme-surface-rgb,255,255,255),.851);color:rgba(var(--theme-ink-rgb,23,62,98),1);border:1px solid var(--cheap-field-border);box-shadow:none}
 #screen #tpOtherTickets .tp-other-tickets-head > button .icon{width:19px;height:19px;display:block;margin:0;color:inherit}
 @layer cheap-material{html[data-material="outline"] #screen #tpOtherTickets .tp-other-tickets-head > button:is(.tp-other-primary,.tp-other-secondary){background:#fff!important;color:rgba(var(--theme-ink-rgb,23,62,98),1)!important;border:var(--material-width,1px) solid var(--material-line,#000)!important;outline:none!important;box-shadow:none!important}}
+
+/* Ticket deletion confirmation, scoped to its own modal. */
+#overlay .tp-ticket-delete-confirm{color:rgba(var(--theme-ink-rgb,23,62,98),1)}
+#overlay .tp-ticket-delete-heading{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#overlay .tp-ticket-delete-symbol{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid var(--cheap-field-border);border-radius:12px;color:var(--cheap-danger,#b42323);background:rgba(var(--theme-surface-rgb,255,255,255),.85)}
+#overlay .tp-ticket-delete-symbol .icon{width:21px;height:21px}
+#overlay .tp-ticket-delete-confirm h2{font-size:17px;font-weight:700;margin:0;color:inherit}
+#overlay .tp-ticket-delete-confirm p{font-size:14px;line-height:1.6;margin:0 0 6px;color:inherit;overflow-wrap:anywhere}
+#overlay .tp-ticket-delete-confirm .tp-ticket-delete-note{font-size:12px;color:inherit}
+#overlay .tp-ticket-delete-confirm .actions{display:flex;gap:8px;margin-top:18px}
+#overlay .tp-ticket-delete-confirm .actions .btn{flex:1;min-width:0;min-height:40px;border-radius:11px;font-size:13px;font-weight:650}
+#overlay .tp-ticket-delete-confirm .actions .danger{background:#f9dede!important;color:#b42323!important;border-color:#efbcbc!important}
+@layer cheap-material{html[data-material="outline"] #overlay .tp-ticket-delete-confirm :is(.tp-ticket-delete-symbol,.actions .btn){border:1px solid var(--material-line,#000)!important;background:#fff!important;box-shadow:none!important}html[data-material="outline"] #overlay .tp-ticket-delete-confirm .actions .danger{color:#b42323!important}}

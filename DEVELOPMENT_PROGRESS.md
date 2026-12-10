@@ -1380,3 +1380,6 @@ _本紀錄由 ChatGPT 根據開發對話及 GitHub 程式整理；每次仍須�
 
 ### 2026-12-09 — Ticket toolbar buttons
 - Override shared 44px minimum height for ticket add/edit/done only; use 34px square, 11px radius, matching neutral surface and 19px theme-colour icons in both materials. No JS or data changes. Device verification pending.
+
+### 2026-12-10 — Ticket done icon and deletion confirmation
+- Explicit SVG checkmark for done button; scoped confirmation modal with trash icon, ticket name, irreversible warning and equal cancel/delete buttons. Preserve deletion logic and attachment controls. Device verification pending.
