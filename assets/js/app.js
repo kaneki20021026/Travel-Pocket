@@ -1084,6 +1084,11 @@ async function tpTicketMountPreview(ticket){
   const pager=tpTicketPages(delta=>show(page+delta));
   el.replaceChildren(button,pager.node,status);
   button.onclick=()=>tpTicketAttachmentDialog({attachment:{pdf,image:pdf?'':tpOtherAllowedImage(ticket.image)},title:ticket.name,ranges,page});
+  if(pdf)original.onclick=event=>{
+   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   event.preventDefault();
+   tpTicketAttachmentDialog({attachment:{pdf},title:ticket.name,fullPdf:true});
+  };
   async function show(number){
    if(busy||number<1||number>source.pages)return;
    busy=true;button.disabled=true;pager.update(page,source.pages,true);
@@ -1146,26 +1151,35 @@ function tpTicketGestures(canvas,read,apply){
  },{passive:false});
 }
 
-function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
+function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save,fullPdf=false}){
  if($('tpTicketAttachmentDialog'))return;
  const editing=typeof save==='function',ranges=tpTicketRanges(stored),dialog=document.createElement('dialog');
+ const pdfViewer=!editing&&Boolean(attachment.pdf);
+ const nativeUrl=pdfViewer?URL.createObjectURL(attachment.pdf):'';
  dialog.id='tpTicketAttachmentDialog';dialog.className='tp-ticket-attachment-dialog';
  dialog.setAttribute('aria-labelledby','tpTicketAttachmentTitle');dialog.setAttribute('aria-describedby','tpTicketGestureHint');
- dialog.innerHTML='<div class="tp-ticket-dialog-head"><h2 id="tpTicketAttachmentTitle">'+escapeHtml(editing?'調整顯示範圍':title)+'</h2><button type="button" class="tp-ticket-dialog-close" aria-label="關閉" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>'+
-  '<p class="tp-ticket-status" role="status">載入附件…</p><div class="tp-ticket-dialog-content" hidden><div class="tp-ticket-canvas-frame"><canvas aria-label="附件即時預覽"></canvas></div><div class="tp-ticket-dialog-pages"></div>'+
-  (editing?'<div class="tp-ticket-range-options"><button type="button" data-shape="source">原比例</button><button type="button" data-shape="square">正方形</button></div><div class="tp-ticket-range-position"><button type="button" class="tp-ticket-range-map" aria-label="在原件縮圖定位顯示範圍"><canvas aria-hidden="true"></canvas></button><p id="tpTicketGestureHint">雙指縮放，拖曳或點選原件縮圖定位。<span class="tp-ticket-sr">鍵盤可按加減號縮放，方向鍵移動。</span></p></div><div class="tp-ticket-range-actions"><button type="button" data-reset-range>還原原始範圍</button><button type="button" data-save-range>儲存顯示範圍</button></div>'
+ dialog.innerHTML='<div class="tp-ticket-dialog-head"><h2 id="tpTicketAttachmentTitle">'+escapeHtml(editing?'調整顯示範圍':title)+'</h2><div class="tp-ticket-dialog-tools">'+
+  (nativeUrl?'<a class="tp-ticket-dialog-original" href="'+escapeHtml(nativeUrl)+'" target="_blank" rel="noopener" aria-label="在瀏覽器開啟原始 PDF" title="在瀏覽器開啟原始 PDF">'+tpTicketOriginalIcon()+'</a>':'')+
+  '<button type="button" class="tp-ticket-dialog-close" aria-label="關閉" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div></div>'+
+  '<p class="tp-ticket-status" role="status">載入附件…</p><div class="tp-ticket-dialog-content" hidden><div class="tp-ticket-canvas-frame"'+(editing?' data-square-editor':'')+'><canvas aria-label="附件即時預覽"></canvas></div><div class="tp-ticket-dialog-pages"></div>'+
+  (editing?'<div class="tp-ticket-range-position"><button type="button" class="tp-ticket-range-map" aria-label="在原件縮圖定位顯示範圍"><canvas aria-hidden="true"></canvas></button><p id="tpTicketGestureHint">雙指縮放，拖曳或點選原件縮圖定位。<span class="tp-ticket-sr">鍵盤可按加減號縮放，方向鍵移動。</span></p></div><div class="tp-ticket-range-actions"><button type="button" data-reset-range>還原原始範圍</button><button type="button" data-save-range>儲存顯示範圍</button></div>'
    :'<div class="tp-ticket-range-options" data-view-options hidden><button type="button" data-original="false">已設定範圍</button><button type="button" data-original="true">原始附件</button></div><p id="tpTicketGestureHint">雙指縮放，拖曳移動。<span class="tp-ticket-sr">鍵盤可按加減號縮放，方向鍵移動。</span></p>')+'</div>';
  const find=selector=>dialog.querySelector(selector);
  const content=find('.tp-ticket-dialog-content'),canvas=find('.tp-ticket-canvas-frame canvas'),status=find('.tp-ticket-status');
  const pager=tpTicketPages(delta=>loadPage(page+delta));
  find('.tp-ticket-dialog-pages').append(pager.node);
  const trigger=document.activeElement;
- let source,frame,original=false,closed=false,busy=false,camera=tpTicketFullRange();
- const current=()=>ranges[page]||tpTicketFullRange();
+ let source,frame,original=fullPdf,closed=false,busy=false,camera=tpTicketFullRange();
+ function current(){
+  const range=ranges[page];
+  // Restore keeps the original visible within the square until the next adjustment.
+  if(editing&&!(range?.shape==='source'&&range.zoom===1))return {...(range||tpTicketFullRange()),shape:'square'};
+  return range||tpTicketFullRange();
+ }
  const baseArea=()=>tpTicketRangeBox(frame.width,frame.height,original?tpTicketFullRange():current());
  function motion(){
   if(!frame||busy)return null;
-  if(editing)return {width:frame.width,height:frame.height,range:current()};
+  if(editing)return {width:frame.width,height:frame.height,range:{...current(),shape:'square'}};
   const base=baseArea();return {width:base.w,height:base.h,range:camera};
  }
  function apply(range){if(editing)ranges[page]=range;else camera=range;paint();}
@@ -1173,6 +1187,7 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
   const base=baseArea();
   const area=editing?base:tpTicketRangeBox(base.w,base.h,camera);
   if(!editing){area.x+=base.x;area.y+=base.y;}
+  dialog.toggleAttribute('data-tall-pdf',pdfViewer&&(original||!ranges[page])&&frame.height>frame.width);
   tpTicketPaint(canvas,frame,area,Math.max(768,Math.ceil(dialog.clientWidth*Math.min(devicePixelRatio||1,2))));
   canvas.dataset.square=String((editing?current().shape:!original&&ranges[page]?.shape)==='square');
   if(editing){
@@ -1183,9 +1198,9 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
    context.drawImage(frame.source,0,0,map.width,map.height);
    context.strokeStyle=getComputedStyle(dialog).color;context.lineWidth=5;
    context.strokeRect(base.x*sx,base.y*sy,base.w*sx,base.h*sy);
-   dialog.querySelectorAll('[data-shape]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.shape===current().shape)));
+   find('[data-reset-range]').setAttribute('aria-pressed',String(current().shape==='source'));
   }else{
-   find('[data-view-options]').hidden=!ranges[page];
+   find('[data-view-options]').hidden=fullPdf||!ranges[page];
    dialog.querySelectorAll('[data-original]').forEach(button=>button.setAttribute('aria-pressed',String((button.dataset.original==='true')===original)));
   }
  }
@@ -1202,7 +1217,7 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
  }
  find('.tp-ticket-dialog-close').onclick=()=>dialog.close();
  dialog.addEventListener('close',()=>{
-  closed=true;source?.close();dialog.remove();
+  closed=true;source?.close();if(nativeUrl)URL.revokeObjectURL(nativeUrl);dialog.remove();
   if(trigger?.isConnected)trigger.focus({preventScroll:true});
  });
  dialog.addEventListener('click',event=>{
@@ -1212,9 +1227,8 @@ function tpTicketAttachmentDialog({attachment,title,ranges:stored,page=1,save}){
   }
   const state=motion();if(!state)return;
   const button=event.target.closest('button');if(!button)return;
-  if(button.hasAttribute('data-reset-range')){delete ranges[page];paint();return;}
-  if(button.hasAttribute('data-save-range')){if(save(tpTicketRanges(ranges),page)!==false)dialog.close();return;}
-  if(button.dataset.shape){apply(tpTicketCameraMove(state.width,state.height,state.range,state.range.zoom,button.dataset.shape));return;}
+  if(button.hasAttribute('data-reset-range')){ranges[page]=tpTicketFullRange();paint();return;}
+  if(button.hasAttribute('data-save-range')){if(save(tpTicketRanges({...ranges,[page]:current()}),page)!==false)dialog.close();return;}
   if(button.dataset.original!==undefined){original=button.dataset.original==='true';camera=tpTicketFullRange();paint();return;}
   if(button.classList.contains('tp-ticket-range-map')){
    const bounds=button.firstElementChild.getBoundingClientRect();
