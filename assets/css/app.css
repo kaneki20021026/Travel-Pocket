@@ -3217,3 +3217,8 @@ html[data-material="outline"] .tp-ticket-attachment-dialog{--ticket-edge:var(--m
 .tp-ticket-attachment-dialog[data-tall-pdf] .tp-ticket-canvas-frame::after{content:"";position:absolute;inset:0;border:1px solid var(--ticket-edge);border-radius:inherit;pointer-events:none;z-index:2;box-sizing:border-box}
 html[data-material="glass"] #screen #tpOtherTickets .tp-ticket-row-wrap{box-shadow:var(--cheap-inner-edge-shadow);border-color:var(--cheap-inner-edge);background-clip:padding-box}
 html[data-material="glass"] #screen #tpOtherTickets .tp-ticket-row-wrap .tp-other-ticket-row{box-shadow:none!important;border:0!important;background:transparent!important;outline:none!important}
+
+/* PDF card preview: paint the rim above the canvas without changing its square geometry. */
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full{isolation:isolate}
+#screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full::after{content:"";position:absolute;inset:0;box-sizing:border-box;border:1px solid var(--cheap-field-border);border-radius:inherit;pointer-events:none;z-index:2}
+html[data-material="outline"] #screen #tpOtherTickets [data-pdf-preview] #tpTicketPdfPreview .tp-ticket-image-full::after{border-color:var(--material-line,#000)}
