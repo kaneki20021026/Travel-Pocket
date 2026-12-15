@@ -2568,9 +2568,9 @@ html[data-material="outline"][data-cheap-theme="black"] #screen #specialInfoLink
 /* Special information: single-line layout A, alert icons before detail text. */
 #screen #specialInfoLink{column-gap:7px}
 #screen #specialInfoLink>.icon{flex:none}
-#screen #specialInfoLink .special-info-copy{display:flex;align-items:center;gap:8px}
+#screen #specialInfoLink .special-info-copy{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 #screen #specialInfoLink .special-info-title{flex:0 0 auto;white-space:nowrap}
-#screen #specialInfoLink .special-info-result{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:1 1 auto;min-width:0}
+#screen #specialInfoLink .special-info-result{display:flex;align-items:center;justify-content:flex-start;gap:4px;flex:0 1 auto;min-width:0;max-width:100%}
 #screen #specialInfoLink #specialInfoDetail{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tp-special-icon-color);font-weight:450}
 #screen #specialInfoLink .special-info-right-icons:empty{display:none}
 #screen #specialInfoLink .special-info-right-icons{color:var(--tp-special-icon-color)}
